@@ -46,6 +46,14 @@ Yalnızca şifreyle (`y1i2yang34`) girilir. **Genel bakış**ta her komite ve AK
 - Arama, sıralama, CSV indirme, Firestore konsoluna bağlantı
 - Şifreyi değiştirmek için: Authentication → Users → `admin@yvycal27.com` → Reset password / Şifreyi düzenle.
 
+## Uygulama olarak ana ekrana ekleme
+Site bir PWA: `site.webmanifest` + `sw.js` (servis çalışanı) + uygulama simgeleri.
+- **Android / Chrome / masaüstü:** menüde ve altbilgide "📲 Uygulamayı yükle" butonu çıkar, tek dokunuşla yüklenir. Ana sayfada bir kez küçük bir yükleme önerisi gösterilir (kapatılınca bir daha çıkmaz).
+- **iPhone / iPad:** aynı buton Safari'de "Paylaş → Ana Ekrana Ekle" adımlarını gösterir.
+- **Instagram içi tarayıcı:** önce "Tarayıcıda aç" demesi söylenir.
+- Uygulama tam ekran açılır; uzun basınca Moderatör / AKAS / Admin kısayolları çıkar.
+- `sw.js` önce ağı kullanır, sadece çevrimdışıyken önbellekten açar; yani her güncelleme anında görünür. Firebase istekleri ve admin paneli hiç önbelleğe alınmaz.
+
 ## Notlar
 - Firebase `apiKey` gizli bir şifre değildir; web uygulamalarında herkese açık olması normaldir. Güvenlik `firestore.rules` ve yetkili alan adlarıyla sağlanır.
 - Instagram'ın uygulama içi tarayıcısı Google girişini engelleyebilir; site bunu algılayıp "Tarayıcıda aç" ya da e-posta ile devam önerir.

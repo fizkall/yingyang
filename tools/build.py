@@ -40,6 +40,11 @@ def head(path, title, desc, root="", noindex=False, extra=""):
 <link rel="icon" type="image/png" sizes="16x16" href="{root}favicon-16.png">
 <link rel="apple-touch-icon" href="{root}apple-touch-icon.png">
 <link rel="manifest" href="{root}site.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="YVYÇAL'27">
+<meta name="application-name" content="YVYÇAL'27">
 {FONTS}
 <link rel="stylesheet" href="{root}assets/css/style.css">
 {extra}
@@ -60,6 +65,7 @@ def header(root="", active=""):
     {a("index.html#basvuru", "Akademi", "akademi")}
     {a("index.html#sss", "SSS", "sss")}
     {a("index.html#iletisim", "İletişim", "iletisim")}
+    <button type="button" class="nav-install install-open" hidden>📲 Uygulamayı yükle</button>
     <a class="btn sm" href="{root}moderator.html" data-track="nav_moderator">Başvur</a>
   </nav>
 </header>"""
@@ -84,6 +90,7 @@ def footer(root=""):
   <div class="wrap foot-bar">
     <span>© <span data-yy-year></span> Yin ve Yang Çalıştayı</span><span aria-hidden="true">·</span><span>#yinveyang</span><span aria-hidden="true">·</span><a data-yy-box data-yy-href="instagram" href="#" target="_blank" rel="noopener"><span data-yy="instagram"></span></a><span aria-hidden="true">·</span><a data-yy-box data-yy-href="email" href="#"><span data-yy="email"></span></a>
     <span aria-hidden="true">·</span><span class="foot-partner">Dijital çözüm ortağı <a href="https://www.bumperapi.online/" target="_blank" rel="noopener"><img src="{root}assets/img/bumpermedia.png" alt="" width="18" height="18">BumperMedia ↗</a></span>
+    <button type="button" class="foot-admin install-open" hidden>📲 Uygulamayı yükle</button>
     <a class="foot-admin" href="{root}admin.html" rel="nofollow">🔒 Admin</a>
   </div>
 </footer>"""
@@ -334,8 +341,18 @@ sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps
     f"  <url><loc>{SITE}/{u}</loc><lastmod>{TODAY}</lastmod><changefreq>{f}</changefreq><priority>{p}</priority></url>\n" for u, p, f in urls) + "</urlset>\n"
 (ROOT / "sitemap.xml").write_text(sm, encoding="utf-8")
 (ROOT / "site.webmanifest").write_text(json.dumps({
-  "name": NAME, "short_name": "YVYÇAL'27", "start_url": "/", "display": "standalone",
-  "background_color": "#000000", "theme_color": "#000000", "lang": "tr",
-  "icons": [{"src": "/assets/img/icon-192.png", "sizes": "192x192", "type": "image/png"},
-            {"src": "/assets/img/icon-512.png", "sizes": "512x512", "type": "image/png"}]}, ensure_ascii=False, indent=2), encoding="utf-8")
+  "id": "/", "name": NAME, "short_name": "YVYÇAL'27",
+  "description": "Yin ve Yang Çalıştayı 2027 Akademi: moderatör ve AKAS başvuruları.",
+  "start_url": "/?source=app", "scope": "/", "display": "standalone", "display_override": ["standalone", "minimal-ui"],
+  "background_color": "#000000", "theme_color": "#000000", "lang": "tr", "dir": "ltr", "categories": ["education", "events"],
+  "icons": [
+    {"src": "/assets/img/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "/assets/img/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "/assets/img/icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable"},
+    {"src": "/assets/img/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}],
+  "shortcuts": [
+    {"name": "Moderatör Başvurusu", "short_name": "Moderatör", "url": "/moderator.html?source=app", "icons": [{"src": "/assets/img/icon-192.png", "sizes": "192x192"}]},
+    {"name": "AKAS Başvurusu", "short_name": "AKAS", "url": "/akas.html?source=app", "icons": [{"src": "/assets/img/icon-192.png", "sizes": "192x192"}]},
+    {"name": "Admin Paneli", "short_name": "Admin", "url": "/admin.html", "icons": [{"src": "/assets/img/icon-192.png", "sizes": "192x192"}]}]
+}, ensure_ascii=False, indent=2), encoding="utf-8")
 print("built")

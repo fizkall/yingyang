@@ -233,7 +233,55 @@
   }
   window.YYresetCookies = function () { store.set("yy-cookie", ""); location.reload(); };
 
+  /* ---------- Uygulama olarak yükleme (PWA) ---------- */
+  var deferredPrompt = null;
+  var ua = navigator.userAgent || "";
+  var isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  var isInApp = /Instagram|FBAN|FBAV|FB_IAB|TikTok|musical_ly|Snapchat|Line\//i.test(ua);
+  var standalone = (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
+  if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+    window.addEventListener("load", function () { navigator.serviceWorker.register("/sw.js").catch(function () {}); });
+  }
+  window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); deferredPrompt = e; showInstallEntries(); maybeToast(); });
+  window.addEventListener("appinstalled", function () { deferredPrompt = null; $$(".install-open").forEach(function (b) { b.hidden = true; }); var t = $(".install-toast"); if (t) t.remove(); YYtrack("app_installed"); });
+  function canOffer() { return !standalone && (deferredPrompt || isIOS || isInApp); }
+  function showInstallEntries() { if (!canOffer()) return; $$(".install-open").forEach(function (b) { b.hidden = false; }); }
+  function installSheet() {
+    var steps;
+    if (isInApp) steps = ["Sağ üstteki <b>⋯</b> menüsüne dokun.", "<b>Tarayıcıda aç</b>ı seç (Safari ya da Chrome).", "Açılan sayfada bu butona tekrar dokun."];
+    else if (isIOS) steps = ["Safari'de alttaki <b>Paylaş</b> simgesine dokun <span aria-hidden=\"true\">(□↑)</span>.", "Listeyi kaydırıp <b>Ana Ekrana Ekle</b>yi seç.", "Sağ üstten <b>Ekle</b>ye dokun."];
+    else steps = ["Tarayıcı menüsünü aç (<b>⋮</b>).", "<b>Uygulamayı yükle</b> ya da <b>Ana ekrana ekle</b>yi seç."];
+    var o = document.createElement("div");
+    o.className = "sheet-wrap"; o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true"); o.setAttribute("aria-labelledby", "sheet-t");
+    o.innerHTML = '<div class="sheet"><img src="/assets/img/icon-192.png" alt="" width="64" height="64"><h2 id="sheet-t">Ana ekrana ekle</h2><p class="muted">Siteyi uygulama gibi tek dokunuşla, tam ekran aç.</p><ol>' +
+      steps.map(function (x) { return "<li>" + x + "</li>"; }).join("") + '</ol><button class="btn" type="button">Tamam</button></div>';
+    document.body.appendChild(o);
+    var close = function () { o.remove(); document.removeEventListener("keydown", onKey); };
+    var onKey = function (e) { if (e.key === "Escape") close(); };
+    o.addEventListener("click", function (e) { if (e.target === o) close(); });
+    $(".btn", o).onclick = close; $(".btn", o).focus(); document.addEventListener("keydown", onKey);
+  }
+  function doInstall() {
+    YYtrack("install_click");
+    if (deferredPrompt) { deferredPrompt.prompt(); deferredPrompt.userChoice.finally(function () { deferredPrompt = null; }); var t = $(".install-toast"); if (t) t.remove(); return; }
+    installSheet();
+  }
+  function maybeToast() {
+    if (!canOffer() || $(".install-toast") || store.get("yy-install-dismissed") || !document.body.classList.contains("page-home")) return;
+    setTimeout(function () {
+      if (!canOffer() || $(".install-toast") || $(".cookie")) return;
+      var t = document.createElement("div"); t.className = "install-toast"; t.setAttribute("role", "status");
+      t.innerHTML = '<img src="/assets/img/icon-192.png" alt="" width="40" height="40"><div><b>YVYÇAL\'27 uygulaması</b><span>Ana ekrana ekle, tek dokunuşla aç.</span></div><button class="btn sm" type="button">Yükle</button><button class="x" type="button" aria-label="Kapat">×</button>';
+      document.body.appendChild(t);
+      $(".btn", t).onclick = function () { t.remove(); doInstall(); };
+      $(".x", t).onclick = function () { t.remove(); store.set("yy-install-dismissed", "1"); };
+    }, 6000);
+  }
+  document.addEventListener("click", function (e) { if (e.target.closest && e.target.closest(".install-open")) { e.preventDefault(); doInstall(); } });
+  if (standalone) document.documentElement.classList.add("is-app");
+
   document.addEventListener("DOMContentLoaded", function () {
+    showInstallEntries(); maybeToast();
     buildBackground(); header(); richContact(); contact(); committees(); timeline(); countdown(); reveal(); mobileCta(); cookies();
     $$("[data-track]").forEach(function (a) { a.addEventListener("click", function () { YYtrack("cta_click", { cta: a.getAttribute("data-track") }); }); });
   });
