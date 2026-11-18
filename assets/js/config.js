@@ -15,6 +15,22 @@ window.YY = {
      Boş bırakılırsa site DEMO modunda çalışır (başvurular hiçbir yere gitmez). */
   endpoint: "", // DÜZENLE
 
+  /* ---- Giriş (Firebase Authentication) ----
+     Başvuru formları açılmadan önce Google ya da e-posta/şifre ile giriş istenir.
+     Firebase Console → Proje ayarları → Genel → "Uygulamalarınız" → Web uygulaması
+     → firebaseConfig nesnesini aşağıya yapıştırın. Boş bırakılırsa ÖNİZLEME modunda
+     giriş simüle edilir. */
+  auth: {
+    required: true,
+    requireEmailVerification: true, // e-posta/şifre ile kayıt olanlar e-postasını doğrulamadan başvuramaz
+    firebase: {
+      apiKey: "",            // DÜZENLE
+      authDomain: "",        // DÜZENLE: ör. "yvycal27.firebaseapp.com"
+      projectId: "",         // DÜZENLE
+      appId: ""              // DÜZENLE
+    }
+  },
+
   /* ---- Analytics (yalnızca çerez onayı verilirse yüklenir) ---- */
   analytics: {
     ga4: "" // DÜZENLE: "G-XXXXXXXXXX"

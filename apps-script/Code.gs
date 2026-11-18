@@ -13,9 +13,15 @@ const EVENT_NAME = "Yin ve Yang Çalıştayı 2027";
 // İsterseniz Proje Ayarları (⚙) → Komut dosyası özellikleri → "ADMIN_PASSWORD" ile
 // buradakini ezebilirsiniz (özellik tanımlıysa o kullanılır).
 const ADMIN_PASSWORD = "y1i2yang34";
+// FIREBASE GİRİŞ DOĞRULAMASI: config.js'deki auth.firebase.apiKey ile aynı değeri yazın.
+// Doluysa her başvuruda Firebase oturumu Google sunucusunda doğrulanır ve
+// her hesap her başvuru türü (Moderatör / AKAS) için yalnızca bir kez başvurabilir.
+const FIREBASE_API_KEY = "";
+const REQUIRE_EMAIL_VERIFIED = true; // config.js → requireEmailVerification ile aynı olmalı
+
 const STATUSES = ["Yeni", "İnceleniyor", "Kısa liste", "Kabul", "Ret"];
 const SUMMARY = "Tüm Başvurular";
-const SUMMARY_HEADER = ["Zaman", "Başvuru No", "Tür", "Komite", "Ad Soyad", "E-posta", "Telefon", "Durum", "Puan", "Admin Notu"];
+const SUMMARY_HEADER = ["Zaman", "Başvuru No", "Tür", "Komite", "Ad Soyad", "E-posta", "Telefon", "Durum", "Puan", "Admin Notu", "Hesap UID", "Giriş yöntemi"];
 
 function doPost(e) {
   const lock = LockService.getScriptLock();
@@ -27,6 +33,18 @@ function doPost(e) {
     if (!d.formType || !d.name || !d.email || !Array.isArray(d.rows)) return out({ ok: false, error: "Eksik veri gönderildi." });
 
     const ss = SpreadsheetApp.getActiveSpreadsheet();
+    let account = null;
+    if (FIREBASE_API_KEY) {
+      account = verifyFirebase(d.idToken);
+      if (!account) return out({ ok: false, error: "Oturumun doğrulanamadı. Çıkış yapıp tekrar giriş yap." });
+      const isPw = (account.providerUserInfo || []).every(p => p.providerId === "password");
+      if (REQUIRE_EMAIL_VERIFIED && isPw && !account.emailVerified) return out({ ok: false, error: "Başvurmadan önce e-posta adresini doğrulamalısın." });
+      d.email = account.email; // e-posta, doğrulanmış hesaptan alınır
+      d.rows.forEach(r => { if (r[0] === "E-posta") r[1] = account.email; });
+      if (alreadyApplied(ss, account.localId, d.formType)) {
+        return out({ ok: false, error: "Bu hesapla zaten bir " + (d.formType === "moderator" ? "moderatör" : "AKAS") + " başvurusu yapılmış. Değişiklik için " + "bize e-posta ile ulaş." });
+      }
+    }
     const tz = ss.getSpreadsheetTimeZone() || "Europe/Istanbul";
     const when = Utilities.formatDate(new Date(), tz, "dd.MM.yyyy HH:mm:ss");
     const sheetName = d.formType === "moderator" ? ("Moderatör · " + (d.committee || "Komitesiz")) : "AKAS";
@@ -42,7 +60,8 @@ function doPost(e) {
     // Özet sayfası
     const all = getSheet(ss, SUMMARY);
     ensureHeader(all, SUMMARY_HEADER);
-    all.appendRow([when, d.ref, d.formType === "moderator" ? "Moderatör" : "AKAS", d.committee || "", d.name, d.email, d.phone, "Yeni"].map(safe));
+    all.appendRow([when, d.ref, d.formType === "moderator" ? "Moderatör" : "AKAS", d.committee || "", d.name, d.email, d.phone, "Yeni", "", "",
+      account ? account.localId : "", account ? ((account.providerUserInfo || []).map(p => p.providerId).join(", ") || "password") : ""].map(safe));
 
     if (SEND_CONFIRMATION) {
       try {
@@ -65,6 +84,25 @@ function doPost(e) {
   } finally {
     try { lock.releaseLock(); } catch (x) {}
   }
+}
+
+/* ---------------- Firebase ---------------- */
+function verifyFirebase(idToken) {
+  if (!idToken) return null;
+  try {
+    const r = UrlFetchApp.fetch("https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=" + encodeURIComponent(FIREBASE_API_KEY),
+      { method: "post", contentType: "application/json", payload: JSON.stringify({ idToken: idToken }), muteHttpExceptions: true });
+    if (r.getResponseCode() !== 200) return null;
+    const users = JSON.parse(r.getContentText()).users;
+    return users && users[0] ? users[0] : null;
+  } catch (e) { console.warn(e); return null; }
+}
+function alreadyApplied(ss, uid, formType) {
+  const sh = ss.getSheetByName(SUMMARY); if (!sh || sh.getLastRow() < 2) return false;
+  const header = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].map(String);
+  const iu = header.indexOf("Hesap UID"), it = header.indexOf("Tür"); if (iu < 0) return false;
+  const want = formType === "moderator" ? "Moderatör" : "AKAS";
+  return sh.getRange(2, 1, sh.getLastRow() - 1, header.length).getValues().some(r => String(r[iu]) === uid && String(r[it]) === want);
 }
 
 /* ---------------- Admin paneli API ---------------- */

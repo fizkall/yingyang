@@ -68,7 +68,7 @@
   };
 
   /* ---------------- Yardımcılar ---------------- */
-  var form, kind, def, steps, cur = 0, draftKey, saveT;
+  var form, kind, def, steps, cur = 0, draftKey, saveT, authUser = null, started = false;
   function committeeById(id) { for (var i = 0; i < C.committees.length; i++) if (C.committees[i].id === id) return C.committees[i]; return null; }
   function fieldHtml(f) {
     var req = f.required ? '' : ' <span class="req">(isteğe bağlı)</span>';
@@ -269,19 +269,27 @@
       try { var arr = JSON.parse(store.get("yy-demo-submissions") || "[]"); arr.push(payload); store.set("yy-demo-submissions", JSON.stringify(arr)); } catch (x) {}
       setTimeout(function () { done(true); }, 1100); return;
     }
+    var tokenP = (authUser && window.YYauth && YYauth.getToken) ? YYauth.getToken().catch(function () { return ""; }) : Promise.resolve("");
+    tokenP.then(function (tok) {
+    if (authUser) { payload.idToken = tok; payload.uid = authUser.uid; payload.provider = authUser.provider || ""; }
+    if (C.auth && C.auth.required && authUser && !tok) { fail("Oturumun doğrulanamadı. Çıkış yapıp tekrar giriş yap."); return; }
     var ctrl = window.AbortController ? new AbortController() : null;
     var to = setTimeout(function () { if (ctrl) ctrl.abort(); }, 25000);
     fetch(C.endpoint, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload), signal: ctrl ? ctrl.signal : undefined })
       .then(function (r) { return r.json(); })
       .then(function (j) { clearTimeout(to); if (j && j.ok) done(false); else fail((j && j.error) || "Başvurun kaydedilemedi."); })
       .catch(function () { clearTimeout(to); fail("Bağlantı sorunu nedeniyle başvurun gönderilemedi."); });
+    });
   }
 
   /* ---------------- Kurulum ---------------- */
-  document.addEventListener("DOMContentLoaded", function () {
+  function initForm(user) {
+    if (started) return; started = true;
+    authUser = user || null;
     form = $("#app-form"); if (!form) return;
+    form.hidden = false;
     kind = form.getAttribute("data-form"); def = FORMS[kind]; steps = def.steps();
-    draftKey = "yy-draft-" + kind;
+    draftKey = "yy-draft-" + kind + (authUser ? "-" + authUser.uid : "");
 
     var closed = !C.applicationsOpen || (C.deadline && Date.now() > new Date(C.deadline).getTime());
     if (closed) {
@@ -290,6 +298,7 @@
     }
 
     var html = '<div class="panel">';
+    if (authUser) html += '<div class="acct"><span class="acct-av" aria-hidden="true">' + esc((authUser.displayName || authUser.email || "?").charAt(0).toLocaleUpperCase("tr-TR")) + '</span><span class="acct-t"><small>Giriş yapan hesap</small><b>' + esc(authUser.email || "") + '</b></span><button type="button" class="a-link acct-out">Çıkış yap</button></div>';
     if (!C.endpoint) html += '<div class="notice"><b>Önizleme modu:</b> Bu sitede henüz başvuru adresi (endpoint) tanımlı değil; form tam çalışır ama başvurular yalnızca bu tarayıcıda saklanır.</div>';
     html += '<ol class="steps">' + steps.map(function (s, i) { return '<li><span>' + (i + 1) + ". " + esc(s.short) + '</span></li>'; }).join("") + '</ol>';
     steps.forEach(function (s) {
@@ -315,6 +324,12 @@
       n.innerHTML = 'Önceki taslağın geri yüklendi · <a href="#" class="clear-draft">Temizle</a>';
       $(".clear-draft", form).addEventListener("click", function (e) { e.preventDefault(); store.set(draftKey, ""); location.reload(); });
     } else renderCommitteeQuestions();
+    if (authUser) {
+      var em = $("#f-eposta", form);
+      if (em && authUser.email) { em.value = authUser.email; em.readOnly = true; em.setAttribute("aria-readonly", "true"); var hb = $("#eposta-help", form); if (hb) hb.textContent = "Giriş yaptığın hesabın e-postası. Sonuçlar bu adrese gönderilecek."; }
+      var nm = $("#f-adSoyad", form); if (nm && !nm.value && authUser.displayName) nm.value = authUser.displayName;
+      var out = $(".acct-out", form); if (out) out.addEventListener("click", function () { if (window.YYauth) YYauth.signOut(); });
+    }
     applyShowIf();
 
     $(".btn-next", form).addEventListener("click", function () { if (validateStep(cur)) go(cur + 1); });
@@ -328,5 +343,14 @@
 
     go(d && d.__step ? Math.min(d.__step, steps.length - 1) : 0);
     window.scrollTo(0, 0);
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    var f = $("#app-form"); if (!f) return;
+    if (!(C.auth && C.auth.required)) { initForm(null); return; }
+    f.hidden = true;
+    var go2 = function (u) { if (u) initForm(u); };
+    if (window.YYauth && YYauth.user) go2(YYauth.user);
+    document.addEventListener("yy-auth", function (e) { if (e.detail && e.detail.ready) go2(e.detail.user); else if (started) location.reload(); });
   });
 })();

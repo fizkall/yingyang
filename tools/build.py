@@ -209,12 +209,13 @@ def form_page(path, kind, title, h1, lead, desc):
     <h1>{h1}</h1>
     <p>{lead}</p>
   </div>
+  <div id="auth-gate" aria-live="polite"></div>
   <form id="app-form" data-form="{kind}" novalidate aria-label="{title}">
     <div class="panel" style="text-align:center;padding:50px"><div class="loader-mark" style="margin:0 auto 16px"></div><p class="muted">Form yükleniyor…</p><noscript><p>Formu kullanmak için JavaScript gerekiyor.</p></noscript></div>
   </form>
 </main>
 <div class="sending" role="status" aria-live="assertive"><div><div class="loader-mark"></div><p style="margin-top:20px;letter-spacing:.2em;text-transform:uppercase;font-size:.78rem;color:var(--mist)">Başvurun gönderiliyor…</p><p class="muted" style="font-size:.85rem">Lütfen sayfayı kapatma.</p></div></div>"""
-    page(path, title, desc, body, cls="page-form", active="akademi", scripts_extra='\n<script src="assets/js/form.js"></script>')
+    page(path, title, desc, body, cls="page-form", active="akademi", scripts_extra='\n<script src="assets/js/auth.js"></script>\n<script src="assets/js/form.js"></script>')
 
 form_page("moderator.html", "moderator", f"Moderatör Başvurusu · {NAME}", "Moderatör <em style='font-weight:400'>Başvurusu</em>",
           "Dört adım, yaklaşık 30–45 dakika. Seçtiğin komiteye özel soruları yanıtlayacaksın; yazdıkların otomatik olarak taslak kaydedilir.",

@@ -34,6 +34,22 @@ Adaylara otomatik onay e-postası gider (`SEND_CONFIRMATION`).
 
 > Kodu güncellerseniz: **Dağıt → Dağıtımları yönet → Düzenle → Yeni sürüm**. URL değişmez.
 
+## 2a) Firebase ile giriş (başvurudan önce zorunlu)
+Adaylar formu görmeden önce **Google** ya da **e-posta/şifre** ile giriş yapar. Form e-postası hesaptan gelir ve kilitlenir; taslaklar hesaba göre ayrı tutulur. Sunucu her başvuruda oturumu doğrular ve **her hesap her tür için (Moderatör / AKAS) bir kez** başvurabilir.
+
+1. [Firebase Console](https://console.firebase.google.com) → **Proje ekle** (Analytics şart değil).
+2. **Build → Authentication → Başlayın → Sign-in method**:
+   - **E-posta/Şifre** → Etkinleştir
+   - **Google** → Etkinleştir, proje destek e-postası olarak `yycal27@gmail.com` seçin
+3. **Authentication → Settings → Authorized domains**: sitenizin alan adını ekleyin (ör. `yinyangcalistayi.com`; Vercel kullanıyorsanız `*.vercel.app` adresini de).
+4. **Proje ayarları (⚙) → Genel → Uygulamalarınız → Web (</>)** → uygulama ekleyin → çıkan `firebaseConfig` içindeki `apiKey`, `authDomain`, `projectId`, `appId` değerlerini `assets/js/config.js` → `auth.firebase` alanına yapıştırın.
+5. Aynı `apiKey` değerini `apps-script/Code.gs` → `FIREBASE_API_KEY` satırına yazın ve Apps Script'i **yeni sürüm** olarak dağıtın.
+6. (İsteğe bağlı) **Authentication → Templates** bölümünden doğrulama ve şifre sıfırlama e-postalarının dilini Türkçe yapıp gönderen adını "Yin ve Yang Çalıştayı" olarak düzenleyin.
+
+> `apiKey` gizli bir şifre değildir; Firebase web uygulamalarında herkese açık olması normaldir. Güvenlik, alan adı yetkilendirmesi ve sunucu tarafı doğrulamayla sağlanır.
+> Instagram'ın uygulama içi tarayıcısı Google girişini engelleyebilir; site bunu algılayıp adaya "Tarayıcıda aç" ya da e-posta ile devam etmesini söyler.
+> E-posta doğrulamasını istemiyorsanız `config.js` → `requireEmailVerification` ve `Code.gs` → `REQUIRE_EMAIL_VERIFIED` değerlerini `false` yapın.
+
 ## 2b) Admin paneli (`/admin.html`)
 Altbilgideki **🔒 Admin** bağlantısıyla açılır. Başvurular **Genel bakış**ta komite komite ve AKAS olarak ayrı kartlarda görünür; bir karta tıklayınca o bölümün başvuruları listelenir.
 - Durum filtreleri: Yeni · İnceleniyor · Kısa liste · Kabul · Ret
