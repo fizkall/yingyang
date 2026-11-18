@@ -71,8 +71,8 @@
 
   /* ---------- Yükleniyor ekranı ---------- */
   function hideLoader() { var l = $(".loader"); if (l) l.classList.add("done"); }
-  window.addEventListener("load", function () { setTimeout(hideLoader, 250); });
-  setTimeout(hideLoader, 3500); // güvenlik
+  document.addEventListener("DOMContentLoaded", function () { setTimeout(hideLoader, 120); });
+  setTimeout(hideLoader, 1500); // güvenlik
 
   /* ---------- Üst bar + menü ---------- */
   function header() {
@@ -87,8 +87,13 @@
     onS(); window.addEventListener("scroll", onS, { passive: true });
     var t = $(".nav-toggle"), nav = $(".nav");
     if (t && nav) {
-      t.addEventListener("click", function () { var o = nav.classList.toggle("open"); t.setAttribute("aria-expanded", o); });
-      $$("a", nav).forEach(function (a) { a.addEventListener("click", function () { nav.classList.remove("open"); t.setAttribute("aria-expanded", false); }); });
+      var scrim = null;
+      var close = function () { nav.classList.remove("open"); t.setAttribute("aria-expanded", false); t.textContent = "Menü"; if (scrim) { scrim.remove(); scrim = null; } };
+      var open = function () { nav.classList.add("open"); t.setAttribute("aria-expanded", true); t.textContent = "Kapat"; scrim = document.createElement("div"); scrim.className = "nav-scrim"; scrim.onclick = close; document.body.appendChild(scrim); var f = $("a", nav); if (f) f.focus(); };
+      t.addEventListener("click", function () { nav.classList.contains("open") ? close() : open(); });
+      $$("a", nav).forEach(function (a) { a.addEventListener("click", close); });
+      document.addEventListener("keydown", function (e) { if (e.key === "Escape" && nav.classList.contains("open")) { close(); t.focus(); } });
+      window.addEventListener("resize", function () { if (window.innerWidth > 820) close(); });
     }
   }
 
@@ -158,7 +163,7 @@
     g.innerHTML = C.committees.map(function (c, i) {
       return '<article class="card reveal"><div class="num">KOMİTE ' + String(i + 1).padStart(2, "0") + '</div>' +
         '<h3>' + esc(c.name) + '</h3><div class="pair"><span>' + esc(c.duality[0]) + '</span><span>' + esc(c.duality[1]) + '</span></div>' +
-        '<p>' + esc(c.desc) + '</p></article>';
+        '<p>' + esc(c.desc) + '</p><a class="apply" href="moderator.html?komite=' + encodeURIComponent(c.id) + '" aria-label="' + esc(c.name) + ' komitesine moderatör olarak başvur">Bu komiteye başvur <span aria-hidden="true">→</span></a></article>';
     }).join("");
     var cnt = $("[data-committee-count]"); if (cnt) cnt.textContent = C.committees.length;
   }

@@ -184,6 +184,7 @@
   /* ---------------- Sayaç & görünürlük ---------------- */
   function updateCounter(t) {
     var c = $("#" + t.name + "-count", form); if (!c) return;
+    if (t.offsetParent) { t.style.height = "auto"; t.style.height = Math.min(t.scrollHeight + 2, 640) + "px"; }
     var n = t.value.trim().length, min = +t.getAttribute("data-min") || 0, max = +t.getAttribute("maxlength") || 0;
     c.textContent = n + (max ? " / " + max : "") + (min ? " · en az " + min : "") + " karakter";
     c.className = "counter" + (min ? (n < min ? (n ? " low" : "") : " ok") : "");
@@ -213,7 +214,11 @@
   function go(i) {
     cur = Math.max(0, Math.min(steps.length - 1, i));
     steps.forEach(function (s, k) { s.el.classList.toggle("active", k === cur); });
-    $$(".steps li", form).forEach(function (li, k) { li.classList.toggle("active", k === cur); li.classList.toggle("done", k < cur); if (k === cur) li.setAttribute("aria-current", "step"); else li.removeAttribute("aria-current"); });
+    $$(".steps li", form).forEach(function (li, k) {
+      li.classList.toggle("active", k === cur); li.classList.toggle("done", k < cur);
+      var b = $("button", li); b.disabled = k >= cur; b.title = k < cur ? "Bu adıma dön" : "";
+      if (k === cur) li.setAttribute("aria-current", "step"); else li.removeAttribute("aria-current");
+    });
     $(".btn-prev", form).hidden = cur === 0;
     $(".btn-next", form).hidden = cur === steps.length - 1;
     $(".btn-submit", form).hidden = cur !== steps.length - 1;
@@ -227,10 +232,19 @@
   function renderReview() {
     var r = $(".review", steps[cur].el); if (!r) return;
     var c = committeeById(val("komite"));
-    var rows = [["Ad Soyad", val("adSoyad")], ["E-posta", val("eposta")], ["Telefon", val("telefon")], ["Okul", val("okul") + (val("sinif") ? " · " + val("sinif") : "")]];
-    if (kind === "moderator") rows.push(["Komite", c ? c.name : "—"], ["Komite soruları", (steps[2].fields || []).filter(function (f) { return val(f.id); }).length + " / " + (steps[2].fields || []).length + " yanıtlandı"]);
-    else rows.push(["Komite tercihleri", (val("tercihKomiteler") || []).join(", ") || "—"], ["Rapor örneği", val("raporLink") ? "Eklendi" : (val("akasDeneyim") === "Hayır" ? "Deneyim yok" : "—")]);
-    r.innerHTML = rows.map(function (x) { return '<div><span>' + esc(x[0]) + '</span><b>' + esc(x[1] || "—") + '</b></div>'; }).join("");
+    var groups = [[0, [["Ad Soyad", val("adSoyad")], ["E-posta", val("eposta")], ["Telefon", val("telefon")], ["Okul", val("okul") + (val("sinif") ? " · " + val("sinif") : "")]]]];
+    if (kind === "moderator") {
+      groups.push([1, [["Birinci tercih", c ? c.name : "—"], ["Alternatif", val("komite2") || "—"]]]);
+      var q = steps[2].fields || [], answered = q.filter(function (f) { return val(f.id); }).length;
+      groups.push([2, [["Komite soruları", answered + " / " + q.length + " yanıtlandı"]]]);
+    } else {
+      groups.push([1, [["Motivasyon mektubu", val("motivasyon").length + " karakter"], ["Komite tercihleri", (val("tercihKomiteler") || []).join(", ") || "—"]]]);
+      groups.push([2, [["Rapor örneği", val("raporLink") ? "Eklendi" : (val("akasDeneyim") === "Hayır" ? "Deneyim yok" : "—")]]]);
+    }
+    r.innerHTML = groups.map(function (g) {
+      return '<div class="review-group"><span>' + esc(steps[g[0]].title) + '</span><button type="button" class="review-edit" data-go="' + g[0] + '">Düzenle</button></div>' +
+        g[1].map(function (x) { return '<div><span>' + esc(x[0]) + '</span><b>' + esc(x[1] || "—") + '</b></div>'; }).join("");
+    }).join("");
   }
 
   /* ---------------- Gönderim ---------------- */
@@ -325,7 +339,7 @@
     var html = '<div class="panel">';
     if (authUser) html += '<div class="acct"><span class="acct-av" aria-hidden="true">' + esc((authUser.displayName || authUser.email || "?").charAt(0).toLocaleUpperCase("tr-TR")) + '</span><span class="acct-t"><small>Giriş yapan hesap</small><b>' + esc(authUser.email || "") + '</b></span><button type="button" class="a-link acct-out">Çıkış yap</button></div>';
     if (!C.endpoint && !window.YYfbReady) html += '<div class="notice"><b>Önizleme modu:</b> Bu sitede henüz veritabanı bağlı değil; form tam çalışır ama başvurular yalnızca bu tarayıcıda saklanır.</div>';
-    html += '<ol class="steps">' + steps.map(function (s, i) { return '<li><span>' + (i + 1) + ". " + esc(s.short) + '</span></li>'; }).join("") + '</ol>';
+    html += '<ol class="steps" aria-label="Başvuru adımları">' + steps.map(function (s, i) { return '<li><button type="button" data-go="' + i + '"><span class="n">' + (i + 1) + '.</span><span class="t"> ' + esc(s.short) + '</span></button></li>'; }).join("") + '</ol>';
     steps.forEach(function (s) {
       html += '<section class="step" data-step="' + s.id + '" aria-label="' + esc(s.title) + '"><h2>' + esc(s.title) + '</h2><p class="sub">' + esc(s.sub) + '</p><div class="alert" role="alert"></div>' +
         (s.review ? '<div class="review" aria-label="Başvuru özeti"></div>' : '') +
@@ -359,6 +373,7 @@
 
     $(".btn-next", form).addEventListener("click", function () { if (validateStep(cur)) go(cur + 1); });
     $(".btn-prev", form).addEventListener("click", function () { go(cur - 1); });
+    form.addEventListener("click", function (e) { var b = e.target.closest("[data-go]"); if (!b || b.disabled) return; var i = +b.getAttribute("data-go"); if (i < cur) go(i); });
     form.addEventListener("submit", submit);
     form.addEventListener("keydown", function (e) { if (e.key === "Enter" && e.target.tagName === "INPUT" && e.target.type !== "checkbox") { e.preventDefault(); if (cur < steps.length - 1) $(".btn-next", form).click(); } });
 

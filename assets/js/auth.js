@@ -59,10 +59,11 @@
       '<form id="au-form" novalidate class="auth-form">' +
       (signup ? '<label for="au-name">Ad Soyad</label><input id="au-name" type="text" autocomplete="name" required>' : '') +
       '<label for="au-email">E-posta</label><input id="au-email" type="email" autocomplete="email" required>' +
-      '<label for="au-pw">Şifre</label><input id="au-pw" type="password" autocomplete="' + (signup ? "new-password" : "current-password") + '" minlength="6" required>' +
+      '<label for="au-pw">Şifre</label><div class="pw-wrap"><input id="au-pw" type="password" autocomplete="' + (signup ? "new-password" : "current-password") + '" minlength="6" required><button type="button" class="pw-toggle" aria-pressed="false">Göster</button></div>' +
       (signup ? '<small class="muted">En az 6 karakter.' + (A.requireEmailVerification ? " Kayıttan sonra e-postana bir doğrulama bağlantısı gelecek." : "") + '</small>' : '<button type="button" class="a-link" id="au-forgot" style="align-self:flex-start">Şifremi unuttum</button>') +
       '<div class="auth-err" role="alert"></div>' +
       '<button class="btn" type="submit">' + (signup ? "Hesap oluştur" : "Giriş yap") + '</button></form></div>';
+    var pt = $(".pw-toggle", gate); if (pt) pt.onclick = function () { var i = $("#au-pw"), sh = i.type === "password"; i.type = sh ? "text" : "password"; pt.textContent = sh ? "Gizle" : "Göster"; pt.setAttribute("aria-pressed", sh); };
     gate.querySelectorAll(".auth-tabs button").forEach(function (b) { b.onclick = function () { mode = b.getAttribute("data-m"); renderGate(); }; });
     $("#au-google").onclick = function () { busy(true); fb.google().catch(function (e) { busy(false); err(msg(e)); }); };
     var fg = $("#au-forgot"); if (fg) fg.onclick = function () {
