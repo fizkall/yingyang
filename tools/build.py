@@ -3,7 +3,7 @@
 import json, datetime, pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-SITE = "https://yingyang-eb49b.web.app"   # config.js'teki siteUrl ile aynı olmalı
+SITE = "https://yingyang-pi.vercel.app"   # config.js'teki siteUrl ile aynı olmalı
 NAME = "Yin ve Yang Çalıştayı 2027"
 TODAY = datetime.date.today().isoformat()
 FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
