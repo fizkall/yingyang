@@ -1,0 +1,196 @@
+/* Ortak site davranışları: arka plan, yükleniyor ekranı, menü, çerez + analytics,
+   iletişim bilgileri, komite listesi, mobil sabit CTA. */
+(function () {
+  "use strict";
+  var C = window.YY || {};
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var store = {
+    get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  };
+  window.YYstore = store;
+
+  /* ---------- Sisli orman arka planı ---------- */
+  function buildBackground() {
+    if ($(".bg")) return;
+    var bg = document.createElement("div");
+    bg.className = "bg"; bg.setAttribute("aria-hidden", "true");
+    var W = 1600, H = 1000, seed = 7;
+    function rnd() { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; }
+    var layers = [
+      { n: 9, a: .10, minTop: 120, maxTop: 380, minW: 120, maxW: 260 },
+      { n: 7, a: .20, minTop: 220, maxTop: 480, minW: 140, maxW: 300 },
+      { n: 5, a: .34, minTop: 330, maxTop: 600, minW: 170, maxW: 340 }
+    ];
+    var defs = "", paths = "";
+    layers.forEach(function (L, li) {
+      defs += '<linearGradient id="pg' + li + '" x1="0" y1="0" x2="0" y2="1">' +
+        '<stop offset="0" stop-color="#fff" stop-opacity="0"/>' +
+        '<stop offset=".55" stop-color="#d8d8d6" stop-opacity="' + (L.a * .55) + '"/>' +
+        '<stop offset="1" stop-color="#f4f4f2" stop-opacity="' + L.a + '"/></linearGradient>';
+      for (var i = 0; i < L.n; i++) {
+        var x = (i + .2 + rnd() * .6) * (W / L.n);
+        var w = L.minW + rnd() * (L.maxW - L.minW);
+        var top = L.minTop + rnd() * (L.maxTop - L.minTop);
+        var l = x - w / 2, r = x + w / 2;
+        paths += '<path fill="url(#pg' + li + ')" d="M' + l + ' ' + H + ' L' + l + ' ' + (top + w * .9) +
+          ' Q' + l + ' ' + (top + w * .15) + ' ' + x + ' ' + top +
+          ' Q' + r + ' ' + (top + w * .15) + ' ' + r + ' ' + (top + w * .9) + ' L' + r + ' ' + H + ' Z"/>';
+      }
+    });
+    bg.innerHTML =
+      '<svg class="bg-pillars" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMax slice"><defs>' + defs + '</defs>' + paths + '</svg>' +
+      '<div class="bg-shade"></div><div class="bg-fog"></div><canvas class="bg-snow"></canvas>';
+    document.body.insertBefore(bg, document.body.firstChild);
+    snow($(".bg-snow", bg));
+  }
+
+  function snow(cv) {
+    if (!cv || !cv.getContext) return;
+    var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var ctx = cv.getContext("2d"), dpr = Math.min(window.devicePixelRatio || 1, 2), parts = [], w, h;
+    function size() {
+      w = cv.clientWidth; h = cv.clientHeight; cv.width = w * dpr; cv.height = h * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      var n = Math.round(Math.min(90, w * h / 16000));
+      parts = []; for (var i = 0; i < n; i++) parts.push({ x: Math.random() * w, y: Math.random() * h, r: Math.random() * 1.4 + .3, s: Math.random() * .35 + .1, d: Math.random() * .4 - .2, o: Math.random() * .6 + .2 });
+    }
+    function draw() {
+      ctx.clearRect(0, 0, w, h);
+      for (var i = 0; i < parts.length; i++) {
+        var p = parts[i];
+        var fog = p.y / h; // aşağıda sise karışan koyu zerreler, yukarıda açık
+        ctx.fillStyle = fog > .62 ? "rgba(20,20,20," + p.o + ")" : "rgba(235,235,235," + p.o * .8 + ")";
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.283); ctx.fill();
+        if (!reduce) { p.y += p.s; p.x += p.d; if (p.y > h + 4) { p.y = -4; p.x = Math.random() * w; } }
+      }
+      if (!reduce) requestAnimationFrame(draw);
+    }
+    size(); draw(); window.addEventListener("resize", function () { size(); if (reduce) draw(); });
+  }
+
+  /* ---------- Yükleniyor ekranı ---------- */
+  function hideLoader() { var l = $(".loader"); if (l) l.classList.add("done"); }
+  window.addEventListener("load", function () { setTimeout(hideLoader, 250); });
+  setTimeout(hideLoader, 3500); // güvenlik
+
+  /* ---------- Üst bar + menü ---------- */
+  function header() {
+    var top = $(".top"); if (!top) return;
+    var onS = function () {
+      top.classList.toggle("scrolled", window.scrollY > 10);
+      if (document.body.classList.contains("page-home")) {
+        var f = Math.max(0, 1 - window.scrollY / (window.innerHeight * .9));
+        document.documentElement.style.setProperty("--fog", (.12 + f * .88).toFixed(3));
+      }
+    };
+    onS(); window.addEventListener("scroll", onS, { passive: true });
+    var t = $(".nav-toggle"), nav = $(".nav");
+    if (t && nav) {
+      t.addEventListener("click", function () { var o = nav.classList.toggle("open"); t.setAttribute("aria-expanded", o); });
+      $$("a", nav).forEach(function (a) { a.addEventListener("click", function () { nav.classList.remove("open"); t.setAttribute("aria-expanded", false); }); });
+    }
+  }
+
+  /* ---------- İletişim bilgileri ---------- */
+  function contact() {
+    var c = C.contact || {};
+    $$("[data-yy]").forEach(function (el) {
+      var k = el.getAttribute("data-yy"), v = c[k];
+      if (k === "email" && v) { el.textContent = v; if (el.tagName === "A") el.href = "mailto:" + v; }
+      else if (k === "instagram" && v) { el.textContent = "@" + v; if (el.tagName === "A") el.href = "https://instagram.com/" + v; }
+      else if (k === "phone" && v) { el.textContent = v; if (el.tagName === "A") el.href = "tel:" + v.replace(/\s/g, ""); }
+      else if (k === "address" && v) { el.textContent = v; }
+      else if (k === "organizer" && v) { el.textContent = v; }
+      else if (!v) { var box = el.closest("[data-yy-box]"); if (box) box.remove(); }
+    });
+    $$("[data-yy-href]").forEach(function (el) {
+      var k = el.getAttribute("data-yy-href"), v = c[k];
+      if (!v) { (el.closest("[data-yy-box]") || el).remove(); return; }
+      el.href = k === "email" ? "mailto:" + v : k === "instagram" ? "https://instagram.com/" + v : "tel:" + String(v).replace(/\s/g, "");
+    });
+    $$("[data-yy-year]").forEach(function (el) { el.textContent = new Date().getFullYear(); });
+  }
+
+  /* ---------- Komiteler & süreç (ana sayfa) ---------- */
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (m) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]; }); }
+  window.YYesc = esc;
+  function committees() {
+    var g = $("#committee-grid"); if (!g || !C.committees) return;
+    g.innerHTML = C.committees.map(function (c, i) {
+      return '<article class="card reveal"><div class="num">KOMİTE ' + String(i + 1).padStart(2, "0") + '</div>' +
+        '<h3>' + esc(c.name) + '</h3><div class="pair"><span>' + esc(c.duality[0]) + '</span><span>' + esc(c.duality[1]) + '</span></div>' +
+        '<p>' + esc(c.desc) + '</p></article>';
+    }).join("");
+    var cnt = $("[data-committee-count]"); if (cnt) cnt.textContent = C.committees.length;
+  }
+  function timeline() {
+    var t = $("#timeline"); if (!t || !C.timeline) return;
+    t.innerHTML = C.timeline.map(function (s) { return '<li class="reveal"><small>' + esc(s.date) + '</small><b>' + esc(s.title) + '</b><p>' + esc(s.text) + '</p></li>'; }).join("");
+  }
+  function countdown() {
+    var el = $("#countdown"); if (!el) return;
+    if (!C.applicationsOpen) { el.textContent = "Başvurular şu an kapalı."; $$(".status-pill").forEach(function (p) { p.innerHTML = "<i style='animation:none;opacity:.4'></i> Başvurular kapalı"; }); return; }
+    if (!C.deadline) { el.remove(); return; }
+    var end = new Date(C.deadline).getTime();
+    function tick() {
+      var d = end - Date.now();
+      if (d <= 0) { el.textContent = "Başvuru süresi doldu."; return; }
+      var gun = Math.floor(d / 864e5), sa = Math.floor(d % 864e5 / 36e5), dk = Math.floor(d % 36e5 / 6e4);
+      el.textContent = "Son başvuru: " + gun + " gün " + sa + " saat " + dk + " dakika";
+      setTimeout(tick, 30000);
+    }
+    tick();
+  }
+
+  /* ---------- Görünürlük animasyonu ---------- */
+  function reveal() {
+    var els = $$(".reveal");
+    if (!("IntersectionObserver" in window)) { els.forEach(function (e) { e.classList.add("in"); }); return; }
+    var io = new IntersectionObserver(function (en) { en.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }); }, { rootMargin: "0px 0px -8% 0px" });
+    els.forEach(function (e) { io.observe(e); });
+  }
+
+  /* ---------- Mobil sabit CTA ---------- */
+  function mobileCta() {
+    var m = $(".mobile-cta"); if (!m) return;
+    document.body.classList.add("has-mobile-cta");
+    var hero = $(".hero .cta-row"), foot = $(".foot");
+    var vis = { hero: true, foot: false };
+    function upd() { m.classList.toggle("hide", vis.hero || vis.foot); }
+    if ("IntersectionObserver" in window) {
+      if (hero) new IntersectionObserver(function (e) { vis.hero = e[0].isIntersecting; upd(); }).observe(hero); else vis.hero = false;
+      if (foot) new IntersectionObserver(function (e) { vis.foot = e[0].isIntersecting; upd(); }).observe(foot);
+    } else { vis.hero = false; }
+    upd();
+  }
+
+  /* ---------- Çerez bildirimi + Analytics ---------- */
+  function loadAnalytics() {
+    var id = C.analytics && C.analytics.ga4; if (!id || window.__yyGA) return; window.__yyGA = 1;
+    var s = document.createElement("script"); s.async = true; s.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(id); document.head.appendChild(s);
+    window.dataLayer = window.dataLayer || []; window.gtag = function () { dataLayer.push(arguments); };
+    gtag("js", new Date()); gtag("config", id, { anonymize_ip: true });
+  }
+  window.YYtrack = function (name, params) { try { if (window.gtag) gtag("event", name, params || {}); } catch (e) {} };
+  function cookies() {
+    var choice = store.get("yy-cookie");
+    if (choice === "all") { loadAnalytics(); return; }
+    if (choice === "essential") return;
+    var b = document.createElement("div");
+    b.className = "cookie"; b.setAttribute("role", "dialog"); b.setAttribute("aria-label", "Çerez bildirimi");
+    var base = document.documentElement.getAttribute("data-root") || "";
+    b.innerHTML = '<p>Sitemiz çalışması için zorunlu yerel depolamayı (form taslağı) kullanır. İzin verirsen ziyaretleri anonim ölçmek için analitik çerezleri de etkinleştiririz. Ayrıntılar: <a href="' + base + 'gizlilik.html#cerezler">Çerez Politikası</a>.</p>' +
+      '<div class="row"><button class="btn sm" data-c="all">Kabul et</button><button class="btn sm ghost" data-c="essential">Yalnızca zorunlu</button></div>';
+    document.body.appendChild(b);
+    $$("button", b).forEach(function (btn) {
+      btn.addEventListener("click", function () { var v = btn.getAttribute("data-c"); store.set("yy-cookie", v); b.remove(); if (v === "all") loadAnalytics(); });
+    });
+  }
+  window.YYresetCookies = function () { store.set("yy-cookie", ""); location.reload(); };
+
+  document.addEventListener("DOMContentLoaded", function () {
+    buildBackground(); header(); contact(); committees(); timeline(); countdown(); reveal(); mobileCta(); cookies();
+    $$("[data-track]").forEach(function (a) { a.addEventListener("click", function () { YYtrack("cta_click", { cta: a.getAttribute("data-track") }); }); });
+  });
+})();

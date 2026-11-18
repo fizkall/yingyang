@@ -1,0 +1,332 @@
+/* Başvuru formu motoru — moderator.html ve akas.html kullanır.
+   Sorular config.js'teki komite listesinden üretilir. */
+(function () {
+  "use strict";
+  var C = window.YY, esc = function (s) { return window.YYesc(s); }, store = window.YYstore;
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+
+  /* ---------------- Şemalar ---------------- */
+  function contactStep() {
+    return { id: "iletisim", title: "İletişim Bilgileri", short: "İletişim", sub: "Sana ulaşabilmemiz için temel bilgiler.", fields: [
+      { id: "adSoyad", label: "Ad Soyad", type: "text", required: true, half: true, autocomplete: "name", check: "fullname" },
+      { id: "eposta", label: "E-posta", type: "email", required: true, half: true, autocomplete: "email", help: "Sonuçlar bu adrese gönderilecek." },
+      { id: "telefon", label: "Telefon", type: "tel", required: true, half: true, autocomplete: "tel", placeholder: "05xx xxx xx xx", check: "phone" },
+      { id: "dogumTarihi", label: "Doğum tarihi", type: "date", required: true, half: true, check: "birth" },
+      { id: "okul", label: "Okul / Üniversite", type: "text", required: true, half: true, autocomplete: "organization" },
+      { id: "sinif", label: "Sınıf", type: "select", options: C.grades, required: true, half: true },
+      { id: "sehir", label: "Şehir", type: "text", required: true, half: true, autocomplete: "address-level2" },
+      { id: "instagram", label: "Instagram kullanıcı adı", type: "text", half: true, placeholder: "@kullaniciadi" }
+    ] };
+  }
+  function finalStep(extra) {
+    return { id: "onay", title: "Son Adım", short: "Onay", sub: "Bilgilerini kontrol et ve başvurunu gönder.", review: true, fields: (extra || []).concat([
+      { id: "katilim", type: "check", required: true, label: "Seçilmem hâlinde çalıştay günlerinde ve hazırlık sürecinde görevimi tam zamanlı yerine getireceğimi taahhüt ediyorum." },
+      { id: "nereden", label: "Bizi nereden duydun?", type: "select", options: C.heardFrom, half: true },
+      { id: "not", label: "Eklemek istediğin bir şey var mı?", type: "textarea", max: 1000, small: true },
+      { id: "kvkk", type: "check", required: true, html: 'Kişisel verilerimin <a href="gizlilik.html" target="_blank" rel="noopener">KVKK Aydınlatma Metni</a> kapsamında başvurumun değerlendirilmesi amacıyla işlenmesini kabul ediyorum.' },
+      { id: "kosullar", type: "check", required: true, html: '<a href="kosullar.html" target="_blank" rel="noopener">Kullanım ve Başvuru Koşulları</a>\'nı okudum, verdiğim bilgilerin doğru olduğunu beyan ederim.' }
+    ]) };
+  }
+  var FORMS = {
+    moderator: {
+      title: "Moderatör Başvurusu", code: "M",
+      steps: function () {
+        return [contactStep(),
+          { id: "komite", title: "Komite & Deneyim", short: "Komite", sub: "Hangi komiteyi yönetmek istiyorsun? Seçtiğin komiteye göre bir sonraki adımdaki sorular değişir.", fields: [
+            { id: "komite", label: "Birinci tercih komite", type: "committee", required: true },
+            { id: "komite2", label: "Alternatif tercih", type: "select", options: C.committees.map(function (c) { return c.name; }), half: true, help: "İsteğe bağlı. Birinci tercihinle aynı olamaz.", check: "notSameCommittee" },
+            { id: "katildigiEtkinlik", label: "Kaç çalıştay / konferansa katıldın?", type: "select", options: ["İlk deneyimim olacak", "1–2", "3–5", "6 ve üzeri"], required: true, half: true },
+            { id: "moderatorlukSayisi", label: "Daha önce kaç kez moderatörlük / komite başkanlığı yaptın?", type: "select", options: ["Hiç yapmadım", "1", "2–3", "4 ve üzeri"], required: true, half: true },
+            { id: "deneyimDetay", label: "Deneyimlerini listele", type: "textarea", max: 1500, small: true, help: "Etkinlik adı, yıl ve rolün. Ör: “XYZ Çalıştayı 2026 — Psikoloji komitesi delegesi”" },
+            { id: "neden", label: "Neden moderatör olmak istiyorsun?", type: "textarea", required: true, min: 300, max: 2000, help: "Bir komiteyi yönetmeyi seni neyin heyecanlandırdığını, moderatör olarak güçlü ve geliştirmek istediğin yönlerini anlat." }
+          ] },
+          { id: "sorular", title: "Komite Soruları", short: "Sorular", sub: "Bu sorular seçtiğin komiteye özel. Kaynak kullanabilirsin; kopyala-yapıştır yanıtlar elenir.", dynamic: "committee" },
+          finalStep([{ id: "mulakat", label: "Mülakat tercihin", type: "radio", options: ["Çevrim içi", "Yüz yüze", "Fark etmez"], required: true }])
+        ];
+      }
+    },
+    akas: {
+      title: "AKAS Başvurusu", code: "A",
+      steps: function () {
+        return [contactStep(),
+          { id: "motivasyon", title: "Motivasyon", short: "Motivasyon", sub: "Kısa ve içten: neden bu ekipte olmak istiyorsun?", fields: [
+            { id: "motivasyon", label: "Motivasyon mektubu", type: "textarea", required: true, min: 400, max: 3000, help: "Neden AKAS olmak istiyorsun, ekibe ne katarsın, Yin ve Yang teması sana ne düşündürüyor?" },
+            { id: "tercihKomiteler", label: "Çalışmak istediğin komiteler", type: "multi", options: C.committees.map(function (c) { return c.name; }), required: true, maxPick: 2, help: "En fazla 2 komite seç." }
+          ] },
+          { id: "deneyim", title: "Deneyim", short: "Deneyim", sub: "Deneyim şart değil; varsa bir rapor örneği görmek isteriz.", fields: [
+            { id: "akasDeneyim", label: "Daha önce AKAS, raportör ya da benzeri bir akademik görevde bulundun mu?", type: "radio", options: ["Evet", "Hayır"], required: true },
+            { id: "akasDeneyimDetay", label: "Hangi etkinlik(ler)de, hangi görevde?", type: "textarea", required: true, min: 30, max: 1500, small: true, showIf: ["akasDeneyim", "Evet"] },
+            { id: "raporLink", label: "Rapor örneği bağlantısı", type: "url", required: true, showIf: ["akasDeneyim", "Evet"], placeholder: "https://docs.google.com/…", help: "Daha önce yazdığın bir rapor / tutanak örneği (Google Drive, Docs vb.). Paylaşım ayarının “Bağlantıya sahip herkes görüntüleyebilir” olduğundan emin ol." },
+            { id: "raporNot", label: "Rapor hakkında kısa not", type: "textarea", max: 600, small: true, showIf: ["akasDeneyim", "Evet"], help: "İsteğe bağlı: hangi komite için, hangi kapsamda yazdın?" },
+            { id: "yaziLink", label: "Yazı örneği bağlantısı", type: "url", showIf: ["akasDeneyim", "Hayır"], placeholder: "https://…", help: "İsteğe bağlı: bir deneme, makale ya da ödev örneği paylaşabilirsin." }
+          ] },
+          finalStep()
+        ];
+      }
+    }
+  };
+
+  /* ---------------- Yardımcılar ---------------- */
+  var form, kind, def, steps, cur = 0, draftKey, saveT;
+  function committeeById(id) { for (var i = 0; i < C.committees.length; i++) if (C.committees[i].id === id) return C.committees[i]; return null; }
+  function fieldHtml(f) {
+    var req = f.required ? '' : ' <span class="req">(isteğe bağlı)</span>';
+    var help = f.help ? '<div class="help" id="' + f.id + '-help">' + esc(f.help) + '</div>' : '';
+    var desc = ' aria-describedby="' + f.id + '-err' + (f.help ? " " + f.id + "-help" : "") + '"';
+    var common = ' id="f-' + f.id + '" name="' + f.id + '"' + (f.required ? ' required aria-required="true"' : '') + desc;
+    var cls = "field" + (f.half ? " half" : ""), inner = "";
+    var showIf = f.showIf ? ' data-show-if="' + f.showIf[0] + '" data-show-val="' + esc(f.showIf[1]) + '"' : '';
+    if (f.type === "check") {
+      return '<div class="' + cls + '" data-field="' + f.id + '"' + showIf + '><label class="check"><input type="checkbox"' + common + ' value="Evet"><span>' + (f.html || esc(f.label)) + '</span></label><div class="err" id="' + f.id + '-err" role="alert"></div></div>';
+    }
+    if (f.type === "committee" || f.type === "radio" || f.type === "multi") {
+      var opts = f.type === "committee" ? C.committees.map(function (c) { return { v: c.id, b: c.name, s: c.duality.join(" · ") }; }) : f.options.map(function (o) { return { v: o, b: o }; });
+      var t = f.type === "multi" ? "checkbox" : "radio";
+      inner = '<div class="choice-grid" role="' + (t === "radio" ? "radiogroup" : "group") + '">' + opts.map(function (o, i) {
+        return '<label class="choice' + (o.s ? "" : " inline") + '"><input type="' + t + '" name="' + f.id + '" value="' + esc(o.v) + '"' + (i === 0 && f.required ? ' aria-required="true"' : '') + '><span class="box"><b' + (o.s ? "" : ' style="font-family:var(--sans);font-size:.95rem;font-weight:500"') + '>' + esc(o.b) + '</b>' + (o.s ? '<small>' + esc(o.s) + '</small>' : '') + '</span></label>';
+      }).join("") + '</div>';
+      return '<fieldset class="' + cls + '" data-field="' + f.id + '"' + showIf + '><legend>' + esc(f.label) + req + '</legend>' + help + inner + '<div class="err" id="' + f.id + '-err" role="alert"></div></fieldset>';
+    }
+    if (f.type === "select") {
+      inner = '<select' + common + '><option value="">Seç…</option>' + f.options.map(function (o) { return '<option>' + esc(o) + '</option>'; }).join("") + '</select>';
+    } else if (f.type === "textarea") {
+      inner = '<textarea' + common + (f.max ? ' maxlength="' + f.max + '"' : '') + (f.small ? ' style="min-height:110px"' : '') + ' data-min="' + (f.min || 0) + '"></textarea>' +
+        '<div class="counter" id="' + f.id + '-count" aria-live="polite"></div>';
+    } else {
+      var it = f.type === "url" ? "url" : f.type;
+      inner = '<input type="' + it + '"' + common + (f.autocomplete ? ' autocomplete="' + f.autocomplete + '"' : '') + (f.placeholder ? ' placeholder="' + esc(f.placeholder) + '"' : '') + (f.type === "tel" ? ' inputmode="tel"' : '') + '>';
+    }
+    return '<div class="' + cls + '" data-field="' + f.id + '"' + showIf + '><label for="f-' + f.id + '">' + esc(f.label) + req + '</label>' + help + inner + '<div class="err" id="' + f.id + '-err" role="alert"></div></div>';
+  }
+  function allFields() { var a = []; steps.forEach(function (s) { (s.fields || []).forEach(function (f) { a.push(f); }); }); return a; }
+  function val(id) {
+    var els = $$('[name="' + id + '"]', form); if (!els.length) return "";
+    var e = els[0];
+    if (e.type === "radio") { var c = els.filter(function (x) { return x.checked; })[0]; return c ? c.value : ""; }
+    if (e.type === "checkbox") { var cs = els.filter(function (x) { return x.checked; }).map(function (x) { return x.value; }); return els.length > 1 ? cs : (cs[0] || ""); }
+    return e.value.trim();
+  }
+  function isVisible(f) {
+    if (!f.showIf) return true;
+    return val(f.showIf[0]) === f.showIf[1];
+  }
+
+  /* ---------------- Doğrulama ---------------- */
+  function validateField(f) {
+    var v = val(f.id), msg = "";
+    var empty = Array.isArray(v) ? v.length === 0 : !v;
+    if (!isVisible(f)) return true;
+    if (f.required && empty) {
+      msg = f.type === "check" ? "Devam etmek için bu kutuyu onaylaman gerekiyor." :
+        (f.type === "committee" || f.type === "radio" || f.type === "select") ? "Lütfen bir seçim yap." :
+        f.type === "multi" ? "En az bir seçim yap." : "Bu alan zorunlu.";
+    } else if (!empty) {
+      if (f.type === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) msg = "Geçerli bir e-posta adresi gir (ör. ad@ornek.com).";
+      else if (f.type === "url" && !/^https?:\/\/[^\s.]+\.[^\s]{2,}/i.test(v)) msg = "Bağlantı https:// ile başlamalı ve geçerli bir adres olmalı.";
+      else if (f.check === "phone") { var d = v.replace(/\D/g, ""); if (!(/^5\d{9}$/.test(d) || /^05\d{9}$/.test(d) || /^905\d{9}$/.test(d))) msg = "Geçerli bir cep telefonu numarası gir (ör. 0532 123 45 67)."; }
+      else if (f.check === "fullname" && v.split(/\s+/).length < 2) msg = "Lütfen adını ve soyadını birlikte yaz.";
+      else if (f.check === "birth") { var y = new Date(v).getFullYear(), now = new Date().getFullYear(); if (!(y > now - 60 && y < now - 10)) msg = "Doğum tarihini kontrol et."; }
+      else if (f.check === "notSameCommittee") { var k = committeeById(val("komite")); if (k && k.name === v) msg = "Alternatif tercih, birinci tercihinle aynı olamaz."; }
+      else if (f.type === "textarea" && f.min && v.length < f.min) msg = "Bu yanıt en az " + f.min + " karakter olmalı (şu an " + v.length + ").";
+      else if (f.type === "multi" && f.maxPick && v.length > f.maxPick) msg = "En fazla " + f.maxPick + " seçim yapabilirsin.";
+    }
+    var box = $('[data-field="' + f.id + '"]', form);
+    if (box) { box.classList.toggle("invalid", !!msg); var er = $(".err", box); if (er) er.textContent = msg; $$("input,select,textarea", box).forEach(function (i) { i.setAttribute("aria-invalid", msg ? "true" : "false"); }); }
+    return !msg;
+  }
+  function validateStep(i) {
+    var ok = true, first = null;
+    (steps[i].fields || []).forEach(function (f) { if (!validateField(f)) { ok = false; if (!first) first = f; } });
+    var al = $(".alert", steps[i].el);
+    if (al) { al.classList.toggle("show", !ok); al.textContent = ok ? "" : "Bazı alanlar eksik ya da hatalı. Kırmızıyla işaretlenen alanları kontrol et."; }
+    if (first) { var el = $('[data-field="' + first.id + '"]', form); if (el) { el.scrollIntoView({ behavior: "smooth", block: "center" }); var inp = $("input,select,textarea", el); if (inp) setTimeout(function () { inp.focus({ preventScroll: true }); }, 350); } }
+    return ok;
+  }
+
+  /* ---------------- Dinamik komite soruları ---------------- */
+  function renderCommitteeQuestions() {
+    var s = steps.filter(function (x) { return x.dynamic === "committee"; })[0]; if (!s) return;
+    var c = committeeById(val("komite"));
+    var keep = {}; (s.fields || []).forEach(function (f) { keep[f.id] = val(f.id); });
+    if (!c) { s.fields = []; $(".dyn", s.el).innerHTML = '<p class="muted">Önce bir komite seçmelisin.</p>'; return; }
+    s.committee = c.id;
+    s.fields = c.questions.map(function (q) { var o = {}; for (var k in q) o[k] = q[k]; o.id = c.id + "_" + q.id; o.required = q.required !== false; o.half = false; return o; });
+    var cq = {}; for (var k in C.committeeCommonQuestion) cq[k] = C.committeeCommonQuestion[k]; cq.required = true; s.fields.push(cq);
+    $(".dyn", s.el).innerHTML =
+      '<div class="committee-tag"><span>' + esc(c.duality[0]) + '</span><span>' + esc(c.duality[1]) + '</span></div>' +
+      '<h3 style="font-family:var(--serif);font-weight:500;font-size:1.6rem;margin:0 0 14px">' + esc(c.name) + ' Komitesi</h3>' +
+      (c.case ? '<div class="case"><b>' + esc(c.case.title) + '</b><p>' + esc(c.case.text) + '</p></div>' : '') +
+      '<div class="fields">' + s.fields.map(fieldHtml).join("") + '</div>';
+    var d = loadDraft();
+    s.fields.forEach(function (f) { var v = keep[f.id] || (d && d[f.id]); if (v) setVal(f.id, v); });
+    bindFields($(".dyn", s.el));
+  }
+
+  /* ---------------- Taslak ---------------- */
+  function collect() { var o = {}; allFields().forEach(function (f) { if (f.type !== "check" || f.id === "katilim") o[f.id] = val(f.id); }); return o; }
+  function loadDraft() { try { return JSON.parse(store.get(draftKey) || "null"); } catch (e) { return null; } }
+  function saveDraft() {
+    clearTimeout(saveT);
+    saveT = setTimeout(function () {
+      var d = collect(); d.__step = cur; d.__komite = val("komite");
+      store.set(draftKey, JSON.stringify(d));
+      var n = $(".draft-note", form); if (n) n.textContent = "Taslak bu cihazda kaydedildi · " + new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
+    }, 500);
+  }
+  function setVal(id, v) {
+    var els = $$('[name="' + id + '"]', form); if (!els.length) return;
+    if (els[0].type === "radio" || els[0].type === "checkbox") { var arr = Array.isArray(v) ? v : [v]; els.forEach(function (e) { e.checked = arr.indexOf(e.value) > -1; }); }
+    else els[0].value = v;
+    els.forEach(function (e) { if (e.tagName === "TEXTAREA") updateCounter(e); });
+  }
+
+  /* ---------------- Sayaç & görünürlük ---------------- */
+  function updateCounter(t) {
+    var c = $("#" + t.name + "-count", form); if (!c) return;
+    var n = t.value.trim().length, min = +t.getAttribute("data-min") || 0, max = +t.getAttribute("maxlength") || 0;
+    c.textContent = n + (max ? " / " + max : "") + (min ? " · en az " + min : "") + " karakter";
+    c.className = "counter" + (min ? (n < min ? (n ? " low" : "") : " ok") : "");
+  }
+  function applyShowIf() {
+    $$("[data-show-if]", form).forEach(function (el) {
+      var show = val(el.getAttribute("data-show-if")) === el.getAttribute("data-show-val");
+      el.hidden = !show;
+    });
+  }
+  function bindFields(root) {
+    $$("input,select,textarea", root).forEach(function (el) {
+      var ev = (el.type === "radio" || el.type === "checkbox" || el.tagName === "SELECT") ? "change" : "input";
+      el.addEventListener(ev, function () {
+        if (el.tagName === "TEXTAREA") updateCounter(el);
+        var box = el.closest("[data-field]");
+        if (box && box.classList.contains("invalid")) { var f = allFields().filter(function (x) { return x.id === box.getAttribute("data-field"); })[0]; if (f) validateField(f); }
+        if (el.name === "komite") renderCommitteeQuestions();
+        applyShowIf(); saveDraft();
+      });
+      el.addEventListener("blur", function () { var box = el.closest("[data-field]"); if (!box) return; var f = allFields().filter(function (x) { return x.id === box.getAttribute("data-field"); })[0]; if (f && (el.value || box.classList.contains("invalid"))) validateField(f); });
+    });
+    $$("textarea", root).forEach(updateCounter);
+  }
+
+  /* ---------------- Adımlar ---------------- */
+  function go(i) {
+    cur = Math.max(0, Math.min(steps.length - 1, i));
+    steps.forEach(function (s, k) { s.el.classList.toggle("active", k === cur); });
+    $$(".steps li", form).forEach(function (li, k) { li.classList.toggle("active", k === cur); li.classList.toggle("done", k < cur); if (k === cur) li.setAttribute("aria-current", "step"); else li.removeAttribute("aria-current"); });
+    $(".btn-prev", form).hidden = cur === 0;
+    $(".btn-next", form).hidden = cur === steps.length - 1;
+    $(".btn-submit", form).hidden = cur !== steps.length - 1;
+    if (steps[cur].review) renderReview();
+    var h = $("h2", steps[cur].el); if (h) { h.setAttribute("tabindex", "-1"); }
+    form.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (h) setTimeout(function () { h.focus({ preventScroll: true }); }, 300);
+    YYtrack("form_step", { form: kind, step: steps[cur].id });
+    saveDraft();
+  }
+  function renderReview() {
+    var r = $(".review", steps[cur].el); if (!r) return;
+    var c = committeeById(val("komite"));
+    var rows = [["Ad Soyad", val("adSoyad")], ["E-posta", val("eposta")], ["Telefon", val("telefon")], ["Okul", val("okul") + (val("sinif") ? " · " + val("sinif") : "")]];
+    if (kind === "moderator") rows.push(["Komite", c ? c.name : "—"], ["Komite soruları", (steps[2].fields || []).filter(function (f) { return val(f.id); }).length + " / " + (steps[2].fields || []).length + " yanıtlandı"]);
+    else rows.push(["Komite tercihleri", (val("tercihKomiteler") || []).join(", ") || "—"], ["Rapor örneği", val("raporLink") ? "Eklendi" : (val("akasDeneyim") === "Hayır" ? "Deneyim yok" : "—")]);
+    r.innerHTML = rows.map(function (x) { return '<div><span>' + esc(x[0]) + '</span><b>' + esc(x[1] || "—") + '</b></div>'; }).join("");
+  }
+
+  /* ---------------- Gönderim ---------------- */
+  function refId() { var a = "ABCDEFGHJKLMNPRSTUVYZ23456789", s = ""; for (var i = 0; i < 6; i++) s += a[Math.floor(Math.random() * a.length)]; return "YY27-" + def.code + "-" + s; }
+  function buildPayload(ref) {
+    var rows = [], c = committeeById(val("komite"));
+    steps.forEach(function (s) { (s.fields || []).forEach(function (f) {
+      if (!isVisible(f)) return;
+      var v = val(f.id); if (Array.isArray(v)) v = v.join(", ");
+      if (f.id === "komite" && c) v = c.name;
+      var label = f.label || (f.id === "kvkk" ? "KVKK onayı" : f.id === "kosullar" ? "Koşullar onayı" : f.id);
+      rows.push([label, v || ""]);
+    }); });
+    return { formType: kind, formTitle: def.title, ref: ref, submittedAt: new Date().toISOString(), committee: c ? c.name : "",
+      name: val("adSoyad"), email: val("eposta"), phone: val("telefon"), rows: rows, page: location.href, website: val("website") };
+  }
+  function submit(e) {
+    e.preventDefault();
+    for (var i = 0; i < steps.length; i++) { if (!validateStep(i)) { go(i); setTimeout(function () { validateStep(cur); }, 50); return; } }
+    if (val("website")) return; // bal küpü (bot)
+    var ref = refId(), payload = buildPayload(ref);
+    var ov = $(".sending"); ov.classList.add("show");
+    var btn = $(".btn-submit", form); btn.disabled = true;
+    var done = function (demo) {
+      store.set(draftKey, "");
+      YYtrack("form_submit", { form: kind, committee: payload.committee });
+      location.href = "tesekkurler.html?tur=" + kind + "&ref=" + encodeURIComponent(ref) + (demo ? "&demo=1" : "");
+    };
+    var fail = function (msg) {
+      ov.classList.remove("show"); btn.disabled = false;
+      var al = $(".alert", steps[cur].el);
+      al.innerHTML = esc(msg) + " Bilgilerin bu cihazda kayıtlı, tekrar deneyebilirsin. Sorun sürerse <b>" + esc(C.contact.email) + "</b> adresine yaz.";
+      al.classList.add("show"); al.scrollIntoView({ behavior: "smooth", block: "center" });
+    };
+    if (!C.endpoint) { // DEMO MODU
+      try { var arr = JSON.parse(store.get("yy-demo-submissions") || "[]"); arr.push(payload); store.set("yy-demo-submissions", JSON.stringify(arr)); } catch (x) {}
+      setTimeout(function () { done(true); }, 1100); return;
+    }
+    var ctrl = window.AbortController ? new AbortController() : null;
+    var to = setTimeout(function () { if (ctrl) ctrl.abort(); }, 25000);
+    fetch(C.endpoint, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload), signal: ctrl ? ctrl.signal : undefined })
+      .then(function (r) { return r.json(); })
+      .then(function (j) { clearTimeout(to); if (j && j.ok) done(false); else fail((j && j.error) || "Başvurun kaydedilemedi."); })
+      .catch(function () { clearTimeout(to); fail("Bağlantı sorunu nedeniyle başvurun gönderilemedi."); });
+  }
+
+  /* ---------------- Kurulum ---------------- */
+  document.addEventListener("DOMContentLoaded", function () {
+    form = $("#app-form"); if (!form) return;
+    kind = form.getAttribute("data-form"); def = FORMS[kind]; steps = def.steps();
+    draftKey = "yy-draft-" + kind;
+
+    var closed = !C.applicationsOpen || (C.deadline && Date.now() > new Date(C.deadline).getTime());
+    if (closed) {
+      form.innerHTML = '<div class="panel" style="text-align:center"><h2 style="font-family:var(--serif);font-weight:500;font-size:2rem;margin:0 0 8px">Başvurular kapandı</h2><p class="muted">İlgin için teşekkürler. Gelişmeler için Instagram hesabımızı takip edebilirsin.</p><a class="btn" href="index.html">Ana sayfaya dön</a></div>';
+      return;
+    }
+
+    var html = '<div class="panel">';
+    if (!C.endpoint) html += '<div class="notice"><b>Önizleme modu:</b> Bu sitede henüz başvuru adresi (endpoint) tanımlı değil; form tam çalışır ama başvurular yalnızca bu tarayıcıda saklanır.</div>';
+    html += '<ol class="steps">' + steps.map(function (s, i) { return '<li><span>' + (i + 1) + ". " + esc(s.short) + '</span></li>'; }).join("") + '</ol>';
+    steps.forEach(function (s) {
+      html += '<section class="step" data-step="' + s.id + '" aria-label="' + esc(s.title) + '"><h2>' + esc(s.title) + '</h2><p class="sub">' + esc(s.sub) + '</p><div class="alert" role="alert"></div>' +
+        (s.review ? '<div class="review" aria-label="Başvuru özeti"></div>' : '') +
+        (s.dynamic ? '<div class="dyn"></div>' : '<div class="fields">' + (s.fields || []).map(fieldHtml).join("") + '</div>') + '</section>';
+    });
+    html += '<div class="hp" aria-hidden="true"><label>Web sitesi <input name="website" tabindex="-1" autocomplete="off"></label></div>';
+    html += '<div class="form-nav"><button type="button" class="btn ghost btn-prev">← Geri</button><span class="spacer draft-note" aria-live="polite"></span>' +
+      '<button type="button" class="btn btn-next">Devam <span class="arrow">→</span></button><button type="submit" class="btn btn-submit">Başvuruyu gönder</button></div></div>';
+    form.innerHTML = html;
+    form.setAttribute("novalidate", "");
+    steps.forEach(function (s) { s.el = $('[data-step="' + s.id + '"]', form); });
+    bindFields(form);
+
+    // Taslağı geri yükle
+    var d = loadDraft();
+    if (d) {
+      if (d.__komite) setVal("komite", d.__komite);
+      renderCommitteeQuestions();
+      Object.keys(d).forEach(function (k) { if (k.indexOf("__") !== 0 && d[k]) setVal(k, d[k]); });
+      var n = $(".draft-note", form);
+      n.innerHTML = 'Önceki taslağın geri yüklendi · <a href="#" class="clear-draft">Temizle</a>';
+      $(".clear-draft", form).addEventListener("click", function (e) { e.preventDefault(); store.set(draftKey, ""); location.reload(); });
+    } else renderCommitteeQuestions();
+    applyShowIf();
+
+    $(".btn-next", form).addEventListener("click", function () { if (validateStep(cur)) go(cur + 1); });
+    $(".btn-prev", form).addEventListener("click", function () { go(cur - 1); });
+    form.addEventListener("submit", submit);
+    form.addEventListener("keydown", function (e) { if (e.key === "Enter" && e.target.tagName === "INPUT" && e.target.type !== "checkbox") { e.preventDefault(); if (cur < steps.length - 1) $(".btn-next", form).click(); } });
+
+    // ?komite=psikoloji ile ön seçim
+    var q = new URLSearchParams(location.search).get("komite");
+    if (q && committeeById(q)) { setVal("komite", q); renderCommitteeQuestions(); }
+
+    go(d && d.__step ? Math.min(d.__step, steps.length - 1) : 0);
+    window.scrollTo(0, 0);
+  });
+})();
