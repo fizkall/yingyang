@@ -9,8 +9,10 @@
 const ADMIN_EMAIL = "";          // Yeni başvuru bildirimi gidecek adres (boşsa gönderilmez)
 const SEND_CONFIRMATION = true;  // Başvuru sahibine otomatik onay e-postası
 const EVENT_NAME = "Yin ve Yang Çalıştayı 2027";
-// ADMIN ŞİFRESİ: Apps Script → Proje Ayarları (⚙) → Komut dosyası özellikleri →
-// "ADMIN_PASSWORD" adında bir özellik ekleyip değerine güçlü bir şifre yazın.
+// ADMIN ŞİFRESİ. Bu kod yalnızca Google sunucusunda çalışır, ziyaretçiler göremez.
+// İsterseniz Proje Ayarları (⚙) → Komut dosyası özellikleri → "ADMIN_PASSWORD" ile
+// buradakini ezebilirsiniz (özellik tanımlıysa o kullanılır).
+const ADMIN_PASSWORD = "y1i2yang34";
 const STATUSES = ["Yeni", "İnceleniyor", "Kısa liste", "Kabul", "Ret"];
 const SUMMARY = "Tüm Başvurular";
 const SUMMARY_HEADER = ["Zaman", "Başvuru No", "Tür", "Komite", "Ad Soyad", "E-posta", "Telefon", "Durum", "Puan", "Admin Notu"];
@@ -67,8 +69,8 @@ function doPost(e) {
 
 /* ---------------- Admin paneli API ---------------- */
 function handleAdmin(d) {
-  const pw = PropertiesService.getScriptProperties().getProperty("ADMIN_PASSWORD");
-  if (!pw) return out({ ok: false, error: "Sunucuda ADMIN_PASSWORD tanımlı değil (README'ye bakın)." });
+  const pw = PropertiesService.getScriptProperties().getProperty("ADMIN_PASSWORD") || ADMIN_PASSWORD;
+  if (!pw) return out({ ok: false, error: "Sunucuda admin şifresi tanımlı değil." });
   if (String(d.password || "") !== pw) { Utilities.sleep(1200); return out({ ok: false, auth: false, error: "Şifre hatalı." }); }
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   if (d.action === "login") return out({ ok: true });

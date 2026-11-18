@@ -40,7 +40,7 @@ Altbilgideki **🔒 Admin** bağlantısıyla açılır. Başvurular **Genel bak�
 - Her başvuruda: özet, etiketler, "Form yanıtları" (tüm cevaplar), durum değiştirme, 1–10 puan, kurul notu, e-posta / telefon / WhatsApp
 - Arama, sıralama (en yeni / en eski / puan), CSV indirme, E-Tablo'ya hızlı bağlantı
 
-**Şifre kurulumu:** Apps Script'te **Proje Ayarları (⚙) → Komut dosyası özellikleri → Özellik ekle** → Ad: `ADMIN_PASSWORD`, Değer: güçlü bir şifre. Kodu güncellediyseniz **yeni sürüm** olarak dağıtmayı unutmayın.
+**Şifre:** `apps-script/Code.gs` içindeki `ADMIN_PASSWORD` sabitinde tanımlı. Şifre yalnızca Google sunucusunda kontrol edilir; sitenin kodunda yer almaz. Değiştirmek için ya bu satırı düzenleyip **yeni sürüm** olarak dağıtın ya da **Proje Ayarları (⚙) → Komut dosyası özellikleri**'ne `ADMIN_PASSWORD` özelliği ekleyin (özellik varsa o geçerli olur).
 Durum, puan ve notlar `Tüm Başvurular` sayfasındaki sütunlara yazılır; E-Tablo'dan da düzenlenebilir.
 
 ## 3) Yayına alın (HTTPS + kendi alan adınız)
