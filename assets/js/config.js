@@ -7,7 +7,7 @@ window.YY = {
   /* ---- Site ---- */
   siteName: "Yin ve Yang Çalıştayı 2027",
   shortName: "YVYÇAL'27",
-  siteUrl: "https://yingyang-pi.vercel.app", // Kendi alan adını bağlarsan değiştir (tools/build.py → SITE ile aynı olmalı)
+  siteUrl: "https://yvycal.online", // Kendi alan adını bağlarsan değiştir (tools/build.py → SITE ile aynı olmalı)
 
   /* Başvurular Firebase Firestore'a ("applications" koleksiyonu) kaydedilir.
      (Eski Google Apps Script desteği: endpoint doluysa ve Firebase yoksa kullanılır.) */

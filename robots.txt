@@ -4,4 +4,4 @@ Disallow: /tesekkurler.html
 Disallow: /404.html
 Disallow: /admin.html
 
-Sitemap: https://yingyang-pi.vercel.app/sitemap.xml
+Sitemap: https://yvycal.online/sitemap.xml

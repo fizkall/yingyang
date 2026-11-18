@@ -3,7 +3,7 @@
 Statik site + Firebase (Hosting, Authentication, Firestore). Ücretsiz Spark planında çalışır.
 
 ## Mimari
-- **Site:** statik HTML/CSS/JS → **Vercel** (`https://yingyang-pi.vercel.app`) — istenirse Firebase Hosting da hazır (`firebase deploy`)
+- **Site:** statik HTML/CSS/JS → **Vercel** (`https://yvycal.online`) — istenirse Firebase Hosting da hazır (`firebase deploy`)
 - **Giriş:** **Firebase Authentication** → Google ve e-posta/şifre (e-posta doğrulamalı)
 - **Kayıtlar:** **Cloud Firestore** → `applications` koleksiyonu, belge kimliği `<tür>_<uid>` (hesap başına tür başına tek başvuru)
 - **Güvenlik:** `firestore.rules` → aday yalnızca kendi başvurusunu oluşturur; listeleme ve değerlendirme yalnızca adminlere açık
@@ -27,7 +27,7 @@ Statik site + Firebase (Hosting, Authentication, Firestore). Ücretsiz Spark pla
    - E-posta: `admin@yvycal27.com` · Şifre: `y1i2yang34`
    - Gerçek bir e-posta değil, sadece admin paneli girişi için. **Siteyi yayına almadan önce oluştur**, böylece başkası bu adresi kaydedemez.
 3. **Firestore:** veritabanı açık olmalı. Kuralları Rules sekmesine yapıştır ya da `firebase deploy --only firestore:rules`.
-3b. **Authentication → Settings → Authorized domains:** `yingyang-pi.vercel.app` (ve varsa kendi alan adın) ekli olmalı, yoksa giriş "yetkilendirilmemiş alan adı" hatası verir.
+3b. **Authentication → Settings → Authorized domains:** `yvycal.online`, `www.yvycal.online` ve `yingyang-pi.vercel.app` ekli olmalı, yoksa giriş "yetkilendirilmemiş alan adı" hatası verir.
 4. **Yayına alma** (repo klasöründe):
    ```bash
    npm install -g firebase-tools
