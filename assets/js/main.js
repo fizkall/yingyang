@@ -160,12 +160,21 @@
   window.YYesc = esc;
   function committees() {
     var g = $("#committee-grid"); if (!g || !C.committees) return;
-    g.innerHTML = C.committees.map(function (c, i) {
-      return '<article class="card reveal"><div class="num">KOMİTE ' + String(i + 1).padStart(2, "0") + '</div>' +
+    var card = function (c, i, label) {
+      return '<article class="card reveal' + (c.crisis ? " crisis" : "") + '"><div class="num">' + label + ' ' + String(i + 1).padStart(2, "0") + '</div>' +
         '<h3>' + esc(c.name) + '</h3><div class="pair"><span>' + esc(c.duality[0]) + '</span><span>' + esc(c.duality[1]) + '</span></div>' +
         '<p>' + esc(c.desc) + '</p><a class="apply" href="moderator.html?komite=' + encodeURIComponent(c.id) + '" aria-label="' + esc(c.name) + ' komitesine moderatör olarak başvur">Bu komiteye başvur <span aria-hidden="true">→</span></a></article>';
-    }).join("");
-    var cnt = $("[data-committee-count]"); if (cnt) cnt.textContent = C.committees.length;
+    };
+    var reg = C.committees.filter(function (c) { return !c.crisis; }), cri = C.committees.filter(function (c) { return c.crisis; });
+    g.innerHTML = reg.map(function (c, i) { return card(c, i, "KOMİTE"); }).join("");
+    if (cri.length) {
+      var wrap = document.createElement("div");
+      wrap.className = "crisis-block";
+      wrap.innerHTML = '<div class="crisis-head reveal"><p class="eyebrow">Kriz komiteleri</p><h3>Zamana karşı karar ver</h3><p class="intro">Kriz komitelerinde gündem durmaz: her an yeni bir gelişme gelir, delegeler gizli direktiflerle hareket eder, moderatör ve arka oda ekibi hikâyeyi canlı yönetir.</p></div>' +
+        '<div class="grid">' + cri.map(function (c, i) { return card(c, i, "KRİZ"); }).join("") + '</div>';
+      g.parentNode.insertBefore(wrap, g.nextSibling);
+    }
+    $$("[data-committee-count]").forEach(function (el) { el.textContent = C.committees.length; });
   }
   function timeline() {
     var t = $("#timeline"); if (!t || !C.timeline) return;

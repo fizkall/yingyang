@@ -42,7 +42,7 @@
     return fs.updateDoc(fs.doc(F.db, "applications", it.id), data);
   }
   function demoLoad() {
-    var saved = null; try { saved = JSON.parse(localStorage.getItem("yy-admin-demo") || "null"); } catch (e) {}
+    var saved = null; try { saved = JSON.parse(localStorage.getItem("yy-admin-demo-v2") || "null"); } catch (e) {}
     var items = saved || sampleItems();
     try { // önizlemede gönderilen gerçek demo başvuruları da ekle
       JSON.parse(localStorage.getItem("yy-demo-submissions") || "[]").forEach(function (p) {
@@ -52,7 +52,7 @@
     } catch (e) {}
     return items;
   }
-  function demoSave() { try { localStorage.setItem("yy-admin-demo", JSON.stringify(state.items)); } catch (e) {} }
+  function demoSave() { try { localStorage.setItem("yy-admin-demo-v2", JSON.stringify(state.items)); } catch (e) {} }
 
   /* ---------------- Yardımcılar ---------------- */
   function fmtDate(d) { var p = function (n) { return String(n).padStart(2, "0"); }; return p(d.getDate()) + "." + p(d.getMonth() + 1) + "." + d.getFullYear() + " " + p(d.getHours()) + ":" + p(d.getMinutes()) + ":00"; }
@@ -67,7 +67,7 @@
   function sections() {
     var list = [{ key: "all", title: "Tüm başvurular", sub: "Moderatör + AKAS" }, { key: "akas", title: "AKAS", sub: "Akademik asistan" }];
     var seen = {};
-    C.committees.forEach(function (c) { seen[c.name] = 1; list.push({ key: "m:" + c.name, title: c.name, sub: "Moderatör · " + c.duality.join(" · ") }); });
+    C.committees.forEach(function (c) { seen[c.name] = 1; list.push({ key: "m:" + c.name, title: c.name, sub: (c.crisis ? "Kriz komitesi · " : "Moderatör · ") + c.duality.join(" · ") }); });
     state.items.forEach(function (i) { if (i.type === "moderator" && !seen[i.committee]) { seen[i.committee] = 1; list.push({ key: "m:" + i.committee, title: i.committee || "Komitesiz", sub: "Moderatör" }); } });
     return list;
   }

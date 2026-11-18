@@ -11,7 +11,7 @@ Statik site + Firebase (Hosting, Authentication, Firestore). Ücretsiz Spark pla
 ## Dosyalar
 | Dosya | Ne işe yarar |
 |---|---|
-| `index.html` | Ana sayfa: hero, tema, 7 komite, başvuru yolları, süreç, SSS, iletişim + harita |
+| `index.html` | Ana sayfa: hero, tema, 5 genel + 2 kriz komitesi, başvuru yolları, süreç, SSS, iletişim + harita |
 | `moderator.html` / `akas.html` | Giriş → 4 adımlı başvuru formu (moderatörde 3. adım komiteye göre değişir) |
 | `admin.html` | Admin paneli (altbilgideki 🔒 Admin) |
 | `tesekkurler.html`, `404.html`, `gizlilik.html`, `kosullar.html` | Teşekkür, 404, KVKK, koşullar |

@@ -81,7 +81,7 @@
       return '<div class="' + cls + '" data-field="' + f.id + '"' + showIf + '><label class="check"><input type="checkbox"' + common + ' value="Evet"><span>' + (f.html || esc(f.label)) + '</span></label><div class="err" id="' + f.id + '-err" role="alert"></div></div>';
     }
     if (f.type === "committee" || f.type === "radio" || f.type === "multi") {
-      var opts = f.type === "committee" ? C.committees.map(function (c) { return { v: c.id, b: c.name, s: c.duality.join(" · ") }; }) : f.options.map(function (o) { return { v: o, b: o }; });
+      var opts = f.type === "committee" ? C.committees.map(function (c) { return { v: c.id, b: c.name, s: (c.crisis ? "Kriz · " : "") + c.duality.join(" · ") }; }) : f.options.map(function (o) { return { v: o, b: o }; });
       var t = f.type === "multi" ? "checkbox" : "radio";
       inner = '<div class="choice-grid" role="' + (t === "radio" ? "radiogroup" : "group") + '">' + opts.map(function (o, i) {
         return '<label class="choice' + (o.s ? "" : " inline") + '"><input type="' + t + '" name="' + f.id + '" value="' + esc(o.v) + '"' + (i === 0 && f.required ? ' aria-required="true"' : '') + '><span class="box"><b' + (o.s ? "" : ' style="font-family:var(--sans);font-size:.95rem;font-weight:500"') + '>' + esc(o.b) + '</b>' + (o.s ? '<small>' + esc(o.s) + '</small>' : '') + '</span></label>';
@@ -155,7 +155,7 @@
     var cq = {}; for (var k in C.committeeCommonQuestion) cq[k] = C.committeeCommonQuestion[k]; cq.required = true; s.fields.push(cq);
     $(".dyn", s.el).innerHTML =
       '<div class="committee-tag"><span>' + esc(c.duality[0]) + '</span><span>' + esc(c.duality[1]) + '</span></div>' +
-      '<h3 style="font-family:var(--serif);font-weight:500;font-size:1.6rem;margin:0 0 14px">' + esc(c.name) + ' Komitesi</h3>' +
+      '<h3 style="font-family:var(--serif);font-weight:500;font-size:1.6rem;margin:0 0 14px">' + esc(c.name) + (c.crisis ? ' Kriz Komitesi' : ' Komitesi') + '</h3>' +
       (c.case ? '<div class="case"><b>' + esc(c.case.title) + '</b><p>' + esc(c.case.text) + '</p></div>' : '') +
       '<div class="fields">' + s.fields.map(fieldHtml).join("") + '</div>';
     var d = loadDraft();

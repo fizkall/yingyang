@@ -113,70 +113,76 @@ window.YY = {
       ]
     },
     {
-      id: "hukuk",
-      name: "Hukuk",
-      duality: ["Hak", "Ödev"],
-      desc: "Özgürlük ile sorumluluğun, bireyin hakkı ile toplumun düzeninin kesiştiği komite.",
+      id: "teoloji",
+      name: "Teoloji",
+      duality: ["İman", "Akıl"],
+      desc: "İnanç ile aklın, vahiy ile sorgulamanın birbirini nasıl sınadığını ve tamamladığını tartışan komite.",
       case: {
-        title: "Vaka — “Kamu Yararı mı, Özel Hayat mı?”",
-        text: "Bir gazeteci, tanınmış bir belediye başkanının ailesine ait şirketin belediye ihalelerini art arda kazandığını, başkanın özel mesajlarına dayanarak haberleştirir. Başkan, mesajların hukuka aykırı şekilde elde edildiğini ve özel hayatının ihlal edildiğini öne sürerek dava açar."
+        title: "Tartışma — “Tehâfüt”",
+        text: "11. yüzyılda Gazâlî, “Filozofların Tutarsızlığı” adlı eserinde bazı felsefi görüşlerin dinle bağdaşmadığını savundu. Bir asır sonra İbn Rüşd, “Tutarsızlığın Tutarsızlığı” ile cevap vererek doğru akıl yürütmenin dinle çelişmeyeceğini ileri sürdü. Bu tartışma, iman ile akıl ilişkisine dair en bilinen düşünce karşılaşmalarından biri olarak bugün de okunuyor."
       },
       questions: [
-        { id: "h1", type: "textarea", min: 400, max: 2500, label: "Bu uyuşmazlıkta ifade/basın özgürlüğü ile özel hayatın gizliliği arasındaki dengeyi nasıl kurarsın?", help: "Kamu yararı, ölçülülük, delilin hukuka uygunluğu gibi ölçütleri kullan." },
-        { id: "h2", type: "textarea", min: 300, max: 2000, label: "“Kanuna uygun olan her şey adil midir?” Sorusunu tartış.", help: "Hukuki pozitivizm ve doğal hukuk yaklaşımlarına değinebilirsin." },
-        { id: "h3", type: "textarea", min: 200, max: 1500, label: "Komitende bir “sahte dava” (moot court) oturumu yapsaydın rolleri ve akışı nasıl planlardın?" }
+        { id: "t1", type: "textarea", min: 400, max: 2500, label: "İman ile akıl birbiriyle çatışır mı, yoksa birbirini tamamlar mı? Bu tartışmadan ya da farklı bir gelenekten örnekle açıkla.", help: "Tek bir dini geleneğe bağlı kalmak zorunda değilsin; karşılaştırmalı örnekler artı puandır." },
+        { id: "t2", type: "textarea", min: 300, max: 2000, label: "“Kötülük problemi”ni (teodise) kendi cümlelerinle açıkla ve en az iki farklı yaklaşımın bu soruya verdiği cevabı karşılaştır." },
+        { id: "t3", type: "textarea", min: 200, max: 1500, label: "Farklı inanç ve görüşlerden delegelerin bulunduğu bir oturumda tartışmayı saygılı ve verimli tutmak için neler yapardın?", help: "Dil, kurallar, hassas anlara müdahale…" }
       ]
     },
     {
-      id: "felsefe",
-      name: "Felsefe",
-      duality: ["Varlık", "Hiçlik"],
-      desc: "Zıtlıkların birbirini doğurduğu düşünceden yola çıkıp sorularla ilerleyen komite.",
+      id: "sanat-edebiyat",
+      name: "Sanat ve Edebiyat",
+      duality: ["Biçim", "Öz"],
+      desc: "Sanatın neyi, kimin için ve nasıl anlattığını; güzelliğin ve anlamın dengesini sorgulayan komite.",
+      questions: [
+        { id: "se1", type: "textarea", min: 400, max: 2500, label: "“Sanat sanat için mi, toplum için mi?” Bu tartışmayı edebiyat tarihimizden örneklerle değerlendir ve kendi pozisyonunu savun.", help: "Ör. Servet-i Fünûn, Fecr-i Âtî, Garip, toplumcu gerçekçilik, İkinci Yeni… Dünya edebiyatından örnekler de kullanabilirsin." },
+        { id: "se2", type: "textarea", min: 300, max: 2000, label: "Işık–karanlık ya da başka bir zıtlığın merkezde olduğu bir eser (roman, şiir, resim, film) seç ve bu zıtlığın eserde nasıl kurulduğunu çözümle." },
+        { id: "se3", type: "textarea", min: 200, max: 1500, label: "Komitende tartışmanın yanında yaratıcı bir üretim (kısa metin, eleştiri, sergi önerisi…) yapılsaydı oturumu nasıl tasarlardın?" }
+      ]
+    },
+    {
+      id: "tarih",
+      name: "Tarih",
+      duality: ["Hafıza", "Unutuş"],
+      desc: "Geçmişin nasıl hatırlandığını, kimin anlattığını ve neyin unutulduğunu masaya yatıran komite.",
       case: {
-        title: "Metin — Tao Te Ching'den bir düşünce (serbest aktarım)",
-        text: "Herkes güzeli güzel diye bildiğinde, çirkin de ortaya çıkar. İyiyi iyi diye bildiğinde, kötü de belirir. Var ile yok birbirini doğurur; zor ile kolay birbirini tamamlar; uzun ile kısa birbirini ölçer."
+        title: "Kaynak — “İki Kronik”",
+        text: "Aynı savaşı anlatan iki çağdaş kronik birbirini tutmuyor. Birincisi galip hükümdarın sarayında yazılmış; düşman ordusunu çok kalabalık, zaferi de mucizevi olarak anlatıyor. İkincisi yenik tarafın bir keşişi tarafından, savaştan yirmi yıl sonra kaleme alınmış; yenilgiyi ihanetle ve kötü havayla açıklıyor."
       },
       questions: [
-        { id: "f1", type: "textarea", min: 400, max: 2500, label: "Bu düşünceyi yorumla ve bugünün dünyasından bir örnekle ilişkilendir.", help: "Kavramlar karşıtları olmadan anlam taşıyabilir mi?" },
-        { id: "f2", type: "textarea", min: 300, max: 2000, label: "Özgür irade mi, determinizm mi? Önce iki taraf için de birer güçlü argüman yaz, sonra kendi pozisyonunu savun." },
-        { id: "f3", type: "textarea", min: 200, max: 1500, label: "Felsefe komitesinde tartışmanın “havada kalmaması” için oturumu nasıl yönetirdin?" }
+        { id: "ta1", type: "textarea", min: 400, max: 2500, label: "Bu iki kaynağı bir tarihçi olarak nasıl değerlendirirsin? Hangi bilgilere güvenir, hangilerini sorgularsın?", help: "Kaynak eleştirisi: yazarın konumu, yazım zamanı, amaç, diğer kaynaklarla karşılaştırma…" },
+        { id: "ta2", type: "textarea", min: 300, max: 2000, label: "“Tarihi kazananlar yazar” sözüne katılıyor musun? Somut bir tarihsel örnek üzerinden tartış." },
+        { id: "ta3", type: "textarea", min: 200, max: 1500, label: "Tarih komitesinde delegelerin güncel bakışla geçmişi yargılaması (anakronizm) ile tarihsel bağlamı anlaması arasındaki dengeyi nasıl kurardın?" }
       ]
     },
     {
-      id: "sosyoloji",
-      name: "Sosyoloji",
-      duality: ["Birey", "Toplum"],
-      desc: "Bireyin özgürlüğü ile toplumun beklentileri arasındaki çekim alanını inceleyen komite.",
-      questions: [
-        { id: "s1", type: "textarea", min: 400, max: 2500, label: "Sosyal medya bireyi özgürleştiriyor mu, yoksa toplumsal baskıyı mı artırıyor?", help: "Durkheim, Goffman, Bauman ya da başka bir düşünürün kavramlarından en az birini kullan." },
-        { id: "s2", type: "textarea", min: 300, max: 2000, label: "Yaşadığın çevreden bir toplumsal ikilik örneği seç ve analiz et.", help: "Ör. kent–kır, gelenek–modernlik, merkez–çevre, kuşaklar arası farklar." },
-        { id: "s3", type: "textarea", min: 200, max: 1500, label: "Komitende saha verisi (anket, gözlem, röportaj) kullanan bir oturum tasarlasaydın nasıl olurdu?" }
-      ]
-    },
-    {
-      id: "uluslararasi-iliskiler",
-      name: "Uluslararası İlişkiler",
-      duality: ["Güç", "Barış"],
-      desc: "Devletler arasındaki güç dengesini, krizleri ve uzlaşının imkânını masaya yatıran komite.",
+      id: "odyssey",
+      name: "Odyssey",
+      crisis: true,
+      duality: ["Yolculuk", "Dönüş"],
+      desc: "Kriz komitesi. Troya düştü; Odysseus ve tayfası İthaka'ya dönmeye çalışırken tanrılar bölünmüş, sarayı talipler sarmış durumda.",
       case: {
-        title: "Kriz — “Ortak Nehir”",
-        text: "İki komşu ülkenin ortak kullandığı bir nehrin yukarı havzasındaki ülke büyük bir baraj projesine başlar. Aşağı havzadaki ülke tarım ve içme suyunun tehlikeye girdiğini, bunun bir “varoluş meselesi” olduğunu açıklar. Bölgesel güçler taraf tutmaya başlamıştır."
+        title: "Kriz senaryosu — “On Yıllık Dönüş”",
+        text: "Troya Savaşı bitti. Odysseus'un gemileri eve dönmek üzere yola çıktı, ama Poseidon'un öfkesi denizleri kapatıyor; Athena ise Odysseus'u korumak için Olympos'ta destek arıyor. İthaka'da Penelope, sarayı işgal eden talipleri oyalamaya çalışıyor; genç Telemakhos babasının izini sürmek istiyor. Komitede delegeler tanrıları, tayfayı, talipleri ve İthaka halkını temsil ediyor."
       },
       questions: [
-        { id: "u1", type: "textarea", min: 400, max: 2500, label: "Krizi realizm ve liberalizm perspektiflerinden ayrı ayrı analiz et.", help: "Her yaklaşım krizin çözümü için ne önerirdi?" },
-        { id: "u2", type: "textarea", min: 300, max: 2000, label: "“Güvenlik ikilemi” kavramını bu kriz ya da güncel bir örnek üzerinden açıkla." },
-        { id: "u3", type: "textarea", min: 200, max: 1500, label: "Bu krizi komitende canlı bir kriz oturumu olarak kurgulasaydın hangi “güncelleme”leri (kriz notlarını) hangi sırayla verirdin?" }
+        { id: "o1", type: "textarea", min: 400, max: 2500, label: "Bu kriz komitesinin ilk oturumunu nasıl açardın? Delegelere vereceğin ilk üç kriz güncellemesini sırayla yaz.", help: "Her güncellemede ne olur, hangi tarafları zorlar, delegelerden nasıl bir karar bekler?" },
+        { id: "o2", type: "textarea", min: 300, max: 2000, label: "Odysseia'dan bir bölüm seç (Kyklops, Sirenler, Kirke, Skylla ve Kharybdis, Hades…) ve bunu komitede bir kriz anına nasıl dönüştüreceğini anlat.", help: "Yin ve Yang teması: keşfetme isteği ile eve dönme özlemi arasındaki gerilimi kullanabilirsin." },
+        { id: "o3", type: "textarea", min: 200, max: 1500, label: "Kriz komitelerinde direktifleri (gizli notları), arka oda (backroom) ekibini ve zaman akışını nasıl yönetirsin? Varsa deneyimini anlat." }
       ]
     },
     {
-      id: "ekonomi",
-      name: "Ekonomi",
-      duality: ["Kıtlık", "Bolluk"],
-      desc: "Sınırlı kaynakları sınırsız isteklere bölüştürmenin adaletini ve verimliliğini sorgulayan komite.",
+      id: "hannibal",
+      name: "Hannibal",
+      crisis: true,
+      duality: ["Kartaca", "Roma"],
+      desc: "Kriz komitesi. MÖ 218: Hannibal fillerle Alpleri aşıyor; Roma Senatosu ile Kartaca Konseyi kaderlerini belirleyecek kararların eşiğinde.",
+      case: {
+        title: "Kriz senaryosu — “Alplerin Ötesi”",
+        text: "MÖ 218. İkinci Pön Savaşı başladı. Hannibal, ordusu ve filleriyle İberya'dan yola çıkıp Alpleri aşarak İtalya'ya inmeye hazırlanıyor. Roma Senatosu saldırının denizden geleceğini düşünüyordu; Kartaca Konseyi ise Hannibal'e ne kadar destek vereceği konusunda bölünmüş. Komitede delegeler Roma ve Kartaca kabinelerinde görev alıyor."
+      },
       questions: [
-        { id: "e1", type: "textarea", min: 400, max: 2500, label: "Yüksek enflasyonun “kazananları” ve “kaybedenleri” kimlerdir? Açıkla.", help: "Farklı gelir grupları, borçlu–alacaklı, üretici–tüketici ayrımlarını düşünebilirsin." },
-        { id: "e2", type: "textarea", min: 300, max: 2000, label: "Verimlilik mi, eşitlik mi? Bir kamu politikası örneği üzerinden iki hedef arasındaki dengeyi tartış." },
-        { id: "e3", type: "textarea", min: 200, max: 1500, label: "Ekonomi komitesinde sayısal verileri delegeler için anlaşılır kılmak adına neler yapardın?" }
+        { id: "hn1", type: "textarea", min: 400, max: 2500, label: "Cannae Muharebesi'nden (MÖ 216) hemen sonrası için bir kriz anı kurgula: iki kabineye vereceğin ilk güncellemeleri ve beklediğin kararları yaz." },
+        { id: "hn2", type: "textarea", min: 300, max: 2000, label: "Sence Hannibal neden Roma'yı alamadı? Tarihsel nedenleri değerlendir.", help: "Lojistik, müttefikler, Kartaca'nın desteği, Fabius stratejisi…" },
+        { id: "hn3", type: "textarea", min: 200, max: 1500, label: "Delegeler tarihin gidişatını değiştirmeye çalıştığında tarihsel gerçekçilik ile komitenin serbestliği arasındaki dengeyi nasıl kurarsın?" }
       ]
     }
   ],
@@ -185,7 +191,7 @@ window.YY = {
      (temayla bağlantılı komite metni / gündem önerisi). */
   committeeCommonQuestion: {
     id: "tema", type: "textarea", min: 300, max: 2000,
-    label: "Temamız Yin ve Yang. Seçtiğin komite için bu temayla bağlantılı bir gündem maddesi öner ve kısa bir tanıtım metni yaz.",
+    label: "Temamız Yin ve Yang. Seçtiğin komite için bu temayla bağlantılı bir gündem maddesi (kriz komitelerinde bir kriz başlığı) öner ve kısa bir tanıtım metni yaz.",
     help: "Gündem başlığı + 1–2 paragraf tanıtım. Bu metin komite rehberinin girişi olabilecek nitelikte olmalı."
   },
 

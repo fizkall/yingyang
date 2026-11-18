@@ -488,3 +488,12 @@ button.foot-admin{background:none;color:inherit;font:inherit;font-size:.72rem;cu
 @media (max-width:760px){.install-toast{bottom:auto;top:calc(70px + env(safe-area-inset-top,0px))}}
 /* Uygulama olarak açıldığında: çentik/üst bar boşluğu */
 .is-app .top{padding-top:calc(14px + env(safe-area-inset-top,0px))}
+
+/* Kriz komiteleri */
+.crisis-block{margin-top:56px}
+.crisis-head h3{font-family:var(--serif);font-weight:500;font-size:clamp(1.7rem,3.6vw,2.4rem);margin:.15em 0 .3em;line-height:1.1}
+.card.crisis{background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(12,12,12,.8) 55%);border-color:var(--line-2)}
+.card.crisis .num{color:var(--paper)}
+.card.crisis .num::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--paper);margin-right:8px;vertical-align:1px;animation:pulse 2s infinite}
+@media (min-width:900px){#committee-grid,.crisis-block .grid{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}}
+.card .pair{align-self:flex-start}

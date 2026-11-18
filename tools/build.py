@@ -130,7 +130,7 @@ index_body = f"""<main id="main">
     <div class="reveal">
       <p class="eyebrow">Tema</p>
       <h2 id="tema-title">Her karanlıkta bir nokta ışık, her ışıkta bir nokta karanlık.</h2>
-      <p class="intro">Yin ve Yang; birbirine karşıt görünen iki gücün aslında birbirini var ettiği, dengenin durağan değil sürekli hareket hâlinde olduğu fikridir. Çalıştayımızda her komite kendi alanındaki büyük ikiliğe bakıyor: suç ile adalet, birey ile toplum, güç ile barış…</p>
+      <p class="intro">Yin ve Yang; birbirine karşıt görünen iki gücün aslında birbirini var ettiği, dengenin durağan değil sürekli hareket hâlinde olduğu fikridir. Çalıştayımızda her komite kendi alanındaki büyük ikiliğe bakıyor: suç ile adalet, iman ile akıl, hafıza ile unutuş… Kriz komitelerinde ise Odysseus'un dönüşü ve Hannibal'in Roma'ya yürüyüşü canlı olarak yeniden yazılıyor.</p>
       <div class="duo"><div><b>Yin</b><span>sorgulayan, içe dönen, gölgeye bakan</span></div><div><b>Yang</b><span>savunan, harekete geçen, ışığa çıkan</span></div></div>
     </div>
     <div class="reveal"><img class="logo-disc" src="assets/img/logo-400.webp" alt="Yin ve Yang Çalıştayı 2027 logosu: mürekkep dairesi içinde birbirine dolanan siyah ve beyaz iki balık, altında YVYÇAL'27 yazısı" width="400" height="400" loading="lazy"></div>
@@ -141,7 +141,7 @@ index_body = f"""<main id="main">
   <div class="wrap">
     <p class="eyebrow reveal">Komiteler</p>
     <h2 id="kom-title" class="reveal"><span data-committee-count>7</span> komite, <span data-committee-count>7</span> ikilik</h2>
-    <p class="intro reveal">Moderatör başvurusunda seçtiğin komiteye göre sorular değişir: kriminolojide bir dava yorumlarsın, psikolojide bir vakayı iki farklı yaklaşımla okursun.</p>
+    <p class="intro reveal">5 genel komite ve 2 kriz komitesi. Moderatör başvurusunda seçtiğin komiteye göre sorular değişir: kriminolojide bir dava yorumlarsın, tarihte iki çelişkili kaynağı karşılaştırırsın, kriz komitesinde ilk güncellemelerini yazarsın.</p>
     <div class="grid" id="committee-grid"></div>
   </div>
 </section>
