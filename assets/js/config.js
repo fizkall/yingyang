@@ -30,11 +30,11 @@ window.YY = {
       appId: "1:612461116098:web:a68375bec9602774ac595b",
       measurementId: "G-6SW3XQZGFG"
     },
-    /* Admin paneli: şifreyle giriş bu hesapla yapılır (Firebase Console'da oluşturulmalı).
-       adminGoogleEmails: Google ile admin paneline girebilecek hesaplar.
-       Bu listeleri değiştirirsen firestore.rules dosyasını da aynı şekilde güncelle. */
+    /* Admin paneli yalnızca şifreyle açılır; şifre bu hesabın şifresidir
+       (Firebase Console → Authentication → Users'ta oluşturulmalı).
+       Değiştirirsen firestore.rules → isAdmin() içindeki e-postayı da güncelle. */
     adminEmail: "admin@yvycal27.com",
-    adminGoogleEmails: ["yycal27@gmail.com"]
+    adminGoogleEmails: []
   },
 
   /* ---- Analytics (yalnızca çerez onayı verilirse yüklenir) ---- */

@@ -26,7 +26,6 @@ Statik site + Firebase (Hosting, Authentication, Firestore). Ücretsiz Spark pla
 2. **Admin hesabı:** Authentication → **Users → Add user**
    - E-posta: `admin@yvycal27.com` · Şifre: `y1i2yang34`
    - Gerçek bir e-posta değil, sadece admin paneli girişi için. **Siteyi yayına almadan önce oluştur**, böylece başkası bu adresi kaydedemez.
-   - Ayrıca `yycal27@gmail.com` Google hesabıyla da panele girilebilir.
 3. **Firestore:** veritabanı açık olmalı. Kurallar dağıtımla birlikte yüklenir.
 4. **Yayına alma** (repo klasöründe):
    ```bash
@@ -40,11 +39,11 @@ Statik site + Firebase (Hosting, Authentication, Firestore). Ücretsiz Spark pla
 6. (İsteğe bağlı) Kendi alan adın: **Hosting → Add custom domain**. Sonra `config.js` → `siteUrl` ve `tools/build.py` → `SITE` değerlerini değiştirip `python3 tools/build.py` çalıştır; yeni alan adını **Authentication → Settings → Authorized domains**'e ekle.
 
 ## Admin paneli (`/admin.html`)
-Şifre (`y1i2yang34`) ya da Google (`yycal27@gmail.com`) ile girilir. **Genel bakış**ta her komite ve AKAS ayrı kartta; karta tıklayınca o bölümün başvuruları açılır.
+Yalnızca şifreyle (`y1i2yang34`) girilir. **Genel bakış**ta her komite ve AKAS ayrı kartta; karta tıklayınca o bölümün başvuruları açılır.
 - Filtreler: Yeni · İnceleniyor · Kısa liste · Kabul · Ret
 - Her başvuruda: özet, etiketler, "Form yanıtları", durum, 1–10 puan, kurul notu, e-posta / telefon / WhatsApp
 - Arama, sıralama, CSV indirme, Firestore konsoluna bağlantı
-- Admin eklemek için: `config.js` → `adminGoogleEmails` **ve** `firestore.rules` → `isAdmin()` listesine e-postayı ekle, `firebase deploy`.
+- Şifreyi değiştirmek için: Authentication → Users → `admin@yvycal27.com` → Reset password / Şifreyi düzenle.
 
 ## Notlar
 - Firebase `apiKey` gizli bir şifre değildir; web uygulamalarında herkese açık olması normaldir. Güvenlik `firestore.rules` ve yetkili alan adlarıyla sağlanır.

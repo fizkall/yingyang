@@ -1,16 +1,14 @@
 rules_version = '2';
 // Yin ve Yang Çalıştayı 2027 — Akademi başvuruları güvenlik kuralları
-// Admin listesini değiştirirsen assets/js/config.js → auth.adminEmail / adminGoogleEmails ile aynı tut.
+// Admin e-postasını değiştirirsen assets/js/config.js → auth.adminEmail ile aynı tut.
 service cloud.firestore {
   match /databases/{database}/documents {
 
     function signedIn() { return request.auth != null; }
 
     function isAdmin() {
-      return signedIn() && (
-        request.auth.token.email == 'admin@yvycal27.com'
-        || (request.auth.token.email in ['yycal27@gmail.com'] && request.auth.token.email_verified == true)
-      );
+      return signedIn() && request.auth.token.email == 'admin@yvycal27.com'
+        && request.auth.token.firebase.sign_in_provider == 'password';
     }
 
     // Google ile girenler doğrulanmış sayılır; e-posta/şifre ile girenler e-postasını doğrulamalı
