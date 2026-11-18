@@ -22,8 +22,8 @@ window.YY = {
 
   /* ---- İletişim (site altbilgisi, iletişim bölümü, gizlilik metni) ---- */
   contact: {
-    email: "akademi@yinyangcalistayi.com", // DÜZENLE
-    instagram: "yvycal27",                  // DÜZENLE (@ olmadan)
+    email: "yycal27@gmail.com",
+    instagram: "yvycal",
     phone: "",                              // isteğe bağlı
     address: "",                            // DÜZENLE: açık adres (ör. okul/kurum adresi)
     organizer: "Yin ve Yang Çalıştayı Düzenleme Kurulu" // KVKK veri sorumlusu adı
