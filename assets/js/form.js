@@ -265,6 +265,14 @@
       al.innerHTML = esc(msg) + " Bilgilerin bu cihazda kayıtlı, tekrar deneyebilirsin. Sorun sürerse <b>" + esc(C.contact.email) + "</b> adresine yaz.";
       al.classList.add("show"); al.scrollIntoView({ behavior: "smooth", block: "center" });
     };
+    if (window.YYfbReady && authUser) { // FIRESTORE
+      submitFirestore(payload).then(function () { done(false); }).catch(function (e) {
+        if (e && e.code === "already") fail("Bu hesapla zaten bir " + (kind === "moderator" ? "moderatör" : "AKAS") + " başvurusu yapmışsın. Değişiklik için bize e-posta ile ulaş.");
+        else if (e && e.code === "permission-denied") fail("Başvurun kaydedilemedi: e-posta adresin doğrulanmamış olabilir ya da bu hesapla daha önce başvurmuş olabilirsin.");
+        else fail("Başvurun gönderilemedi" + (e && e.code ? " (" + e.code + ")" : "") + ".");
+      });
+      return;
+    }
     if (!C.endpoint) { // DEMO MODU
       try { var arr = JSON.parse(store.get("yy-demo-submissions") || "[]"); arr.push(payload); store.set("yy-demo-submissions", JSON.stringify(arr)); } catch (x) {}
       setTimeout(function () { done(true); }, 1100); return;
@@ -279,6 +287,23 @@
       .then(function (r) { return r.json(); })
       .then(function (j) { clearTimeout(to); if (j && j.ok) done(false); else fail((j && j.error) || "Başvurun kaydedilemedi."); })
       .catch(function () { clearTimeout(to); fail("Bağlantı sorunu nedeniyle başvurun gönderilemedi."); });
+    });
+  }
+
+  function submitFirestore(payload) {
+    return YYfb().then(function (F) {
+      var fs = F.fs, u = F.auth.currentUser;
+      if (!u) throw { code: "unauthenticated" };
+      var ref = fs.doc(F.db, "applications", kind + "_" + u.uid);
+      return fs.getDoc(ref).then(function (snap) {
+        if (snap.exists()) throw { code: "already" };
+        return fs.setDoc(ref, {
+          ref: payload.ref, type: kind, committee: payload.committee || "", name: payload.name || "", email: u.email || "",
+          phone: payload.phone || "", uid: u.uid, provider: (authUser && authUser.provider) || "",
+          rows: payload.rows.map(function (r) { return { q: String(r[0]), a: String(r[1] == null ? "" : r[1]) }; }),
+          status: "Yeni", score: "", note: "", createdAt: fs.serverTimestamp()
+        });
+      });
     });
   }
 
@@ -299,7 +324,7 @@
 
     var html = '<div class="panel">';
     if (authUser) html += '<div class="acct"><span class="acct-av" aria-hidden="true">' + esc((authUser.displayName || authUser.email || "?").charAt(0).toLocaleUpperCase("tr-TR")) + '</span><span class="acct-t"><small>Giriş yapan hesap</small><b>' + esc(authUser.email || "") + '</b></span><button type="button" class="a-link acct-out">Çıkış yap</button></div>';
-    if (!C.endpoint) html += '<div class="notice"><b>Önizleme modu:</b> Bu sitede henüz başvuru adresi (endpoint) tanımlı değil; form tam çalışır ama başvurular yalnızca bu tarayıcıda saklanır.</div>';
+    if (!C.endpoint && !window.YYfbReady) html += '<div class="notice"><b>Önizleme modu:</b> Bu sitede henüz veritabanı bağlı değil; form tam çalışır ama başvurular yalnızca bu tarayıcıda saklanır.</div>';
     html += '<ol class="steps">' + steps.map(function (s, i) { return '<li><span>' + (i + 1) + ". " + esc(s.short) + '</span></li>'; }).join("") + '</ol>';
     steps.forEach(function (s) {
       html += '<section class="step" data-step="' + s.id + '" aria-label="' + esc(s.title) + '"><h2>' + esc(s.title) + '</h2><p class="sub">' + esc(s.sub) + '</p><div class="alert" role="alert"></div>' +

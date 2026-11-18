@@ -4,7 +4,6 @@
   var C = window.YY, esc = function (s) { return window.YYesc(s); };
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
-  var ss = { get: function (k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, set: function (k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} } };
 
   var STATUSES = ["Yeni", "İnceleniyor", "Kısa liste", "Kabul", "Ret"];
   var ST_LABEL = { "Yeni": "Yeni", "İnceleniyor": "İnceleniyor", "Kısa liste": "Kısa listede", "Kabul": "Kabul edildi", "Ret": "Reddedildi" };
@@ -14,13 +13,33 @@
     events: "Kaç çalıştay / konferansa katıldın?", interview: "Mülakat tercihin", prefs: "Çalışmak istediğin komiteler", akasExp: "Daha önce AKAS, raportör ya da benzeri bir akademik görevde bulundun mu?", report: "Rapor örneği bağlantısı" };
   var HIDE = ["KVKK onayı", "Koşullar onayı", "katilim"];
 
-  var demo = !C.endpoint, state = { items: [], section: null, status: "all", q: "", sort: "new", sheetUrl: "" }, pw = ss.get("yy-admin-pw") || "";
+  var A = C.auth || {}, demo = !window.YYfbReady, state = { items: [], section: null, status: "all", q: "", sort: "new", sheetUrl: "" }, F = null;
+  var CONSOLE = "https://console.firebase.google.com/project/" + (((A.firebase || {}).projectId) || "") + "/firestore/data/~2Fapplications";
   var root;
 
-  /* ---------------- API ---------------- */
-  function api(body) {
-    body.password = pw;
-    return fetch(C.endpoint, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) }).then(function (r) { return r.json(); });
+  /* ---------------- Firebase ---------------- */
+  function isAdminUser(u) {
+    if (!u) return false;
+    if (u.email === A.adminEmail) return true;
+    return (A.adminGoogleEmails || []).indexOf(u.email) > -1 && u.emailVerified;
+  }
+  function fbList() {
+    var fs = F.fs;
+    return fs.getDocs(fs.query(fs.collection(F.db, "applications"), fs.orderBy("createdAt", "desc"))).then(function (qs) {
+      var out = [];
+      qs.forEach(function (d) {
+        var x = d.data(), ts = x.createdAt && x.createdAt.toDate ? x.createdAt.toDate() : new Date();
+        out.push({ id: d.id, ref: x.ref || d.id, type: x.type, committee: x.committee || "", when: fmtDate(ts), status: x.status || "Yeni", score: x.score || "", note: x.note || "",
+          provider: x.provider || "", fields: (x.rows || []).map(function (r) { return [r.q, r.a]; }).filter(function (r) { return r[1] !== ""; }) });
+      });
+      return out;
+    });
+  }
+  function fbUpdate(it, patch) {
+    var fs = F.fs, data = {};
+    for (var k in patch) if (patch[k] !== undefined) data[k] = String(patch[k]);
+    data.updatedAt = fs.serverTimestamp(); data.updatedBy = (F.auth.currentUser && F.auth.currentUser.email) || "";
+    return fs.updateDoc(fs.doc(F.db, "applications", it.id), data);
   }
   function demoLoad() {
     var saved = null; try { saved = JSON.parse(localStorage.getItem("yy-admin-demo") || "null"); } catch (e) {}
@@ -58,27 +77,35 @@
   /* ---------------- Ekranlar ---------------- */
   function renderLogin(msg) {
     root.innerHTML = '<div class="a-login panel"><img src="assets/img/logo-400.webp" alt="" width="84" height="84"><h1>Akademi Paneli</h1>' +
-      (demo ? '<p class="muted">Önizleme modu: sitede henüz başvuru adresi tanımlı değil. Panel örnek verilerle açılır; değişiklikler yalnızca bu tarayıcıda saklanır.</p><button class="btn" id="a-enter">Örnek verilerle aç</button>'
-        : '<p class="muted">Başvuruları görmek için admin şifresini gir.</p><form id="a-form" novalidate><label class="sr-only" for="a-pw">Şifre</label><input type="password" id="a-pw" autocomplete="current-password" placeholder="Şifre" required><div class="err" id="a-err" role="alert"' + (msg ? ' style="display:block"' : "") + '>' + esc(msg || "") + '</div><button class="btn" type="submit">Giriş yap</button></form>') +
+      (demo ? '<p class="muted">Önizleme modu: Firebase bağlı değil. Panel örnek verilerle açılır; değişiklikler yalnızca bu tarayıcıda saklanır.</p><button class="btn" id="a-enter">Örnek verilerle aç</button>'
+        : '<p class="muted">Başvuruları görmek için admin şifresini gir.</p><form id="a-form" novalidate><label class="sr-only" for="a-pw">Şifre</label><input type="password" id="a-pw" autocomplete="current-password" placeholder="Admin şifresi" required><div class="err" id="a-err" role="alert"' + (msg ? ' style="display:block"' : "") + '>' + esc(msg || "") + '</div><button class="btn" type="submit">Giriş yap</button></form>' +
+          ((A.adminGoogleEmails || []).length ? '<div class="auth-or"><span>ya da</span></div><button class="btn ghost" id="a-google" style="width:100%">Google ile admin girişi</button>' : '')) +
       '<a class="muted a-back" href="index.html">← Siteye dön</a></div>';
     if (demo) { $("#a-enter").onclick = function () { load(); }; return; }
     $("#a-pw").focus();
+    function showErr(m) { var e = $("#a-err"); e.textContent = m; e.style.display = "block"; }
     $("#a-form").onsubmit = function (e) {
       e.preventDefault(); var v = $("#a-pw").value; if (!v) { showErr("Şifre gir."); return; }
-      pw = v; var b = $("#a-form .btn"); b.disabled = true; b.textContent = "Kontrol ediliyor…";
-      api({ action: "login" }).then(function (j) { if (j.ok) { ss.set("yy-admin-pw", pw); load(); } else { pw = ""; b.disabled = false; b.textContent = "Giriş yap"; showErr(j.error || "Giriş başarısız."); } })
-        .catch(function () { b.disabled = false; b.textContent = "Giriş yap"; showErr("Sunucuya ulaşılamadı."); });
+      var b = $("#a-form .btn"); b.disabled = true; b.textContent = "Kontrol ediliyor…";
+      F.au.signInWithEmailAndPassword(F.auth, A.adminEmail, v).catch(function (x) {
+        b.disabled = false; b.textContent = "Giriş yap";
+        showErr(x && (x.code === "auth/invalid-credential" || x.code === "auth/wrong-password" || x.code === "auth/user-not-found") ? "Şifre hatalı." : x && x.code === "auth/too-many-requests" ? "Çok fazla deneme. Biraz bekle." : "Giriş başarısız (" + (x && x.code) + ").");
+      });
     };
-    function showErr(m) { var e = $("#a-err"); e.textContent = m; e.style.display = "block"; }
+    var g = $("#a-google"); if (g) g.onclick = function () {
+      var gp = new F.au.GoogleAuthProvider(); gp.setCustomParameters({ prompt: "select_account" });
+      F.au.signInWithPopup(F.auth, gp).catch(function (x) { showErr("Google girişi başarısız (" + (x && x.code) + ")."); });
+    };
   }
   function loading() { root.innerHTML = '<div class="a-loading"><div class="loader-mark"></div><p class="muted">Başvurular yükleniyor…</p></div>'; }
   function load() {
     loading();
     if (demo) { state.items = demoLoad(); route(); return; }
-    api({ action: "list" }).then(function (j) {
-      if (!j.ok) { if (j.auth === false) { pw = ""; ss.set("yy-admin-pw", ""); } renderLogin(j.error); return; }
-      state.items = j.items || []; state.sheetUrl = j.sheetUrl || ""; route();
-    }).catch(function () { root.innerHTML = '<div class="a-login panel"><h1>Bağlantı hatası</h1><p class="muted">Başvurular yüklenemedi.</p><button class="btn" onclick="location.reload()">Tekrar dene</button></div>'; });
+    state.sheetUrl = CONSOLE;
+    fbList().then(function (items) { state.items = items; route(); }).catch(function (e) {
+      if (e && e.code === "permission-denied") { F.au.signOut(F.auth); renderLogin("Bu hesabın admin yetkisi yok."); return; }
+      root.innerHTML = '<div class="a-login panel"><h1>Bağlantı hatası</h1><p class="muted">Başvurular yüklenemedi' + (e && e.code ? " (" + esc(e.code) + ")" : "") + '.</p><button class="btn" onclick="location.reload()">Tekrar dene</button></div>';
+    });
   }
   function route() {
     var h = decodeURIComponent(location.hash.replace(/^#/, ""));
@@ -91,14 +118,14 @@
 
   function topBar(back) {
     return '<div class="a-top"><div>' + (back ? '<button class="a-link" id="a-back">← Genel bakış</button>' : '<a class="a-link" href="index.html">← Site</a>') + '</div><b>Başvurular</b><div class="a-top-r">' +
-      (state.sheetUrl ? '<a class="a-link" href="' + esc(state.sheetUrl) + '" target="_blank" rel="noopener">E-Tablo ↗</a>' : '') +
+      (state.sheetUrl ? '<a class="a-link" href="' + esc(state.sheetUrl) + '" target="_blank" rel="noopener">Firestore ↗</a>' : '') +
       '<button class="a-link" id="a-refresh" title="Yenile">↻</button>' + (demo ? '' : '<button class="a-link" id="a-out">Çıkış</button>') + '</div></div>' +
       (demo ? '<div class="notice" style="margin:14px 0 0">Önizleme modu · örnek veriler. Gerçek başvurular, form adresi bağlandığında burada görünür.</div>' : '');
   }
   function bindTop() {
     var b = $("#a-back"); if (b) b.onclick = function () { go(null); };
     $("#a-refresh").onclick = load;
-    var o = $("#a-out"); if (o) o.onclick = function () { ss.set("yy-admin-pw", ""); pw = ""; renderLogin(); };
+    var o = $("#a-out"); if (o) o.onclick = function () { F.au.signOut(F.auth); };
   }
   function bar(c) {
     var t = c.all || 1;
@@ -127,11 +154,13 @@
       if (f(it, L.modCount)) c.push(["Moderatörlük: " + f(it, L.modCount)]);
       if (f(it, L.events)) c.push(["Katılım: " + f(it, L.events)]);
       if (f(it, L.interview)) c.push(["Mülakat: " + f(it, L.interview)]);
+      if (it.provider) c.push([it.provider === "google.com" ? "Google ile giriş" : "E-posta ile giriş"]);
     } else {
       c.push(["AKAS", "on"]);
       f(it, L.prefs).split(/,\s*/).filter(Boolean).forEach(function (p) { c.push([p]); });
       var ex = f(it, L.akasExp); if (ex) c.push([ex === "Evet" ? "Deneyimli" : "İlk deneyim"]);
       if (f(it, L.report)) c.push(["Rapor örneği ✓"]);
+      if (it.provider) c.push([it.provider === "google.com" ? "Google ile giriş" : "E-posta ile giriş"]);
     }
     return c.map(function (x) { return '<span class="a-chip' + (x[1] ? " on" : "") + '">' + esc(x[0]) + '</span>'; }).join("");
   }
@@ -203,9 +232,7 @@
       $$(".a-fchip", root).forEach(function (b) { var k = b.getAttribute("data-f"); $("span", b).textContent = k === "all" ? c.all : c[k]; });
     };
     if (demo) { setTimeout(apply, 250); return; }
-    api({ action: "update", ref: it.ref, status: patch.status, score: patch.score, note: patch.note })
-      .then(function (j) { if (j.ok) apply(); else msg.textContent = "Hata: " + (j.error || "kaydedilemedi"); })
-      .catch(function () { msg.textContent = "Bağlantı hatası, tekrar dene."; });
+    fbUpdate(it, patch).then(apply).catch(function (e) { msg.textContent = "Hata: " + ((e && e.code) || "kaydedilemedi"); });
   }
   function csv() {
     var list = filtered(); if (!list.length) return;
@@ -254,6 +281,15 @@
   document.addEventListener("DOMContentLoaded", function () {
     root = $("#admin"); if (!root) return;
     window.addEventListener("hashchange", function () { if (state.items.length) route(); });
-    if (demo || pw) load(); else renderLogin();
+    if (demo) { load(); return; }
+    loading();
+    YYfb().then(function (f) {
+      F = f;
+      F.au.onAuthStateChanged(F.auth, function (u) {
+        if (!u) { renderLogin(); return; }
+        if (!isAdminUser(u)) { F.au.signOut(F.auth); renderLogin("Bu hesabın (" + u.email + ") admin yetkisi yok."); return; }
+        load();
+      });
+    }).catch(function () { root.innerHTML = '<div class="a-login panel"><h1>Firebase yüklenemedi</h1><p class="muted">Bağlantını kontrol et.</p><button class="btn" onclick="location.reload()">Yenile</button></div>'; });
   });
 })();

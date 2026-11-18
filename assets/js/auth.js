@@ -6,8 +6,7 @@
   if (!A.required) return;
   var esc = function (s) { return window.YYesc ? YYesc(s) : String(s); };
   var $ = function (s, r) { return (r || document).querySelector(s); };
-  var SDK = "https://www.gstatic.com/firebasejs/10.12.2/";
-  var cfg = A.firebase || {}, demo = !cfg.apiKey;
+  var demo = !window.YYfbReady;
   var fb = null, gate, mode = "login";
 
   function emit(user) {
@@ -106,10 +105,8 @@
   /* ---------------- Firebase ---------------- */
   function realBackend() {
     renderGate("loading");
-    Promise.all([import(SDK + "firebase-app.js"), import(SDK + "firebase-auth.js")]).then(function (m) {
-      var appM = m[0], au = m[1];
-      var app = appM.initializeApp(cfg), auth = au.getAuth(app);
-      auth.languageCode = "tr";
+    YYfb().then(function (F) {
+      var au = F.au, auth = F.auth;
       var gp = new au.GoogleAuthProvider(); gp.setCustomParameters({ prompt: "select_account" });
       fb = {
         google: function () { return au.signInWithPopup(auth, gp); },

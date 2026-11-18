@@ -4,4 +4,4 @@ Disallow: /tesekkurler.html
 Disallow: /404.html
 Disallow: /admin.html
 
-Sitemap: https://yinyangcalistayi.com/sitemap.xml
+Sitemap: https://yingyang-eb49b.web.app/sitemap.xml

@@ -3,7 +3,7 @@
 import json, datetime, pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-SITE = "https://yinyangcalistayi.com"   # config.js'teki siteUrl ile aynı olmalı
+SITE = "https://yingyang-eb49b.web.app"   # config.js'teki siteUrl ile aynı olmalı
 NAME = "Yin ve Yang Çalıştayı 2027"
 TODAY = datetime.date.today().isoformat()
 FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
@@ -215,7 +215,7 @@ def form_page(path, kind, title, h1, lead, desc):
   </form>
 </main>
 <div class="sending" role="status" aria-live="assertive"><div><div class="loader-mark"></div><p style="margin-top:20px;letter-spacing:.2em;text-transform:uppercase;font-size:.78rem;color:var(--mist)">Başvurun gönderiliyor…</p><p class="muted" style="font-size:.85rem">Lütfen sayfayı kapatma.</p></div></div>"""
-    page(path, title, desc, body, cls="page-form", active="akademi", scripts_extra='\n<script src="assets/js/auth.js"></script>\n<script src="assets/js/form.js"></script>')
+    page(path, title, desc, body, cls="page-form", active="akademi", scripts_extra='\n<script src="assets/js/fb.js"></script>\n<script src="assets/js/auth.js"></script>\n<script src="assets/js/form.js"></script>')
 
 form_page("moderator.html", "moderator", f"Moderatör Başvurusu · {NAME}", "Moderatör <em style='font-weight:400'>Başvurusu</em>",
           "Dört adım, yaklaşık 30–45 dakika. Seçtiğin komiteye özel soruları yanıtlayacaksın; yazdıkların otomatik olarak taslak kaydedilir.",
@@ -275,7 +275,7 @@ priv = """<main id="main" class="prose"><div class="panel">
 <h2>4. Hukuki sebep</h2>
 <p>KVKK m.5/2-c (bir sözleşmenin kurulması veya ifasıyla doğrudan ilgili olması) ve m.5/2-f (meşru menfaat) ile, gerekli hâllerde başvuru formunda verdiğin açık rıza.</p>
 <h2>5. Aktarım</h2>
-<p>Verilerin yalnızca Akademi kurulu üyeleriyle paylaşılır; reklam ya da pazarlama amacıyla üçüncü kişilere aktarılmaz. Başvurular Google Workspace (Google Sheets) altyapısında saklanır; bu nedenle verilerin, hizmet sağlayıcının yurt dışındaki sunucularında barındırılabilir (KVKK m.9).</p>
+<p>Verilerin yalnızca Akademi kurulu üyeleriyle paylaşılır; reklam ya da pazarlama amacıyla üçüncü kişilere aktarılmaz. Başvurular ve giriş bilgileri Google Firebase (Firestore ve Authentication) altyapısında saklanır; bu nedenle verilerin, hizmet sağlayıcının yurt dışındaki sunucularında barındırılabilir (KVKK m.9).</p>
 <h2>6. Saklama süresi</h2>
 <p>Başvuru verileri çalıştayın tamamlanmasından itibaren en geç 6 ay içinde silinir veya anonim hâle getirilir; seçilen ekip üyelerinin iletişim bilgileri görev süresi boyunca saklanır.</p>
 <h2>7. Haklarınız</h2>
@@ -319,6 +319,7 @@ admin_html = head("admin.html", f"Admin · {NAME}", "Akademi başvuru yönetim p
 <main id="admin" class="admin" aria-live="polite"></main>
 <script src="assets/js/config.js"></script>
 <script src="assets/js/main.js"></script>
+<script src="assets/js/fb.js"></script>
 <script src="assets/js/admin.js"></script>
 </body>
 </html>

@@ -7,13 +7,11 @@ window.YY = {
   /* ---- Site ---- */
   siteName: "Yin ve Yang Çalıştayı 2027",
   shortName: "YVYÇAL'27",
-  siteUrl: "https://yinyangcalistayi.com", // DÜZENLE: kendi alan adınız (sitemap/robots/meta'da da değiştirin)
+  siteUrl: "https://yingyang-eb49b.web.app", // Kendi alan adını bağlarsan değiştir (tools/build.py → SITE ile aynı olmalı)
 
-  /* ---- Form gönderim adresi ----
-     apps-script/Code.gs dosyasını Google Sheets'e kurup "Web uygulaması" olarak
-     yayınlayınca verilen /exec ile biten URL'yi buraya yapıştırın.
-     Boş bırakılırsa site DEMO modunda çalışır (başvurular hiçbir yere gitmez). */
-  endpoint: "", // DÜZENLE
+  /* Başvurular Firebase Firestore'a ("applications" koleksiyonu) kaydedilir.
+     (Eski Google Apps Script desteği: endpoint doluysa ve Firebase yoksa kullanılır.) */
+  endpoint: "",
 
   /* ---- Giriş (Firebase Authentication) ----
      Başvuru formları açılmadan önce Google ya da e-posta/şifre ile giriş istenir.
@@ -24,16 +22,24 @@ window.YY = {
     required: true,
     requireEmailVerification: true, // e-posta/şifre ile kayıt olanlar e-postasını doğrulamadan başvuramaz
     firebase: {
-      apiKey: "",            // DÜZENLE
-      authDomain: "",        // DÜZENLE: ör. "yvycal27.firebaseapp.com"
-      projectId: "",         // DÜZENLE
-      appId: ""              // DÜZENLE
-    }
+      apiKey: "AIzaSyBGtSXgvQ-k8zWPA3tUlpXtmFdnTe7-rew",
+      authDomain: "yingyang-eb49b.firebaseapp.com",
+      projectId: "yingyang-eb49b",
+      storageBucket: "yingyang-eb49b.firebasestorage.app",
+      messagingSenderId: "612461116098",
+      appId: "1:612461116098:web:a68375bec9602774ac595b",
+      measurementId: "G-6SW3XQZGFG"
+    },
+    /* Admin paneli: şifreyle giriş bu hesapla yapılır (Firebase Console'da oluşturulmalı).
+       adminGoogleEmails: Google ile admin paneline girebilecek hesaplar.
+       Bu listeleri değiştirirsen firestore.rules dosyasını da aynı şekilde güncelle. */
+    adminEmail: "admin@yvycal27.com",
+    adminGoogleEmails: ["yycal27@gmail.com"]
   },
 
   /* ---- Analytics (yalnızca çerez onayı verilirse yüklenir) ---- */
   analytics: {
-    ga4: "" // DÜZENLE: "G-XXXXXXXXXX"
+    ga4: "G-6SW3XQZGFG" // Firebase/Google Analytics ölçüm kimliği
   },
 
   /* ---- İletişim (site altbilgisi, iletişim bölümü, gizlilik metni) ---- */
