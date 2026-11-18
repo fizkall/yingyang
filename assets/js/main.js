@@ -212,6 +212,7 @@
   }
   window.YYtrack = function (name, params) { try { if (window.gtag) gtag("event", name, params || {}); } catch (e) {} };
   function cookies() {
+    if (document.body.classList.contains("page-admin")) return;
     var choice = store.get("yy-cookie");
     if (choice === "all") { loadAnalytics(); return; }
     if (choice === "essential") return;

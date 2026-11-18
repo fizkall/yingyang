@@ -9,12 +9,18 @@
 const ADMIN_EMAIL = "";          // Yeni başvuru bildirimi gidecek adres (boşsa gönderilmez)
 const SEND_CONFIRMATION = true;  // Başvuru sahibine otomatik onay e-postası
 const EVENT_NAME = "Yin ve Yang Çalıştayı 2027";
+// ADMIN ŞİFRESİ: Apps Script → Proje Ayarları (⚙) → Komut dosyası özellikleri →
+// "ADMIN_PASSWORD" adında bir özellik ekleyip değerine güçlü bir şifre yazın.
+const STATUSES = ["Yeni", "İnceleniyor", "Kısa liste", "Kabul", "Ret"];
+const SUMMARY = "Tüm Başvurular";
+const SUMMARY_HEADER = ["Zaman", "Başvuru No", "Tür", "Komite", "Ad Soyad", "E-posta", "Telefon", "Durum", "Puan", "Admin Notu"];
 
 function doPost(e) {
   const lock = LockService.getScriptLock();
   try {
     lock.waitLock(20000);
     const d = JSON.parse(e.postData.contents);
+    if (d.action) return handleAdmin(d);
     if (d.website) return out({ ok: true }); // bot
     if (!d.formType || !d.name || !d.email || !Array.isArray(d.rows)) return out({ ok: false, error: "Eksik veri gönderildi." });
 
@@ -32,8 +38,8 @@ function doPost(e) {
     sh.appendRow(header.map(h => safe(map[h] !== undefined ? map[h] : "")));
 
     // Özet sayfası
-    const all = getSheet(ss, "Tüm Başvurular");
-    ensureHeader(all, ["Zaman", "Başvuru No", "Tür", "Komite", "Ad Soyad", "E-posta", "Telefon", "Durum"]);
+    const all = getSheet(ss, SUMMARY);
+    ensureHeader(all, SUMMARY_HEADER);
     all.appendRow([when, d.ref, d.formType === "moderator" ? "Moderatör" : "AKAS", d.committee || "", d.name, d.email, d.phone, "Yeni"].map(safe));
 
     if (SEND_CONFIRMATION) {
@@ -59,6 +65,55 @@ function doPost(e) {
   }
 }
 
+/* ---------------- Admin paneli API ---------------- */
+function handleAdmin(d) {
+  const pw = PropertiesService.getScriptProperties().getProperty("ADMIN_PASSWORD");
+  if (!pw) return out({ ok: false, error: "Sunucuda ADMIN_PASSWORD tanımlı değil (README'ye bakın)." });
+  if (String(d.password || "") !== pw) { Utilities.sleep(1200); return out({ ok: false, auth: false, error: "Şifre hatalı." }); }
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  if (d.action === "login") return out({ ok: true });
+  if (d.action === "list") return out({ ok: true, sheetUrl: ss.getUrl(), items: listAll(ss) });
+  if (d.action === "update") return out(updateItem(ss, d));
+  return out({ ok: false, error: "Bilinmeyen işlem." });
+}
+function summaryMap(ss) {
+  const sh = getSheet(ss, SUMMARY); const header = ensureHeader(sh, SUMMARY_HEADER);
+  const vals = sh.getDataRange().getDisplayValues(); const ix = n => header.indexOf(n); const map = {};
+  for (let r = 1; r < vals.length; r++) {
+    const ref = vals[r][ix("Başvuru No")]; if (!ref) continue;
+    map[ref] = { row: r + 1, status: vals[r][ix("Durum")] || "Yeni", score: vals[r][ix("Puan")] || "", note: vals[r][ix("Admin Notu")] || "" };
+  }
+  return { sh: sh, header: header, map: map };
+}
+function listAll(ss) {
+  const sm = summaryMap(ss).map, items = [];
+  ss.getSheets().forEach(sh => {
+    const name = sh.getName(); const isMod = name.indexOf("Moderatör · ") === 0;
+    if (!isMod && name !== "AKAS") return;
+    const vals = sh.getDataRange().getDisplayValues(); if (vals.length < 2) return;
+    const h = vals[0];
+    for (let r = 1; r < vals.length; r++) {
+      const row = vals[r], ref = row[h.indexOf("Başvuru No")]; if (!ref) continue;
+      const fields = []; h.forEach((lab, i) => { if (lab !== "Zaman" && lab !== "Başvuru No" && row[i] !== "") fields.push([lab, row[i]]); });
+      const s = sm[ref] || {};
+      items.push({ ref: ref, type: isMod ? "moderator" : "akas", committee: isMod ? name.replace("Moderatör · ", "") : "", when: row[h.indexOf("Zaman")],
+        status: s.status || "Yeni", score: s.score || "", note: s.note || "", fields: fields });
+    }
+  });
+  return items;
+}
+function updateItem(ss, d) {
+  const lock = LockService.getScriptLock(); lock.waitLock(15000);
+  try {
+    const s = summaryMap(ss), it = s.map[d.ref]; if (!it) return { ok: false, error: "Başvuru bulunamadı." };
+    const set = (col, v) => s.sh.getRange(it.row, s.header.indexOf(col) + 1).setValue(safe(v));
+    if (d.status !== undefined) { if (STATUSES.indexOf(d.status) === -1) return { ok: false, error: "Geçersiz durum." }; set("Durum", d.status); }
+    if (d.score !== undefined) set("Puan", d.score);
+    if (d.note !== undefined) set("Admin Notu", String(d.note).slice(0, 2000));
+    return { ok: true };
+  } finally { lock.releaseLock(); }
+}
+
 function doGet() { return out({ ok: true, service: EVENT_NAME + " başvuru alıcısı çalışıyor." }); }
 
 function getSheet(ss, name) {
@@ -79,6 +134,7 @@ function ensureHeader(sh, labels) {
   }
   return header;
 }
-function safe(v) { v = v == null ? "" : String(v); return /^[=+\-@]/.test(v) ? "'" + v : v; } // formül enjeksiyonu engeli
+// formül enjeksiyonu engeli + telefon/numaraların sayıya dönüşüp baştaki 0'ı kaybetmesini önler
+function safe(v) { v = v == null ? "" : String(v); return (/^[=+\-@]/.test(v) || /^0\d/.test(v) || /^\d[\d\s]{6,}$/.test(v)) ? "'" + v : v; }
 function esc(s) { return String(s || "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
 function out(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }

@@ -83,6 +83,7 @@ def footer(root=""):
   </div>
   <div class="wrap foot-bar">
     <span>© <span data-yy-year></span> Yin ve Yang Çalıştayı</span><span aria-hidden="true">·</span><span>#yinveyang</span><span aria-hidden="true">·</span><a data-yy-box data-yy-href="instagram" href="#" target="_blank" rel="noopener"><span data-yy="instagram"></span></a><span aria-hidden="true">·</span><a data-yy-box data-yy-href="email" href="#"><span data-yy="email"></span></a>
+    <a class="foot-admin" href="{root}admin.html" rel="nofollow">🔒 Admin</a>
   </div>
 </footer>"""
 
@@ -310,8 +311,21 @@ terms = """<main id="main" class="prose"><div class="panel">
 </div></main>"""
 page("kosullar.html", f"Kullanım Koşulları · {NAME}", "Yin ve Yang Çalıştayı 2027 web sitesi ve Akademi başvuruları kullanım koşulları.", terms)
 
+# ---------------- admin ----------------
+admin_html = head("admin.html", f"Admin · {NAME}", "Akademi başvuru yönetim paneli.", "", True) + """
+<body class="page-admin">
+<a class="skip" href="#admin">İçeriğe geç</a>
+<main id="admin" class="admin" aria-live="polite"></main>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/main.js"></script>
+<script src="assets/js/admin.js"></script>
+</body>
+</html>
+"""
+(ROOT / "admin.html").write_text(admin_html, encoding="utf-8")
+
 # ---------------- robots, sitemap, manifest ----------------
-(ROOT / "robots.txt").write_text(f"User-agent: *\nAllow: /\nDisallow: /tesekkurler.html\nDisallow: /404.html\n\nSitemap: {SITE}/sitemap.xml\n", encoding="utf-8")
+(ROOT / "robots.txt").write_text(f"User-agent: *\nAllow: /\nDisallow: /tesekkurler.html\nDisallow: /404.html\nDisallow: /admin.html\n\nSitemap: {SITE}/sitemap.xml\n", encoding="utf-8")
 urls = [("", "1.0", "weekly"), ("moderator.html", "0.9", "weekly"), ("akas.html", "0.9", "weekly"), ("gizlilik.html", "0.3", "yearly"), ("kosullar.html", "0.3", "yearly")]
 sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(
     f"  <url><loc>{SITE}/{u}</loc><lastmod>{TODAY}</lastmod><changefreq>{f}</changefreq><priority>{p}</priority></url>\n" for u, p, f in urls) + "</urlset>\n"

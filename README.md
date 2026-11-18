@@ -34,6 +34,15 @@ Adaylara otomatik onay e-postası gider (`SEND_CONFIRMATION`).
 
 > Kodu güncellerseniz: **Dağıt → Dağıtımları yönet → Düzenle → Yeni sürüm**. URL değişmez.
 
+## 2b) Admin paneli (`/admin.html`)
+Altbilgideki **🔒 Admin** bağlantısıyla açılır. Başvurular **Genel bakış**ta komite komite ve AKAS olarak ayrı kartlarda görünür; bir karta tıklayınca o bölümün başvuruları listelenir.
+- Durum filtreleri: Yeni · İnceleniyor · Kısa liste · Kabul · Ret
+- Her başvuruda: özet, etiketler, "Form yanıtları" (tüm cevaplar), durum değiştirme, 1–10 puan, kurul notu, e-posta / telefon / WhatsApp
+- Arama, sıralama (en yeni / en eski / puan), CSV indirme, E-Tablo'ya hızlı bağlantı
+
+**Şifre kurulumu:** Apps Script'te **Proje Ayarları (⚙) → Komut dosyası özellikleri → Özellik ekle** → Ad: `ADMIN_PASSWORD`, Değer: güçlü bir şifre. Kodu güncellediyseniz **yeni sürüm** olarak dağıtmayı unutmayın.
+Durum, puan ve notlar `Tüm Başvurular` sayfasındaki sütunlara yazılır; E-Tablo'dan da düzenlenebilir.
+
 ## 3) Yayına alın (HTTPS + kendi alan adınız)
 - **Vercel / Netlify / Cloudflare Pages:** klasörü sürükleyip bırakın, ardından alan adınızı bağlayın. HTTPS otomatik açılır, `404.html` otomatik kullanılır.
 - **cPanel / Apache hosting:** dosyaları `public_html`'e yükleyin. `.htaccess` dosyası HTTP'den HTTPS'e yönlendirir ve 404 sayfasını tanıtır. Hosting panelinizden ücretsiz SSL'i (Let's Encrypt) açın.

@@ -2,5 +2,6 @@ User-agent: *
 Allow: /
 Disallow: /tesekkurler.html
 Disallow: /404.html
+Disallow: /admin.html
 
 Sitemap: https://yinyangcalistayi.com/sitemap.xml
