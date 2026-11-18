@@ -66,15 +66,23 @@ def header(root="", active=""):
 
 def footer(root=""):
     return f"""<footer class="foot">
-  <div class="wrap">
-    <div>© <span data-yy-year></span> {NAME} · Akademi<br><span data-yy-box><a data-yy="email" href="#"></a></span></div>
-    <nav aria-label="Alt menü">
-      <a href="{root}moderator.html">Moderatör Başvurusu</a>
-      <a href="{root}akas.html">AKAS Başvurusu</a>
-      <a href="{root}gizlilik.html">Gizlilik & KVKK</a>
-      <a href="{root}kosullar.html">Kullanım Koşulları</a>
-      <a href="#" onclick="YYresetCookies();return false;">Çerez tercihleri</a>
+  <div class="wrap foot-grid">
+    <div class="foot-brand">
+      <a class="brand" href="{root}index.html"><img src="{root}assets/img/logo-400.webp" alt="" width="46" height="46" loading="lazy"><span>Yin ve Yang<br><em>Çalıştayı'27</em></span></a>
+      <p>Her karanlıkta bir nokta ışık, her ışıkta bir nokta karanlık.</p>
+    </div>
+    <nav aria-label="Keşfet"><h3>Keşfet</h3>
+      <a href="{root}index.html#tema">Tema</a><a href="{root}index.html#komiteler">Komiteler</a><a href="{root}index.html#surec">Süreç</a><a href="{root}index.html#sss">SSS</a><a href="{root}index.html#iletisim">İletişim</a>
     </nav>
+    <nav aria-label="Başvurular"><h3>Akademi</h3>
+      <a href="{root}moderator.html">Moderatör Başvurusu</a><a href="{root}akas.html">AKAS Başvurusu</a>
+    </nav>
+    <nav aria-label="Yasal"><h3>Yasal</h3>
+      <a href="{root}gizlilik.html">Gizlilik Politikası & KVKK</a><a href="{root}kosullar.html">Kullanım Koşulları</a><a href="#" onclick="YYresetCookies();return false;">Çerez Ayarları</a>
+    </nav>
+  </div>
+  <div class="wrap foot-bar">
+    <span>© <span data-yy-year></span> Yin ve Yang Çalıştayı</span><span aria-hidden="true">·</span><span>#yinveyang</span><span aria-hidden="true">·</span><a data-yy-box data-yy-href="instagram" href="#" target="_blank" rel="noopener"><span data-yy="instagram"></span></a><span aria-hidden="true">·</span><a data-yy-box data-yy-href="email" href="#"><span data-yy="email"></span></a>
   </div>
 </footer>"""
 
@@ -177,12 +185,10 @@ index_body = f"""<main id="main">
 <section class="section dark" id="iletisim" aria-labelledby="ilt-title">
   <div class="wrap">
     <p class="eyebrow reveal">İletişim</p>
-    <h2 id="ilt-title" class="reveal">Sorun mu var? Yaz bize.</h2>
-    <div class="contact-list reveal">
-      <a data-yy-box data-yy-href="email" href="#"><small>E-posta</small><span data-yy="email"></span></a>
-      <a data-yy-box data-yy-href="instagram" href="#" target="_blank" rel="noopener"><small>Instagram</small><span data-yy="instagram"></span></a>
-      <div data-yy-box><small>Telefon</small><span data-yy="phone"></span></div>
-      <div data-yy-box><small>Adres</small><span data-yy="address"></span></div>
+    <h2 id="ilt-title" class="reveal">Sisin içinde <em style="font-weight:400">buluşalım</em></h2>
+    <div class="contact-rich reveal">
+      <ul class="c-list" id="contact-list" aria-label="İletişim bilgileri"></ul>
+      <div class="c-map" id="contact-map"></div>
     </div>
   </div>
 </section>

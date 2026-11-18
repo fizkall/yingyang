@@ -63,7 +63,7 @@ Adaylara otomatik onay e-postası gider (`SEND_CONFIRMATION`).
 | 16 | Kullanım koşulları | `kosullar.html` |
 | 17 | Çerez bildirimi | Onay verilmeden analytics yüklenmez; altbilgide "Çerez tercihleri" |
 | 18 | Analytics | GA4: `config.js` → `analytics.ga4`; form adımları ve gönderim olay olarak izlenir |
-| 19 | Gerçek iletişim adresi | `config.js` → `contact` (**doldurulmalı**) |
+| 19 | Gerçek iletişim adresi | `config.js` → `contact.venue` (mekân + adres → harita otomatik), `contact.people` (telefon + WhatsApp), `eventDate` |
 | 20 | HTTPS + kendi domain | Bkz. 3. adım, `.htaccess` |
 
 ## Ek özellikler

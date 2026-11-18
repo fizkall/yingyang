@@ -95,6 +95,7 @@
   /* ---------- İletişim bilgileri ---------- */
   function contact() {
     var c = C.contact || {};
+    if (!c.address && c.venue && (c.venue.name || c.venue.address)) c.address = [c.venue.name, c.venue.address].filter(Boolean).join(", ");
     $$("[data-yy]").forEach(function (el) {
       var k = el.getAttribute("data-yy"), v = c[k];
       if (k === "email" && v) { el.textContent = v; if (el.tagName === "A") el.href = "mailto:" + v; }
@@ -110,6 +111,43 @@
       el.href = k === "email" ? "mailto:" + v : k === "instagram" ? "https://instagram.com/" + v : "tel:" + String(v).replace(/\s/g, "");
     });
     $$("[data-yy-year]").forEach(function (el) { el.textContent = new Date().getFullYear(); });
+  }
+
+  /* ---------- Zengin iletişim bölümü + harita ---------- */
+  var ICON = {
+    pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.1-7-11.5A7 7 0 0 1 19 9.5C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',
+    phone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>',
+    ig: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6" fill="currentColor"/></svg>',
+    mail: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>',
+    cal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>'
+  };
+  function richContact() {
+    var list = $("#contact-list"), map = $("#contact-map"); if (!list) return;
+    var c = C.contact || {}, v = c.venue || {}, items = [];
+    var item = function (ico, body) { return '<li class="c-item"><span class="c-ico" aria-hidden="true">' + ICON[ico] + '</span><div class="c-body">' + body + '</div></li>'; };
+    items.push(item("pin", v.name || v.address
+      ? '<b>' + esc(v.name || "Etkinlik yeri") + '</b>' + (v.address ? '<div class="line">' + esc(v.address) + '</div>' : '')
+      : '<b>Etkinlik yeri</b><div class="line">Yakında açıklanacak</div>'));
+    var ppl = (c.people || []).filter(function (p) { return p && p.name; });
+    if (ppl.length) items.push(item("phone", ppl.map(function (p) {
+      var d = String(p.phone || "").replace(/\D/g, ""); if (d.indexOf("0") === 0) d = "9" + d; if (d.length === 10) d = "90" + d;
+      return '<div class="c-person"><b>' + esc(p.name) + '</b>' + (p.role ? ' <span class="role">· ' + esc(p.role) + '</span>' : '') +
+        (p.phone ? '<div class="line"><a href="tel:+' + d + '">' + esc(p.phone) + '</a>' + (p.whatsapp !== false ? '<a class="c-wa" href="https://wa.me/' + d + '" target="_blank" rel="noopener">WhatsApp</a>' : '') + '</div>' : '') + '</div>';
+    }).join("")));
+    if (c.email) items.push(item("mail", '<b>E-posta</b><div class="line"><a href="mailto:' + esc(c.email) + '">' + esc(c.email) + '</a></div>'));
+    if (c.instagram) items.push(item("ig", '<b>Instagram</b><div class="line"><a href="https://instagram.com/' + encodeURIComponent(c.instagram) + '" target="_blank" rel="noopener">@' + esc(c.instagram) + '</a></div>'));
+    items.push(item("cal", '<b>Tarih</b><div class="line">' + esc(C.eventDate || "2027 · Yakında açıklanacak") + '</div>'));
+    list.innerHTML = items.join("");
+    if (!map) return;
+    var q = v.mapQuery || [v.name, v.address].filter(Boolean).join(", ");
+    if (q) {
+      var u = encodeURIComponent(q);
+      map.innerHTML = '<iframe title="Etkinlik yeri haritası: ' + esc(q) + '" src="https://www.google.com/maps?q=' + u + '&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>' +
+        '<a class="btn sm open" href="https://www.google.com/maps/search/?api=1&query=' + u + '" target="_blank" rel="noopener">Haritalar\'da aç ↗</a>';
+    } else {
+      map.classList.add("empty");
+      map.innerHTML = '<div><img src="assets/img/logo-400.webp" alt="" loading="lazy"><p>Mekân sisin ardında.</p><small>Adres yakında burada olacak.</small></div>';
+    }
   }
 
   /* ---------- Komiteler & süreç (ana sayfa) ---------- */
@@ -190,7 +228,7 @@
   window.YYresetCookies = function () { store.set("yy-cookie", ""); location.reload(); };
 
   document.addEventListener("DOMContentLoaded", function () {
-    buildBackground(); header(); contact(); committees(); timeline(); countdown(); reveal(); mobileCta(); cookies();
+    buildBackground(); header(); richContact(); contact(); committees(); timeline(); countdown(); reveal(); mobileCta(); cookies();
     $$("[data-track]").forEach(function (a) { a.addEventListener("click", function () { YYtrack("cta_click", { cta: a.getAttribute("data-track") }); }); });
   });
 })();

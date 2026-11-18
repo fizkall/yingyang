@@ -156,12 +156,45 @@ body.page-form .bg-fog{opacity:.55}
 .contact-list a,.contact-list div{display:block;border:1px solid var(--line);border-radius:var(--r);padding:18px;text-decoration:none}
 .contact-list small{display:block;color:var(--mute);font-size:.75rem;letter-spacing:.2em;text-transform:uppercase;margin-bottom:4px}
 
+/* Zengin iletişim (Kıvılcım düzeni) */
+.contact-rich{display:grid;grid-template-columns:.95fr 1.05fr;gap:clamp(24px,4vw,48px);margin-top:34px;align-items:start}
+@media (max-width:860px){.contact-rich{grid-template-columns:1fr}}
+.c-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:22px}
+.c-item{display:flex;gap:16px;align-items:flex-start}
+.c-ico{flex:none;width:46px;height:46px;border-radius:12px;display:grid;place-items:center;background:var(--paper);color:var(--ink)}
+.c-item:nth-child(even) .c-ico{background:transparent;color:var(--paper);border:1px solid var(--line-2)}
+.c-ico svg{width:21px;height:21px}
+.c-body{min-width:0;padding-top:2px}
+.c-body b{font-weight:500;font-size:1rem}
+.c-body .role{color:var(--mute);font-size:.85rem}
+.c-body .line{color:var(--mist);overflow-wrap:anywhere}
+.c-body a{text-decoration:none}
+.c-body a:hover{text-decoration:underline}
+.c-person+.c-person{margin-top:12px}
+.c-wa{display:inline-flex;align-items:center;gap:5px;margin-left:8px;font-size:.82rem;color:var(--paper);border:1px solid var(--line-2);border-radius:999px;padding:1px 10px}
+.c-wa:hover{background:var(--paper);color:var(--ink)!important;text-decoration:none!important}
+.c-map{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--line-2);box-shadow:0 0 0 6px rgba(255,255,255,.04),0 30px 90px rgba(0,0,0,.6);aspect-ratio:16/11;background:#0b0b0b}
+.c-map iframe{position:absolute;inset:0;width:100%;height:100%;border:0;filter:grayscale(1) invert(.92) contrast(.88) brightness(.95)}
+.c-map .open{position:absolute;left:12px;bottom:12px;z-index:2}
+.c-map.empty{display:grid;place-items:center;text-align:center;padding:30px;background:radial-gradient(circle at 50% 40%,rgba(255,255,255,.09),transparent 60%),#070707}
+.c-map.empty img{width:110px;height:110px;border-radius:50%;margin:0 auto 14px;opacity:.9}
+.c-map.empty p{margin:0;color:var(--mist)}
+.c-map.empty small{color:var(--mute)}
+
 /* Altbilgi */
-.foot{border-top:1px solid var(--line);padding:34px clamp(18px,4vw,40px) calc(34px + var(--safe-b));background:#000;font-size:.88rem;color:var(--mute)}
-.foot .wrap{display:flex;flex-wrap:wrap;gap:18px;justify-content:space-between;align-items:center}
-.foot nav{display:flex;gap:18px;flex-wrap:wrap}
+.foot{border-top:1px solid var(--line);padding:50px clamp(18px,4vw,40px) calc(26px + var(--safe-b));background:#000;font-size:.9rem;color:var(--mute)}
 .foot a{text-decoration:none}
 .foot a:hover{color:var(--paper)}
+.foot-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:30px}
+@media (max-width:860px){.foot-grid{grid-template-columns:1fr 1fr}.foot-brand{grid-column:span 2}}
+.foot-brand .brand{font-family:var(--serif);font-size:1.45rem;line-height:1.05;color:var(--paper);gap:12px}
+.foot-brand .brand img{width:46px;height:46px}
+.foot-brand p{margin:14px 0 0;max-width:320px}
+.foot nav{display:flex;flex-direction:column;gap:9px}
+.foot h3{margin:0 0 6px;font:500 .72rem/1 var(--sans);letter-spacing:.28em;text-transform:uppercase;color:var(--mute)}
+.foot nav a{color:var(--mist)}
+.foot-bar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:40px;padding-top:20px;border-top:1px solid var(--line);font-size:.72rem;letter-spacing:.16em;text-transform:uppercase}
+.foot-bar a{text-transform:none;letter-spacing:.06em;font-size:.82rem}
 
 /* Mobil sabit CTA */
 .mobile-cta{display:none}

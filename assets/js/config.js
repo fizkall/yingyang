@@ -24,10 +24,24 @@ window.YY = {
   contact: {
     email: "yycal27@gmail.com",
     instagram: "yvycal",
-    phone: "",                              // isteğe bağlı
-    address: "",                            // DÜZENLE: açık adres (ör. okul/kurum adresi)
-    organizer: "Yin ve Yang Çalıştayı Düzenleme Kurulu" // KVKK veri sorumlusu adı
+    organizer: "Yin ve Yang Çalıştayı Düzenleme Kurulu", // KVKK veri sorumlusu adı
+
+    /* Etkinlik yeri — doldurulunca adres ve harita otomatik görünür */
+    venue: {
+      name: "",     // DÜZENLE: ör. "X Lisesi Konferans Salonu"
+      address: "",  // DÜZENLE: ör. "Göztepe Mah. Atatürk Cad. No:40, 34810 Beykoz / İstanbul"
+      mapQuery: ""  // İsteğe bağlı: haritada farklı bir arama gerekiyorsa (boşsa ad + adres kullanılır)
+    },
+
+    /* Sorumlular — telefon + WhatsApp butonuyla listelenir. İstediğin kadar ekle. */
+    people: [
+      // { name: "Ad Soyad", role: "Genel Koordinatör", phone: "+90 5xx xxx xx xx", whatsapp: true },
+      // { name: "Ad Soyad", role: "Akademi Sorumlusu", phone: "+90 5xx xxx xx xx", whatsapp: true }
+    ]
   },
+
+  /* Etkinlik tarihi (iletişim bölümünde görünür) */
+  eventDate: "", // DÜZENLE: ör. "13–14 Mart 2027, Cumartesi–Pazar" — boşsa "Yakında açıklanacak"
 
   /* ---- Başvuru tarihleri ---- */
   applicationsOpen: true,
