@@ -1,4 +1,5 @@
-/* Admin paneli — başvuruları komite komite listeler, durum/puan/not günceller. */
+/* Başvurular modülü — yetkili paneline gömülür (YYApps.mount). Komite / AKAS / delege
+   bölümleri, durum, puan, not, arama, CSV. KAPTAN yalnızca kendi departmanını görür. */
 (function () {
   "use strict";
   var C = window.YY, esc = function (s) { return window.YYesc(s); };
@@ -10,28 +11,26 @@
   var ST_CLASS = { "Yeni": "s-new", "İnceleniyor": "s-rev", "Kısa liste": "s-short", "Kabul": "s-ok", "Ret": "s-no" };
   var L = { name: "Ad Soyad", email: "E-posta", phone: "Telefon", school: "Okul / Üniversite", grade: "Sınıf", city: "Şehir", ig: "Instagram kullanıcı adı", birth: "Doğum tarihi",
     neden: "Neden moderatör olmak istiyorsun?", motiv: "Motivasyon mektubu", alt: "Alternatif tercih", modCount: "Daha önce kaç kez moderatörlük / komite başkanlığı yaptın?",
-    events: "Kaç çalıştay / konferansa katıldın?", interview: "Mülakat tercihin", prefs: "Çalışmak istediğin komiteler", akasExp: "Daha önce AKAS, raportör ya da benzeri bir akademik görevde bulundun mu?", report: "Rapor örneği bağlantısı" };
+    events: "Kaç çalıştay / konferansa katıldın?", interview: "Mülakat tercihin", dNeden: "Neden bu komite?", d2: "İkinci tercih", dExp: "Daha önce kaç çalıştay / konferansa katıldın?", prefs: "Çalışmak istediğin komiteler", akasExp: "Daha önce AKAS, raportör ya da benzeri bir akademik görevde bulundun mu?", report: "Rapor örneği bağlantısı" };
   var HIDE = ["KVKK onayı", "Koşullar onayı", "katilim"];
 
-  var A = C.auth || {}, demo = !window.YYfbReady, state = { items: [], section: null, status: "all", q: "", sort: "new", sheetUrl: "" }, F = null;
+  var A = C.auth || {}, demo = !window.YYfbReady, state = { items: [], section: null, status: "all", q: "", sort: "new", sheetUrl: "" }, F = null, ctx = {};
   var CONSOLE = "https://console.firebase.google.com/project/" + (((A.firebase || {}).projectId) || "") + "/firestore/data/~2Fapplications";
   var root;
 
   /* ---------------- Firebase ---------------- */
-  function isAdminUser(u) {
-    if (!u) return false;
-    if (u.email === A.adminEmail) return true;
-    return (A.adminGoogleEmails || []).indexOf(u.email) > -1 && u.emailVerified;
-  }
   function fbList() {
     var fs = F.fs;
-    return fs.getDocs(fs.query(fs.collection(F.db, "applications"), fs.orderBy("createdAt", "desc"))).then(function (qs) {
+    var col = fs.collection(F.db, "applications");
+    var q = ctx.dept ? fs.query(col, fs.where("dept", "==", ctx.dept)) : col;
+    return fs.getDocs(q).then(function (qs) {
       var out = [];
       qs.forEach(function (d) {
         var x = d.data(), ts = x.createdAt && x.createdAt.toDate ? x.createdAt.toDate() : new Date();
-        out.push({ id: d.id, ref: x.ref || d.id, type: x.type, committee: x.committee || "", when: fmtDate(ts), status: x.status || "Yeni", score: x.score || "", note: x.note || "",
+        out.push({ id: d.id, ts: ts.getTime(), code: x.code || "", ref: x.ref || d.id, type: x.type, committee: x.committee || "", when: fmtDate(ts), status: x.status || "Yeni", score: x.score || "", note: x.note || "",
           provider: x.provider || "", fields: (x.rows || []).map(function (r) { return [r.q, r.a]; }).filter(function (r) { return r[1] !== ""; }) });
       });
+      out.sort(function (a, b) { return b.ts - a.ts; });
       return out;
     });
   }
@@ -63,69 +62,51 @@
   function initials(n) { return String(n || "?").trim().split(/\s+/).slice(0, 2).map(function (w) { return w.charAt(0).toLocaleUpperCase("tr-TR"); }).join(""); }
   function linkify(t) { return esc(t).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>'); }
   function phoneDigits(p) { var d = String(p || "").replace(/\D/g, ""); if (d.indexOf("0") === 0) d = "9" + d; if (d.length === 10) d = "90" + d; return d; }
-  function sectionKey(it) { return it.type === "akas" ? "akas" : "m:" + it.committee; }
+  function sectionKey(it) { return it.type === "akas" ? "akas" : (it.type === "delege" ? "d:" : "m:") + it.committee; }
   function sections() {
-    var list = [{ key: "all", title: "Tüm başvurular", sub: "Moderatör + AKAS" }, { key: "akas", title: "AKAS", sub: "Akademik asistan" }];
+    var aka = !ctx.dept || ctx.dept === "Akademi", del = !ctx.dept || ctx.dept === "Delegasyon";
+    var list = [{ key: "all", title: "Tüm başvurular", sub: aka && del ? "Akademi + Delegasyon" : (aka ? "Moderatör + AKAS" : "Delegeler"), group: "" }];
     var seen = {};
-    C.committees.forEach(function (c) { seen[c.name] = 1; list.push({ key: "m:" + c.name, title: c.name, sub: (c.crisis ? "Kriz komitesi · " : "Moderatör · ") + c.duality.join(" · ") }); });
-    state.items.forEach(function (i) { if (i.type === "moderator" && !seen[i.committee]) { seen[i.committee] = 1; list.push({ key: "m:" + i.committee, title: i.committee || "Komitesiz", sub: "Moderatör" }); } });
+    if (aka) {
+      list.push({ key: "akas", title: "AKAS", sub: "Akademik asistan", group: "Akademi" });
+      C.committees.forEach(function (c) { seen["m:" + c.name] = 1; list.push({ key: "m:" + c.name, title: c.name, sub: (c.crisis ? "Kriz · moderatör · " : "Moderatör · ") + c.duality.join(" · "), group: "Akademi" }); });
+    }
+    if (del) {
+      list.push({ key: "type:delege", title: "Tüm delegeler", sub: "Delegasyon", group: "Delegasyon" });
+      C.committees.forEach(function (c) { seen["d:" + c.name] = 1; list.push({ key: "d:" + c.name, title: c.name, sub: (c.crisis ? "Kriz · delege · " : "Delege · ") + c.duality.join(" · "), group: "Delegasyon" }); });
+    }
+    state.items.forEach(function (i) { var k = sectionKey(i); if (i.type !== "akas" && !seen[k]) { seen[k] = 1; list.push({ key: k, title: i.committee || "Komitesiz", sub: i.type === "delege" ? "Delege" : "Moderatör", group: i.type === "delege" ? "Delegasyon" : "Akademi" }); } });
     return list;
   }
-  function inSection(it, key) { return key === "all" || sectionKey(it) === key; }
+  function inSection(it, key) { return key === "all" || (key === "type:delege" ? it.type === "delege" : sectionKey(it) === key); }
   function counts(items) { var c = { all: items.length }; STATUSES.forEach(function (s) { c[s] = 0; }); items.forEach(function (i) { c[i.status] = (c[i.status] || 0) + 1; }); return c; }
 
   /* ---------------- Ekranlar ---------------- */
-  function renderLogin(msg) {
-    root.innerHTML = '<div class="a-login panel"><img src="assets/img/logo-400.webp" alt="" width="84" height="84"><h1>Akademi Paneli</h1>' +
-      (demo ? '<p class="muted">Önizleme modu: Firebase bağlı değil. Panel örnek verilerle açılır; değişiklikler yalnızca bu tarayıcıda saklanır.</p><button class="btn" id="a-enter">Örnek verilerle aç</button>'
-        : '<p class="muted">Başvuruları görmek için admin şifresini gir.</p><form id="a-form" novalidate><label class="sr-only" for="a-pw">Şifre</label><input type="password" id="a-pw" autocomplete="current-password" placeholder="Admin şifresi" required><div class="err" id="a-err" role="alert"' + (msg ? ' style="display:block"' : "") + '>' + esc(msg || "") + '</div><button class="btn" type="submit">Giriş yap</button></form>' +
-          ((A.adminGoogleEmails || []).length ? '<div class="auth-or"><span>ya da</span></div><button class="btn ghost" id="a-google" style="width:100%">Google ile admin girişi</button>' : '')) +
-      '<a class="muted a-back" href="index.html">← Siteye dön</a></div>';
-    if (demo) { $("#a-enter").onclick = function () { load(); }; return; }
-    $("#a-pw").focus();
-    function showErr(m) { var e = $("#a-err"); e.textContent = m; e.style.display = "block"; }
-    $("#a-form").onsubmit = function (e) {
-      e.preventDefault(); var v = $("#a-pw").value; if (!v) { showErr("Şifre gir."); return; }
-      var b = $("#a-form .btn"); b.disabled = true; b.textContent = "Kontrol ediliyor…";
-      F.au.signInWithEmailAndPassword(F.auth, A.adminEmail, v).catch(function (x) {
-        b.disabled = false; b.textContent = "Giriş yap";
-        showErr(x && (x.code === "auth/invalid-credential" || x.code === "auth/wrong-password" || x.code === "auth/user-not-found") ? "Şifre hatalı." : x && x.code === "auth/too-many-requests" ? "Çok fazla deneme. Biraz bekle." : "Giriş başarısız (" + (x && x.code) + ").");
-      });
-    };
-    var g = $("#a-google"); if (g) g.onclick = function () {
-      var gp = new F.au.GoogleAuthProvider(); gp.setCustomParameters({ prompt: "select_account" });
-      F.au.signInWithPopup(F.auth, gp).catch(function (x) { showErr("Google girişi başarısız (" + (x && x.code) + ")."); });
-    };
-  }
   function loading() { root.innerHTML = '<div class="a-loading"><div class="loader-mark"></div><p class="muted">Başvurular yükleniyor…</p></div>'; }
   function load() {
     loading();
     if (demo) { state.items = demoLoad(); route(); return; }
-    state.sheetUrl = CONSOLE;
+    state.sheetUrl = ctx.isGK ? CONSOLE : "";
     fbList().then(function (items) { state.items = items; route(); }).catch(function (e) {
-      if (e && e.code === "permission-denied") { F.au.signOut(F.auth); renderLogin("Bu hesabın admin yetkisi yok."); return; }
+      if (e && e.code === "permission-denied") { root.innerHTML = '<div class="a-empty"><p>Başvuruları görme yetkin yok.</p></div>'; return; }
       root.innerHTML = '<div class="a-login panel"><h1>Bağlantı hatası</h1><p class="muted">Başvurular yüklenemedi' + (e && e.code ? " (" + esc(e.code) + ")" : "") + '.</p><button class="btn" onclick="location.reload()">Tekrar dene</button></div>';
     });
   }
   function route() {
-    var h = decodeURIComponent(location.hash.replace(/^#/, ""));
-    state.section = h ? (h === "akas" || h === "all" ? h : "m:" + h) : null;
     if (state.section && !sections().some(function (s) { return s.key === state.section; })) state.section = null;
     if (state.section) renderList(); else renderOverview();
-    window.scrollTo(0, 0);
+    root.scrollIntoView({ block: "start" });
   }
-  function go(key) { state.status = "all"; state.q = ""; location.hash = key ? (key.indexOf("m:") === 0 ? key.slice(2) : key) : ""; if (!key) route(); }
+  function go(key) { state.status = "all"; state.q = ""; state.section = key || null; route(); }
 
   function topBar(back) {
-    return '<div class="a-top"><div>' + (back ? '<button class="a-link" id="a-back">← Genel bakış</button>' : '<a class="a-link" href="index.html">← Site</a>') + '</div><b>Başvurular</b><div class="a-top-r">' +
+    return '<div class="a-top sub"><div>' + (back ? '<button class="a-link" id="a-back">← Bölümler</button>' : '') + '</div><b></b><div class="a-top-r">' +
       (state.sheetUrl ? '<a class="a-link" href="' + esc(state.sheetUrl) + '" target="_blank" rel="noopener">Firestore ↗</a>' : '') +
-      '<button class="a-link" id="a-refresh" title="Yenile">↻</button>' + (demo ? '' : '<button class="a-link" id="a-out">Çıkış</button>') + '</div></div>' +
-      (demo ? '<div class="notice" style="margin:14px 0 0">Önizleme modu · örnek veriler. Gerçek başvurular, form adresi bağlandığında burada görünür.</div>' : '');
+      '<button class="a-link" id="a-refresh" title="Yenile">↻ Yenile</button></div></div>';
   }
   function bindTop() {
     var b = $("#a-back"); if (b) b.onclick = function () { go(null); };
     $("#a-refresh").onclick = load;
-    var o = $("#a-out"); if (o) o.onclick = function () { F.au.signOut(F.auth); };
   }
   function bar(c) {
     var t = c.all || 1;
@@ -133,10 +114,12 @@
   }
   function renderOverview() {
     var all = counts(state.items);
-    var html = topBar(false) + '<div class="a-head"><h1>Genel bakış</h1><p class="muted">' + all.all + ' başvuru · ' + all["Yeni"] + ' yeni · ' + all["Kabul"] + ' kabul</p></div><div class="a-sections">';
+    var html = topBar(false) + '<div class="a-head"><h1>Başvurular</h1><p class="muted">' + all.all + ' başvuru · ' + all["Yeni"] + ' yeni · ' + all["Kabul"] + ' kabul</p></div><div class="a-sections">';
+    var lastGroup = null;
     sections().forEach(function (s, idx) {
       var its = state.items.filter(function (i) { return inSection(i, s.key); }), c = counts(its);
-      html += '<button class="a-sec' + (idx < 2 ? " big" : "") + '" data-key="' + esc(s.key) + '"><span class="a-sec-sub">' + esc(s.sub) + '</span><b>' + esc(s.title) + '</b>' +
+      if (s.group && s.group !== lastGroup) { html += '<h3 class="a-group">' + esc(s.group) + '</h3>'; lastGroup = s.group; }
+      html += '<button class="a-sec' + (idx === 0 || s.key === "akas" || s.key === "type:delege" ? " big" : "") + '" data-key="' + esc(s.key) + '"><span class="a-sec-sub">' + esc(s.sub) + '</span><b>' + esc(s.title) + '</b>' +
         '<span class="a-sec-n">' + c.all + '<small> başvuru</small></span>' + bar(c) +
         '<span class="a-sec-meta">' + (c["Yeni"] ? c["Yeni"] + " yeni" : "Yeni yok") + (c["Kabul"] ? " · " + c["Kabul"] + " kabul" : "") + '</span></button>';
     });
@@ -145,10 +128,15 @@
     $$(".a-sec").forEach(function (b) { b.onclick = function () { go(b.getAttribute("data-key")); }; });
   }
 
-  function summaryText(it) { var t = it.type === "akas" ? f(it, L.motiv) : f(it, L.neden); return t.length > 220 ? t.slice(0, 220).trim() + "…" : t; }
+  function summaryText(it) { var t = it.type === "akas" ? f(it, L.motiv) : it.type === "delege" ? f(it, L.dNeden) : f(it, L.neden); return t.length > 220 ? t.slice(0, 220).trim() + "…" : t; }
   function chips(it) {
     var c = [];
-    if (it.type === "moderator") {
+    if (it.type === "delege") {
+      c.push(["Delege", "on"]); if (it.committee) c.push([it.committee, "on"]);
+      if (f(it, L.d2)) c.push(["2. tercih: " + f(it, L.d2)]);
+      if (f(it, L.dExp)) c.push(["Deneyim: " + f(it, L.dExp)]);
+      if (it.code) c.push(["Kod " + YYCode.format(it.code)]);
+    } else if (it.type === "moderator") {
       if (it.committee) c.push([it.committee, "on"]);
       if (f(it, L.alt)) c.push(["Alt: " + f(it, L.alt)]);
       if (f(it, L.modCount)) c.push(["Moderatörlük: " + f(it, L.modCount)]);
@@ -275,21 +263,21 @@
       items.push({ ref: "YY27-A-ORN" + (n + 10), type: "akas", committee: "", when: fmtDate(new Date(now - n * 4.1e6)), status: st[(n + 3) % st.length], score: "", note: "", fields: fields });
       n++;
     }
+    for (var dd = 0; dd < 9; dd++) {
+      var cm = C.committees[dd % C.committees.length];
+      var fl = base(n).concat([["Birinci tercih komite", cm.name], [L.d2, C.committees[(dd + 3) % C.committees.length].name], [L.dExp, ["İlk deneyimim olacak", "1–2", "3–5"][dd % 3]],
+        [L.dNeden, "Örnek yanıt: " + cm.name + " komitesinin " + cm.duality.join(" ile ") + " ikiliği beni çok heyecanlandırıyor; tartışmaya kendi okumalarımla katkı vermek istiyorum."]]);
+      items.push({ ref: "YY27-D-ORN" + (n + 10), type: "delege", committee: cm.name, code: YYCode.generate(), when: fmtDate(new Date(now - n * 3.7e6)), status: st[(n + 1) % st.length], score: "", note: "", fields: fl });
+      n++;
+    }
     return items;
   }
 
-  document.addEventListener("DOMContentLoaded", function () {
-    root = $("#admin"); if (!root) return;
-    window.addEventListener("hashchange", function () { if (state.items.length) route(); });
-    if (demo) { load(); return; }
-    loading();
-    YYfb().then(function (f) {
-      F = f;
-      F.au.onAuthStateChanged(F.auth, function (u) {
-        if (!u) { renderLogin(); return; }
-        if (!isAdminUser(u)) { F.au.signOut(F.auth); renderLogin("Bu hesabın (" + u.email + ") admin yetkisi yok."); return; }
-        load();
-      });
-    }).catch(function () { root.innerHTML = '<div class="a-login panel"><h1>Firebase yüklenemedi</h1><p class="muted">Bağlantını kontrol et.</p><button class="btn" onclick="location.reload()">Yenile</button></div>'; });
-  });
+  window.YYApps = {
+    mount: function (el, c) {
+      root = el; ctx = c || {}; F = ctx.F || null; demo = !F;
+      state.section = null; state.status = "all"; state.q = "";
+      load();
+    }
+  };
 })();

@@ -30,11 +30,11 @@ window.YY = {
       appId: "1:612461116098:web:a68375bec9602774ac595b",
       measurementId: "G-6SW3XQZGFG"
     },
-    /* Admin paneli yalnızca şifreyle açılır; şifre bu hesabın şifresidir
-       (Firebase Console → Authentication → Users'ta oluşturulmalı).
-       Değiştirirsen firestore.rules → isAdmin() içindeki e-postayı da güncelle. */
-    adminEmail: "admin@yvycal27.com",
-    adminGoogleEmails: []
+    /* Yetkili paneli (panel.html) yalnızca Google ile açılır.
+       superAdmins: her zaman Genel Koordinasyon (GK) yetkisine sahip hesaplar.
+       Diğer yetkilileri GK, panelden "Yetkiler" sekmesinde e-postayla atar.
+       Bu listeyi değiştirirsen firestore.rules → isSuper() içini de güncelle. */
+    superAdmins: ["fizkall34en@gmail.com"]
   },
 
   /* ---- Analytics (yalnızca çerez onayı verilirse yüklenir) ---- */
@@ -64,6 +64,29 @@ window.YY = {
 
   /* Etkinlik tarihi (iletişim bölümünde görünür) */
   eventDate: "", // DÜZENLE: ör. "13–14 Mart 2027, Cumartesi–Pazar" — boşsa "Yakında açıklanacak"
+
+  /* ---- Yetki yapısı ---- */
+  roles: {
+    GK: "Genel Koordinasyon",
+    KAPTAN: "Departman Kaptanı",
+    GUVENLIK: "Güvenlik",
+    IKRAM: "İkram Personeli"
+  },
+  departments: ["Genel Koordinasyon", "Akademi", "Delegasyon", "Güvenlik", "İkram", "Organizasyon", "Medya", "Lojistik"],
+
+  /* ---- Varsayılan etkinlik ayarları ----
+     Canlıdaki değerler Firestore'da settings/event belgesindedir ve GK tarafından
+     panelden (Ayarlar sekmesi) değiştirilir. Belge yoksa bu değerler kullanılır. */
+  defaults: {
+    apps: { moderator: true, akas: true, delege: false },   // başvuru türlerini aç / kapat
+    showCommittees: true,                                    // komite bölümü (delege açıkken her zaman görünür)
+    quota: { su: 3, yemek: 2 },                              // kişi başı kota
+    stock: { su: 0, yemek: 0 },                              // toplam stok (0 = takip etme)
+    sessions: [{ id: "a1", name: "1. Oturum" }, { id: "a2", name: "2. Oturum" }, { id: "a3", name: "3. Oturum" }],
+    kitItems: [{ id: "zarf", name: "Zarf" }, { id: "materyal", name: "Materyal" }, { id: "yaka", name: "Yaka kartı" }],
+    photoDays: ["1. Gün", "2. Gün"],
+    specialDays: []                                         // [{ date: "03-14", title: "Pi Günü" }]
+  },
 
   /* ---- Başvuru tarihleri ---- */
   applicationsOpen: true,

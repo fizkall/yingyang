@@ -7,7 +7,7 @@
 <meta name="description" content="Yin ve Yang Çalıştayı 2027 Akademi başvuruları açık: 7 komite için moderatör ve akademik asistan (AKAS) alımı. Komiteye özel sorularla hemen başvur.">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://yvycal.online/">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#050505">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="tr_TR">
 <meta property="og:site_name" content="Yin ve Yang Çalıştayı 2027">
@@ -32,7 +32,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="YVYÇAL'27">
 <meta name="application-name" content="YVYÇAL'27">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<link rel="preload" href="assets/fonts/cormorant-garamond-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="assets/css/fonts.css">
 <link rel="stylesheet" href="assets/css/style.css">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Event", "name": "Yin ve Yang Çalıştayı 2027", "description": "Yin ve Yang temalı akademik çalıştay. Akademi kadrosu için moderatör ve AKAS başvuruları.", "eventStatus": "https://schema.org/EventScheduled", "image": ["https://yvycal.online/og-image.jpg"], "organizer": {"@type": "Organization", "name": "Yin ve Yang Çalıştayı", "url": "https://yvycal.online"}, "startDate": "2027"}</script>
 </head>
@@ -45,11 +45,13 @@
   <nav class="nav" id="site-nav" aria-label="Ana menü">
     <a href="index.html#tema">Tema</a>
     <a href="index.html#komiteler">Komiteler</a>
-    <a href="index.html#basvuru">Akademi</a>
-    <a href="index.html#sss">SSS</a>
-    <a href="index.html#iletisim">İletişim</a>
+    <a href="index.html#basvuru">Başvurular</a>
+    <a href="ekip.html">Ekip</a>
+    <a href="fotograflar.html">Fotoğraflar</a>
+    <button type="button" class="nav-soon soon-open">Oyun</button>
     <button type="button" class="nav-install install-open" hidden>📲 Uygulamayı yükle</button>
-    <a class="btn sm" href="moderator.html" data-track="nav_moderator">Başvur</a>
+    <a class="btn sm ghost" href="kimlik.html" data-track="nav_kimlik">Kimliğim</a>
+    <a class="btn sm" href="index.html#basvuru" data-track="nav_basvur">Başvur</a>
   </nav>
 </header>
 <main id="main">
@@ -58,11 +60,12 @@
     <div class="hero-art"><picture><source media="(max-width:700px)" srcset="assets/img/hero-swirl-sm.webp"><img src="assets/img/hero-swirl.webp" alt="Işık huzmesi altında siyah ve beyaz mürekkebin iç içe döndüğü yin-yang girdabı" width="1400" height="925" fetchpriority="high"></picture></div>
     <div class="status-pill"><i></i> Akademi başvuruları açık</div>
     <p class="eyebrow">Akademi · 2027</p>
-    <h1 id="hero-title">Yin ve Yang <em>Çalıştayı</em></h1>
+    <h1 id="hero-title">Yin ve <span class="w">Yang<span class="script" aria-hidden="true">Yang</span></span> <em>Çalıştayı</em></h1>
     <p class="lead">Karşıtların birbirini tamamladığı yerde düşünmeye davetlisin. Komiteleri yönetecek moderatörlerimizi ve akademik asistanlarımızı arıyoruz.</p>
     <div class="cta-row">
-      <a class="btn" href="moderator.html" data-track="hero_moderator">Moderatör ol <span class="arrow">→</span></a>
-      <a class="btn ghost" href="akas.html" data-track="hero_akas">AKAS başvurusu</a>
+      <a class="btn" href="delege.html" data-track="hero_delege" data-app="delege" hidden>Delege ol <span class="arrow">→</span></a>
+      <a class="btn" href="moderator.html" data-track="hero_moderator" data-app="moderator">Moderatör ol <span class="arrow">→</span></a>
+      <a class="btn ghost" href="akas.html" data-track="hero_akas" data-app="akas">AKAS başvurusu</a>
     </div>
     <div class="countdown" id="countdown" aria-live="polite"></div>
   </div>
@@ -72,7 +75,7 @@
   <div class="wrap split">
     <div class="reveal">
       <p class="eyebrow">Tema</p>
-      <h2 id="tema-title">Her karanlıkta bir nokta ışık, her ışıkta bir nokta karanlık.</h2>
+      <h2 id="tema-title" data-script="yin">Her karanlıkta bir nokta ışık, her ışıkta bir nokta karanlık.</h2>
       <p class="intro">Yin ve Yang; birbirine karşıt görünen iki gücün aslında birbirini var ettiği, dengenin durağan değil sürekli hareket hâlinde olduğu fikridir. Çalıştayımızda her komite kendi alanındaki büyük ikiliğe bakıyor: suç ile adalet, iman ile akıl, hafıza ile unutuş… Kriz komitelerinde ise Odysseus'un dönüşü ve Hannibal'in Roma'ya yürüyüşü canlı olarak yeniden yazılıyor.</p>
       <div class="duo"><div><b>Yin</b><span>sorgulayan, içe dönen, gölgeye bakan</span></div><div><b>Yang</b><span>savunan, harekete geçen, ışığa çıkan</span></div></div>
     </div>
@@ -80,10 +83,10 @@
   </div>
 </section>
 
-<section class="section dark" id="komiteler" aria-labelledby="kom-title">
+<section class="section dark" id="komiteler" aria-labelledby="kom-title" data-show="committees">
   <div class="wrap">
     <p class="eyebrow reveal">Komiteler</p>
-    <h2 id="kom-title" class="reveal"><span data-committee-count>7</span> komite, <span data-committee-count>7</span> ikilik</h2>
+    <h2 id="kom-title" class="reveal" data-script="denge"><span data-committee-count>7</span> komite, <span data-committee-count>7</span> ikilik</h2>
     <p class="intro reveal">5 genel komite ve 2 kriz komitesi. Moderatör başvurusunda seçtiğin komiteye göre sorular değişir: kriminolojide bir dava yorumlarsın, tarihte iki çelişkili kaynağı karşılaştırırsın, kriz komitesinde ilk güncellemelerini yazarsın.</p>
     <div class="grid" id="committee-grid"></div>
   </div>
@@ -92,21 +95,28 @@
 <section class="section dark" id="basvuru" aria-labelledby="bas-title">
   <div class="wrap">
     <p class="eyebrow reveal">Akademi</p>
-    <h2 id="bas-title" class="reveal">İki yol, tek ekip</h2>
+    <h2 id="bas-title" class="reveal" data-script="yang">Başvurular</h2>
     <div class="tracks">
-      <article class="track light reveal">
+      <article class="track light reveal" data-app="moderator">
         <p class="eyebrow" style="color:#555">Komiteyi yöneten</p>
         <h3>Moderatör</h3>
         <p class="muted">Komitenin gündemini kurar, oturumları yönetir, delegeler arasında dengeyi sağlar.</p>
         <ul><li>İletişim bilgileri</li><li>Komite tercihi ve deneyim</li><li>Seçtiğin komiteye özel 3 soru (vaka / dava yorumu)</li><li>Temayla bağlantılı gündem önerisi</li></ul>
         <a class="btn" href="moderator.html" data-track="track_moderator">Moderatör başvurusu <span class="arrow">→</span></a>
       </article>
-      <article class="track reveal">
+      <article class="track reveal" data-app="akas">
         <p class="eyebrow">Akademik asistan</p>
         <h3>AKAS</h3>
         <p class="muted">Moderatörlerin yanında araştırma yapar, oturum raporlarını ve tutanakları hazırlar.</p>
         <ul><li>İletişim bilgileri</li><li>Motivasyon mektubu</li><li>Komite tercihleri</li><li>Deneyimliysen bir rapor örneği</li></ul>
         <a class="btn ghost" href="akas.html" data-track="track_akas">AKAS başvurusu <span class="arrow">→</span></a>
+      </article>
+      <article class="track reveal" data-app="delege" hidden>
+        <p class="eyebrow">Masadaki ses</p>
+        <h3>Delege</h3>
+        <p class="muted">Komitende tartışır, karar taslakları yazar, kriz komitelerinde zamana karşı hamle yaparsın.</p>
+        <ul><li>İletişim bilgileri</li><li>Komite tercihleri</li><li>Kısa motivasyon</li><li>Kayıt sonunda 8 haneli Yin-Yang kodun</li></ul>
+        <a class="btn" href="delege.html" data-track="track_delege">Delege başvurusu <span class="arrow">→</span></a>
       </article>
     </div>
   </div>
@@ -137,7 +147,7 @@
 <section class="section dark" id="iletisim" aria-labelledby="ilt-title">
   <div class="wrap">
     <p class="eyebrow reveal">İletişim</p>
-    <h2 id="ilt-title" class="reveal">Sisin içinde <em style="font-weight:400">buluşalım</em></h2>
+    <h2 id="ilt-title" class="reveal" data-script="sis">Sisin içinde <em style="font-weight:400">buluşalım</em></h2>
     <div class="contact-rich reveal">
       <ul class="c-list" id="contact-list" aria-label="İletişim bilgileri"></ul>
       <div class="c-map" id="contact-map"></div>
@@ -153,10 +163,10 @@
       <p>Her karanlıkta bir nokta ışık, her ışıkta bir nokta karanlık.</p>
     </div>
     <nav aria-label="Keşfet"><h3>Keşfet</h3>
-      <a href="index.html#tema">Tema</a><a href="index.html#komiteler">Komiteler</a><a href="index.html#surec">Süreç</a><a href="index.html#sss">SSS</a><a href="index.html#iletisim">İletişim</a>
+      <a href="index.html#tema">Tema</a><a href="index.html#komiteler">Komiteler</a><a href="ekip.html">Ekip & Takvim</a><a href="fotograflar.html">Fotoğraflar</a><a href="#" class="soon-open">Oyun</a><a href="index.html#sss">SSS</a><a href="index.html#iletisim">İletişim</a>
     </nav>
-    <nav aria-label="Başvurular"><h3>Akademi</h3>
-      <a href="moderator.html">Moderatör Başvurusu</a><a href="akas.html">AKAS Başvurusu</a>
+    <nav aria-label="Başvurular"><h3>Başvurular</h3>
+      <a href="moderator.html">Moderatör</a><a href="akas.html">AKAS</a><a href="delege.html" data-app-link="delege">Delege</a><a href="kimlik.html">Dijital kimliğim</a>
     </nav>
     <nav aria-label="Yasal"><h3>Yasal</h3>
       <a href="gizlilik.html">Gizlilik Politikası & KVKK</a><a href="kosullar.html">Kullanım Koşulları</a><a href="#" onclick="YYresetCookies();return false;">Çerez Ayarları</a>
@@ -166,10 +176,11 @@
     <span>© <span data-yy-year></span> Yin ve Yang Çalıştayı</span><span aria-hidden="true">·</span><span>#yinveyang</span><span aria-hidden="true">·</span><a data-yy-box data-yy-href="instagram" href="#" target="_blank" rel="noopener"><span data-yy="instagram"></span></a><span aria-hidden="true">·</span><a data-yy-box data-yy-href="email" href="#"><span data-yy="email"></span></a>
     <span aria-hidden="true">·</span><span class="foot-partner">Dijital çözüm ortağı <a href="https://www.bumperapi.online/" target="_blank" rel="noopener"><img src="assets/img/bumpermedia.png" alt="" width="18" height="18">BumperMedia ↗</a></span>
     <button type="button" class="foot-admin install-open" hidden>📲 Uygulamayı yükle</button>
-    <a class="foot-admin" href="admin.html" rel="nofollow">🔒 Admin</a>
+    <a class="foot-admin" href="panel.html" rel="nofollow">🔒 Yetkili</a>
   </div>
 </footer>
 <script src="assets/js/config.js"></script>
+<script src="assets/js/fb.js"></script>
 <script src="assets/js/main.js"></script>
 </body>
 </html>

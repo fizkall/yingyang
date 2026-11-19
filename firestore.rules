@@ -1,49 +1,176 @@
 rules_version = '2';
-// Yin ve Yang Çalıştayı 2027 — Akademi başvuruları güvenlik kuralları
-// Admin e-postasını değiştirirsen assets/js/config.js → auth.adminEmail ile aynı tut.
+// =============================================================================
+// Yin ve Yang Çalıştayı 2027 — Firestore güvenlik kuralları
+// Roller roles/{e-posta} belgelerinde tutulur ve yalnızca Google ile giriş
+// yapan hesaplara uygulanır. İlk GK (süper yetkili) aşağıda sabittir.
+// Değiştirirsen assets/js/config.js → auth.superAdmins ile aynı tut.
+// =============================================================================
 service cloud.firestore {
   match /databases/{database}/documents {
 
+    // ---------- Kimlik ----------
     function signedIn() { return request.auth != null; }
-
-    function isAdmin() {
-      return signedIn() && request.auth.token.email == 'admin@yvycal27.com'
-        && request.auth.token.firebase.sign_in_provider == 'password';
-    }
-
-    // Google ile girenler doğrulanmış sayılır; e-posta/şifre ile girenler e-postasını doğrulamalı
+    function myEmail() { return request.auth.token.email.lower(); }
+    function google() { return signedIn() && request.auth.token.firebase.sign_in_provider == 'google.com'; }
     function verified() {
-      return request.auth.token.email_verified == true
-        || request.auth.token.firebase.sign_in_provider == 'google.com';
+      return signedIn() && (request.auth.token.email_verified == true || request.auth.token.firebase.sign_in_provider == 'google.com');
+    }
+    function isSuper() { return google() && myEmail() in ['fizkall34en@gmail.com']; }
+
+    // ---------- Roller ----------
+    function rolePath() { return /databases/$(database)/documents/roles/$(myEmail()); }
+    function hasRole() { return google() && exists(rolePath()); }
+    function role() { return hasRole() ? get(rolePath()).data.role : ''; }
+    function dept() { return hasRole() ? get(rolePath()).data.dept : ''; }
+    function isGK() { return isSuper() || role() == 'GK'; }
+    function isKaptan() { return role() == 'KAPTAN'; }
+    function isStaff() { return isGK() || role() in ['KAPTAN', 'GUVENLIK', 'IKRAM']; }
+    function isSecurity() { return isGK() || role() == 'GUVENLIK' || (isKaptan() && dept() == 'Güvenlik'); }
+    function isCatering() { return isGK() || role() == 'IKRAM' || (isKaptan() && dept() == 'İkram'); }
+    function isMedia() { return isGK() || (isKaptan() && dept() == 'Medya'); }
+
+    // ---------- Ayarlar ----------
+    function settingsPath() { return /databases/$(database)/documents/settings/event; }
+    function appOpen(t) { return !exists(settingsPath()) || !('apps' in get(settingsPath()).data) || get(settingsPath()).data.apps[t] != false; }
+    function quota(k) { return get(settingsPath()).data.quota[k]; }
+
+    function onlyKeys(keys) { return request.resource.data.keys().hasOnly(keys); }
+    function changed(keys) { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys); }
+
+    // ---------- Etkinlik ayarları ----------
+    match /settings/{id} {
+      allow read: if true;
+      allow write: if isGK();
     }
 
-    function ownId(appId) {
-      return appId == 'moderator_' + request.auth.uid || appId == 'akas_' + request.auth.uid;
+    // ---------- Roller ----------
+    match /roles/{email} {
+      allow get: if isGK() || (google() && email == myEmail());
+      allow list: if isGK();
+      allow write: if isGK();
     }
 
+    // ---------- Başvurular ----------
     match /applications/{appId} {
-      // Aday yalnızca kendi başvurusunu görebilir (var olup olmadığını kontrol etmek için); admin hepsini
-      allow get: if isAdmin() || (signedIn() && ownId(appId));
-      allow list: if isAdmin();
-
-      // Her hesap her tür için tek başvuru: belge kimliği <tür>_<uid>, mevcutsa create reddedilir
-      allow create: if signedIn() && verified()
+      function ownId() { return signedIn() && appId in ['moderator_' + request.auth.uid, 'akas_' + request.auth.uid, 'delege_' + request.auth.uid]; }
+      function myDeptApp() { return isKaptan() && resource.data.dept == dept(); }
+      allow get: if ownId() || isGK() || myDeptApp();
+      allow list: if isGK() || myDeptApp();
+      allow create: if verified()
         && appId == request.resource.data.type + '_' + request.auth.uid
-        && request.resource.data.keys().hasOnly(['ref','type','committee','name','email','phone','uid','provider','rows','status','score','note','createdAt'])
-        && request.resource.data.type in ['moderator', 'akas']
+        && onlyKeys(['ref','type','dept','committee','name','email','phone','uid','provider','code','rows','status','score','note','createdAt'])
+        && request.resource.data.type in ['moderator', 'akas', 'delege']
+        && appOpen(request.resource.data.type)
+        && request.resource.data.dept == (request.resource.data.type == 'delege' ? 'Delegasyon' : 'Akademi')
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.email == request.auth.token.email
-        && request.resource.data.status == 'Yeni'
-        && request.resource.data.score == ''
-        && request.resource.data.note == ''
+        && request.resource.data.status == 'Yeni' && request.resource.data.score == '' && request.resource.data.note == ''
         && request.resource.data.createdAt == request.time
         && request.resource.data.name is string && request.resource.data.name.size() <= 200
         && request.resource.data.rows is list && request.resource.data.rows.size() <= 80;
+      allow update: if (isGK() || myDeptApp()) && changed(['status','score','note','updatedAt','updatedBy']);
+      allow delete: if isGK();
+    }
 
-      // Sadece admin; sadece değerlendirme alanları değişebilir
-      allow update: if isAdmin()
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','score','note','updatedAt','updatedBy']);
-      allow delete: if isAdmin();
+    // ---------- Katılımcılar + 8 haneli kodlar ----------
+    match /participants/{uid} {
+      allow get: if (signedIn() && request.auth.uid == uid) || isStaff();
+      allow list: if isStaff();
+      allow create: if verified() && request.auth.uid == uid
+        && onlyKeys(['uid','name','nameLower','email','phone','types','committee','code','createdAt'])
+        && request.resource.data.uid == uid
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.code is string && request.resource.data.code.matches('^[0-9]{8}$')
+        && getAfter(/databases/$(database)/documents/codes/$(request.resource.data.code)).data.uid == uid;
+      allow update: if isGK() || (signedIn() && request.auth.uid == uid && changed(['types','committee','phone']));
+      allow delete: if isGK();
+    }
+    match /codes/{code} {
+      allow get: if signedIn();
+      allow list: if isStaff();
+      allow create: if verified() && code.matches('^[0-9]{8}$')
+        && onlyKeys(['uid','createdAt']) && request.resource.data.uid == request.auth.uid
+        && !exists(/databases/$(database)/documents/participants/$(request.auth.uid));
+      allow update, delete: if isGK();
+    }
+
+    // ---------- Alan girişi (güvenlik) ----------
+    match /presence/{uid} {
+      allow get: if (signedIn() && request.auth.uid == uid) || isStaff();
+      allow list: if isStaff();
+      allow write: if isSecurity();
+    }
+    match /entries/{id} {
+      allow read: if isStaff();
+      allow create: if isSecurity() && request.resource.data.by == myEmail();
+      allow update, delete: if isGK();
+    }
+
+    // ---------- Su / yemek kotası (ikram) ----------
+    match /usage/{uid} {
+      allow get: if (signedIn() && request.auth.uid == uid) || isStaff();
+      allow list: if isStaff();
+      allow create, update: if isCatering()
+        && onlyKeys(['su','yemek','updatedAt','by'])
+        && request.resource.data.su is int && request.resource.data.yemek is int
+        && request.resource.data.su >= 0 && request.resource.data.yemek >= 0
+        && (isGK() || (request.resource.data.su <= quota('su') && request.resource.data.yemek <= quota('yemek')));
+      allow delete: if isGK();
+    }
+    match /dist/{id} {
+      allow read: if isStaff();
+      allow create: if isCatering() && request.resource.data.by == myEmail();
+      allow update, delete: if isGK();
+    }
+    match /stats/{id} {
+      allow read: if isStaff();
+      allow write: if isCatering() || isSecurity();
+    }
+
+    // ---------- Yoklama / zarf-materyal teslimi ----------
+    match /checks/{uid} {
+      allow get: if (signedIn() && request.auth.uid == uid) || isStaff();
+      allow list: if isStaff();
+      allow write: if isStaff();
+    }
+
+    // ---------- Güvenlik içi iletişim ----------
+    match /messages/{id} {
+      allow read: if isSecurity();
+      allow create: if isSecurity() && request.resource.data.by == myEmail()
+        && request.resource.data.text is string && request.resource.data.text.size() <= 500;
+      allow update, delete: if isGK();
+    }
+
+    // ---------- Saha sorun / şikâyet bildirimleri ----------
+    match /incidents/{id} {
+      allow get, list: if isGK() || (isKaptan() && resource.data.dept == dept()) || (isStaff() && resource.data.by == myEmail());
+      allow create: if isStaff() && request.resource.data.by == myEmail() && request.resource.data.status == 'Açık';
+      allow update: if (isGK() || (isKaptan() && resource.data.dept == dept()))
+        && changed(['status','log','updatedAt','updatedBy']);
+      allow delete: if isGK();
+    }
+
+    // ---------- Ödüller: çekiliş / malzeme / e-pin ----------
+    match /prizes/{id} {
+      allow get, list: if isGK() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow write: if isGK();
+    }
+
+    // ---------- Ekip, başkanlar, doğum günleri ----------
+    match /team/{id} {
+      allow read: if true;
+      allow write: if isGK();
+    }
+
+    // ---------- Fotoğraflar ----------
+    match /photos/{id} {
+      allow read: if signedIn();
+      allow write: if isMedia();
+    }
+    match /photoFull/{id} {
+      allow read: if signedIn();
+      allow write: if isMedia();
     }
 
     match /{document=**} {

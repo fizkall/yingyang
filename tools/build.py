@@ -6,8 +6,8 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 SITE = "https://yvycal.online"   # config.js'teki siteUrl ile aynı olmalı
 NAME = "Yin ve Yang Çalıştayı 2027"
 TODAY = datetime.date.today().isoformat()
-FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
-         '<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">')
+FONTS = ('<link rel="preload" href="{root}assets/fonts/cormorant-garamond-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>'
+         '<link rel="stylesheet" href="{root}assets/css/fonts.css">')
 
 def head(path, title, desc, root="", noindex=False, extra=""):
     url = SITE + "/" + (path if path != "index.html" else "")
@@ -20,7 +20,7 @@ def head(path, title, desc, root="", noindex=False, extra=""):
 <meta name="description" content="{desc}">
 {'<meta name="robots" content="noindex, follow">' if noindex else '<meta name="robots" content="index, follow">'}
 <link rel="canonical" href="{url}">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#050505">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="tr_TR">
 <meta property="og:site_name" content="{NAME}">
@@ -45,7 +45,7 @@ def head(path, title, desc, root="", noindex=False, extra=""):
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="YVYÇAL'27">
 <meta name="application-name" content="YVYÇAL'27">
-{FONTS}
+{FONTS.replace('{root}', root)}
 <link rel="stylesheet" href="{root}assets/css/style.css">
 {extra}
 </head>"""
@@ -62,11 +62,13 @@ def header(root="", active=""):
   <nav class="nav" id="site-nav" aria-label="Ana menü">
     {a("index.html#tema", "Tema", "tema")}
     {a("index.html#komiteler", "Komiteler", "komiteler")}
-    {a("index.html#basvuru", "Akademi", "akademi")}
-    {a("index.html#sss", "SSS", "sss")}
-    {a("index.html#iletisim", "İletişim", "iletisim")}
+    {a("index.html#basvuru", "Başvurular", "akademi")}
+    {a("ekip.html", "Ekip", "ekip")}
+    {a("fotograflar.html", "Fotoğraflar", "foto")}
+    <button type="button" class="nav-soon soon-open">Oyun</button>
     <button type="button" class="nav-install install-open" hidden>📲 Uygulamayı yükle</button>
-    <a class="btn sm" href="{root}moderator.html" data-track="nav_moderator">Başvur</a>
+    <a class="btn sm ghost" href="{root}kimlik.html" data-track="nav_kimlik">Kimliğim</a>
+    <a class="btn sm" href="{root}index.html#basvuru" data-track="nav_basvur">Başvur</a>
   </nav>
 </header>"""
 
@@ -78,10 +80,10 @@ def footer(root=""):
       <p>Her karanlıkta bir nokta ışık, her ışıkta bir nokta karanlık.</p>
     </div>
     <nav aria-label="Keşfet"><h3>Keşfet</h3>
-      <a href="{root}index.html#tema">Tema</a><a href="{root}index.html#komiteler">Komiteler</a><a href="{root}index.html#surec">Süreç</a><a href="{root}index.html#sss">SSS</a><a href="{root}index.html#iletisim">İletişim</a>
+      <a href="{root}index.html#tema">Tema</a><a href="{root}index.html#komiteler">Komiteler</a><a href="{root}ekip.html">Ekip & Takvim</a><a href="{root}fotograflar.html">Fotoğraflar</a><a href="#" class="soon-open">Oyun</a><a href="{root}index.html#sss">SSS</a><a href="{root}index.html#iletisim">İletişim</a>
     </nav>
-    <nav aria-label="Başvurular"><h3>Akademi</h3>
-      <a href="{root}moderator.html">Moderatör Başvurusu</a><a href="{root}akas.html">AKAS Başvurusu</a>
+    <nav aria-label="Başvurular"><h3>Başvurular</h3>
+      <a href="{root}moderator.html">Moderatör</a><a href="{root}akas.html">AKAS</a><a href="{root}delege.html" data-app-link="delege">Delege</a><a href="{root}kimlik.html">Dijital kimliğim</a>
     </nav>
     <nav aria-label="Yasal"><h3>Yasal</h3>
       <a href="{root}gizlilik.html">Gizlilik Politikası & KVKK</a><a href="{root}kosullar.html">Kullanım Koşulları</a><a href="#" onclick="YYresetCookies();return false;">Çerez Ayarları</a>
@@ -91,11 +93,11 @@ def footer(root=""):
     <span>© <span data-yy-year></span> Yin ve Yang Çalıştayı</span><span aria-hidden="true">·</span><span>#yinveyang</span><span aria-hidden="true">·</span><a data-yy-box data-yy-href="instagram" href="#" target="_blank" rel="noopener"><span data-yy="instagram"></span></a><span aria-hidden="true">·</span><a data-yy-box data-yy-href="email" href="#"><span data-yy="email"></span></a>
     <span aria-hidden="true">·</span><span class="foot-partner">Dijital çözüm ortağı <a href="https://www.bumperapi.online/" target="_blank" rel="noopener"><img src="{root}assets/img/bumpermedia.png" alt="" width="18" height="18">BumperMedia ↗</a></span>
     <button type="button" class="foot-admin install-open" hidden>📲 Uygulamayı yükle</button>
-    <a class="foot-admin" href="{root}admin.html" rel="nofollow">🔒 Admin</a>
+    <a class="foot-admin" href="{root}panel.html" rel="nofollow">🔒 Yetkili</a>
   </div>
 </footer>"""
 
-SCRIPTS = lambda root="", extra="": f'<script src="{root}assets/js/config.js"></script>\n<script src="{root}assets/js/main.js"></script>{extra}'
+SCRIPTS = lambda root="", extra="": f'<script src="{root}assets/js/config.js"></script>\n<script src="{root}assets/js/fb.js"></script>\n<script src="{root}assets/js/main.js"></script>' + extra.replace('\n<script src="assets/js/fb.js"></script>', '')
 
 def page(path, title, desc, body, cls="", root="", noindex=False, active="", scripts_extra="", head_extra=""):
     html = head(path, title, desc, root, noindex, head_extra) + f'\n<body class="{cls}">\n' + header(root, active) + "\n" + body + "\n" + footer(root) + "\n" + SCRIPTS(root, scripts_extra) + "\n</body>\n</html>\n"
@@ -115,11 +117,12 @@ index_body = f"""<main id="main">
     <div class="hero-art"><picture><source media="(max-width:700px)" srcset="assets/img/hero-swirl-sm.webp"><img src="assets/img/hero-swirl.webp" alt="Işık huzmesi altında siyah ve beyaz mürekkebin iç içe döndüğü yin-yang girdabı" width="1400" height="925" fetchpriority="high"></picture></div>
     <div class="status-pill"><i></i> Akademi başvuruları açık</div>
     <p class="eyebrow">Akademi · 2027</p>
-    <h1 id="hero-title">Yin ve Yang <em>Çalıştayı</em></h1>
+    <h1 id="hero-title">Yin ve <span class="w">Yang<span class="script" aria-hidden="true">Yang</span></span> <em>Çalıştayı</em></h1>
     <p class="lead">Karşıtların birbirini tamamladığı yerde düşünmeye davetlisin. Komiteleri yönetecek moderatörlerimizi ve akademik asistanlarımızı arıyoruz.</p>
     <div class="cta-row">
-      <a class="btn" href="moderator.html" data-track="hero_moderator">Moderatör ol <span class="arrow">→</span></a>
-      <a class="btn ghost" href="akas.html" data-track="hero_akas">AKAS başvurusu</a>
+      <a class="btn" href="delege.html" data-track="hero_delege" data-app="delege" hidden>Delege ol <span class="arrow">→</span></a>
+      <a class="btn" href="moderator.html" data-track="hero_moderator" data-app="moderator">Moderatör ol <span class="arrow">→</span></a>
+      <a class="btn ghost" href="akas.html" data-track="hero_akas" data-app="akas">AKAS başvurusu</a>
     </div>
     <div class="countdown" id="countdown" aria-live="polite"></div>
   </div>
@@ -129,7 +132,7 @@ index_body = f"""<main id="main">
   <div class="wrap split">
     <div class="reveal">
       <p class="eyebrow">Tema</p>
-      <h2 id="tema-title">Her karanlıkta bir nokta ışık, her ışıkta bir nokta karanlık.</h2>
+      <h2 id="tema-title" data-script="yin">Her karanlıkta bir nokta ışık, her ışıkta bir nokta karanlık.</h2>
       <p class="intro">Yin ve Yang; birbirine karşıt görünen iki gücün aslında birbirini var ettiği, dengenin durağan değil sürekli hareket hâlinde olduğu fikridir. Çalıştayımızda her komite kendi alanındaki büyük ikiliğe bakıyor: suç ile adalet, iman ile akıl, hafıza ile unutuş… Kriz komitelerinde ise Odysseus'un dönüşü ve Hannibal'in Roma'ya yürüyüşü canlı olarak yeniden yazılıyor.</p>
       <div class="duo"><div><b>Yin</b><span>sorgulayan, içe dönen, gölgeye bakan</span></div><div><b>Yang</b><span>savunan, harekete geçen, ışığa çıkan</span></div></div>
     </div>
@@ -137,10 +140,10 @@ index_body = f"""<main id="main">
   </div>
 </section>
 
-<section class="section dark" id="komiteler" aria-labelledby="kom-title">
+<section class="section dark" id="komiteler" aria-labelledby="kom-title" data-show="committees">
   <div class="wrap">
     <p class="eyebrow reveal">Komiteler</p>
-    <h2 id="kom-title" class="reveal"><span data-committee-count>7</span> komite, <span data-committee-count>7</span> ikilik</h2>
+    <h2 id="kom-title" class="reveal" data-script="denge"><span data-committee-count>7</span> komite, <span data-committee-count>7</span> ikilik</h2>
     <p class="intro reveal">5 genel komite ve 2 kriz komitesi. Moderatör başvurusunda seçtiğin komiteye göre sorular değişir: kriminolojide bir dava yorumlarsın, tarihte iki çelişkili kaynağı karşılaştırırsın, kriz komitesinde ilk güncellemelerini yazarsın.</p>
     <div class="grid" id="committee-grid"></div>
   </div>
@@ -149,21 +152,28 @@ index_body = f"""<main id="main">
 <section class="section dark" id="basvuru" aria-labelledby="bas-title">
   <div class="wrap">
     <p class="eyebrow reveal">Akademi</p>
-    <h2 id="bas-title" class="reveal">İki yol, tek ekip</h2>
+    <h2 id="bas-title" class="reveal" data-script="yang">Başvurular</h2>
     <div class="tracks">
-      <article class="track light reveal">
+      <article class="track light reveal" data-app="moderator">
         <p class="eyebrow" style="color:#555">Komiteyi yöneten</p>
         <h3>Moderatör</h3>
         <p class="muted">Komitenin gündemini kurar, oturumları yönetir, delegeler arasında dengeyi sağlar.</p>
         <ul><li>İletişim bilgileri</li><li>Komite tercihi ve deneyim</li><li>Seçtiğin komiteye özel 3 soru (vaka / dava yorumu)</li><li>Temayla bağlantılı gündem önerisi</li></ul>
         <a class="btn" href="moderator.html" data-track="track_moderator">Moderatör başvurusu <span class="arrow">→</span></a>
       </article>
-      <article class="track reveal">
+      <article class="track reveal" data-app="akas">
         <p class="eyebrow">Akademik asistan</p>
         <h3>AKAS</h3>
         <p class="muted">Moderatörlerin yanında araştırma yapar, oturum raporlarını ve tutanakları hazırlar.</p>
         <ul><li>İletişim bilgileri</li><li>Motivasyon mektubu</li><li>Komite tercihleri</li><li>Deneyimliysen bir rapor örneği</li></ul>
         <a class="btn ghost" href="akas.html" data-track="track_akas">AKAS başvurusu <span class="arrow">→</span></a>
+      </article>
+      <article class="track reveal" data-app="delege" hidden>
+        <p class="eyebrow">Masadaki ses</p>
+        <h3>Delege</h3>
+        <p class="muted">Komitende tartışır, karar taslakları yazar, kriz komitelerinde zamana karşı hamle yaparsın.</p>
+        <ul><li>İletişim bilgileri</li><li>Komite tercihleri</li><li>Kısa motivasyon</li><li>Kayıt sonunda 8 haneli Yin-Yang kodun</li></ul>
+        <a class="btn" href="delege.html" data-track="track_delege">Delege başvurusu <span class="arrow">→</span></a>
       </article>
     </div>
   </div>
@@ -194,7 +204,7 @@ index_body = f"""<main id="main">
 <section class="section dark" id="iletisim" aria-labelledby="ilt-title">
   <div class="wrap">
     <p class="eyebrow reveal">İletişim</p>
-    <h2 id="ilt-title" class="reveal">Sisin içinde <em style="font-weight:400">buluşalım</em></h2>
+    <h2 id="ilt-title" class="reveal" data-script="sis">Sisin içinde <em style="font-weight:400">buluşalım</em></h2>
     <div class="contact-rich reveal">
       <ul class="c-list" id="contact-list" aria-label="İletişim bilgileri"></ul>
       <div class="c-map" id="contact-map"></div>
@@ -210,10 +220,10 @@ page("index.html", f"{NAME} · Akademi Başvuruları",
      head_extra=f'<script type="application/ld+json">{json.dumps(JSONLD, ensure_ascii=False)}</script>')
 
 # ---------------- formlar ----------------
-def form_page(path, kind, title, h1, lead, desc):
+def form_page(path, kind, title, h1, lead, desc, eyebrow="Akademi Başvurusu · 2027"):
     body = f"""<main id="main" class="form-shell">
   <div class="form-head">
-    <p class="eyebrow">Akademi Başvurusu · 2027</p>
+    <p class="eyebrow">{eyebrow}</p>
     <h1>{h1}</h1>
     <p>{lead}</p>
   </div>
@@ -223,7 +233,7 @@ def form_page(path, kind, title, h1, lead, desc):
   </form>
 </main>
 <div class="sending" role="status" aria-live="assertive"><div><div class="loader-mark"></div><p style="margin-top:20px;letter-spacing:.2em;text-transform:uppercase;font-size:.78rem;color:var(--mist)">Başvurun gönderiliyor…</p><p class="muted" style="font-size:.85rem">Lütfen sayfayı kapatma.</p></div></div>"""
-    page(path, title, desc, body, cls="page-form", active="akademi", scripts_extra='\n<script src="assets/js/fb.js"></script>\n<script src="assets/js/auth.js"></script>\n<script src="assets/js/form.js"></script>')
+    page(path, title, desc, body, cls="page-form", active="akademi", scripts_extra='\n<script src="assets/js/yycode.js"></script>\n<script src="assets/js/fb.js"></script>\n<script src="assets/js/auth.js"></script>\n<script src="assets/js/form.js"></script>')
 
 form_page("moderator.html", "moderator", f"Moderatör Başvurusu · {NAME}", "Moderatör <em style='font-weight:400'>Başvurusu</em>",
           "Dört adım, yaklaşık 30–45 dakika. Seçtiğin komiteye özel soruları yanıtlayacaksın; yazdıkların otomatik olarak taslak kaydedilir.",
@@ -231,6 +241,11 @@ form_page("moderator.html", "moderator", f"Moderatör Başvurusu · {NAME}", "Mo
 form_page("akas.html", "akas", f"AKAS Başvurusu · {NAME}", "AKAS <em style='font-weight:400'>Başvurusu</em>",
           "Akademik asistan olmak için motivasyonun yeterli. Deneyimin varsa bir rapor örneğini de görmek isteriz. Yaklaşık 15 dakika.",
           "Yin ve Yang Çalıştayı 2027 akademik asistan (AKAS) başvuru formu: iletişim bilgileri, motivasyon mektubu ve rapor örneği.")
+
+form_page("delege.html", "delege", f"Delege Başvurusu · {NAME}", "Delege <em style='font-weight:400'>Başvurusu</em>",
+          "Komiteni seç, kendini kısaca anlat. Başvurun tamamlanınca 8 haneli Yin-Yang kodun ve dijital kimliğin hazır olur. Yaklaşık 10 dakika.",
+          "Yin ve Yang Çalıştayı 2027 delege başvuru formu: Kriminoloji, Psikoloji, Teoloji, Sanat ve Edebiyat, Tarih ve Odyssey, Hannibal kriz komiteleri.",
+          eyebrow="Delege Başvurusu · 2027")
 
 # ---------------- teşekkürler ----------------
 thanks = """<main id="main" class="center-page">
@@ -240,6 +255,7 @@ thanks = """<main id="main" class="center-page">
     <h1>Teşekkürler.</h1>
     <p id="thanks-text">Başvurunu aldık. Akademi kurulu tüm başvuruları dikkatle okuyacak; sonuçları e-posta adresine göndereceğiz.</p>
     <div class="ref" id="ref" hidden></div>
+    <div class="thanks-code" id="thanks-code" hidden><div class="tc-svg"></div><p><b>Yin-Yang kodun hazır.</b> Alana girişte, su ve yemek dağıtımında bu kodu okutacaksın.</p><a class="btn" href="kimlik.html">Dijital kimliğimi aç</a></div>
     <p class="muted" id="demo-note" hidden style="font-size:.85rem">Not: Site önizleme modunda olduğu için bu başvuru yalnızca bu tarayıcıda saklandı.</p>
     <div class="cta-row"><a class="btn" href="index.html">Ana sayfaya dön</a><a class="btn ghost" id="other" href="akas.html">AKAS'a da başvur</a></div>
   </div>
@@ -250,9 +266,11 @@ thanks = """<main id="main" class="center-page">
  if(p.get("demo"))document.getElementById("demo-note").hidden=false;
  var o=document.getElementById("other"); if(t==="akas"){o.href="moderator.html";o.textContent="Moderatörlüğe de başvur";}
  if(t==="moderator")document.getElementById("thanks-text").textContent="Moderatör başvurunu aldık. Komite sorularına verdiğin yanıtlar kurulumuz tarafından okunacak; sonuçları e-posta adresine göndereceğiz.";
+ if(t==="delege"){document.getElementById("thanks-text").textContent="Delege başvurunu aldık. Komite yerleşimin ve sonraki adımlar e-posta adresine gönderilecek.";o.href="index.html#komiteler";o.textContent="Komiteleri incele";}
+ var k=p.get("kod"); if(k&&window.YYCode&&YYCode.isValid(k)){var b=document.getElementById("thanks-code");b.hidden=false;b.querySelector(".tc-svg").innerHTML=YYCode.svg(k,{size:180})+'<div class="tc-num">'+YYCode.format(k)+'</div>';}
 })();
 </script>"""
-page("tesekkurler.html", f"Teşekkürler · {NAME}", "Başvurun başarıyla alındı.", thanks, noindex=True)
+page("tesekkurler.html", f"Teşekkürler · {NAME}", "Başvurun başarıyla alındı.", thanks.replace("<script>\n(function(){", '<script src="assets/js/yycode.js"></script>\n<script>\n(function(){'), noindex=True)
 
 # ---------------- 404 (kök göreli yollar) ----------------
 nf = """<main id="main" class="center-page">
@@ -293,7 +311,7 @@ priv = """<main id="main" class="prose"><div class="panel">
 <h2 id="cerezler">Çerez Politikası</h2>
 <p><b>Zorunlu yerel depolama:</b> Form taslağını ve çerez tercihini yalnızca senin tarayıcında saklarız (localStorage). Bu veriler sunucularımıza gönderilmez.</p>
 <p><b>Analitik çerezler (izne bağlı):</b> İzin verirsen, site trafiğini anonim olarak ölçmek için Google Analytics çerezleri kullanılır. İzin vermezsen bu çerezler hiç yüklenmez.</p>
-<p><b>Üçüncü taraf içerik:</b> Yazı tipleri Google Fonts üzerinden yüklenir.</p>
+<p><b>Yazı tipleri:</b> Sitemizin kendi sunucusundan yüklenir; ziyaret bilgilerin bu amaçla üçüncü taraflara iletilmez.</p>
 <p><a href="#" onclick="YYresetCookies();return false;">Çerez tercihlerini değiştir</a></p>
 </div></main>"""
 page("gizlilik.html", f"Gizlilik Politikası & KVKK · {NAME}", "Yin ve Yang Çalıştayı 2027 Akademi başvurularında kişisel verilerin nasıl işlendiğine dair KVKK aydınlatma metni ve çerez politikası.", priv)
@@ -320,31 +338,66 @@ terms = """<main id="main" class="prose"><div class="panel">
 </div></main>"""
 page("kosullar.html", f"Kullanım Koşulları · {NAME}", "Yin ve Yang Çalıştayı 2027 web sitesi ve Akademi başvuruları kullanım koşulları.", terms)
 
-# ---------------- admin ----------------
-admin_html = head("admin.html", f"Admin · {NAME}", "Akademi başvuru yönetim paneli.", "", True) + """
-<body class="page-admin">
-<a class="skip" href="#admin">İçeriğe geç</a>
-<main id="admin" class="admin" aria-live="polite"></main>
+# ---------------- eski admin → panel ----------------
+(ROOT / "admin.html").write_text("""<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Yönlendiriliyor…</title>
+<meta http-equiv="refresh" content="0; url=panel.html"><link rel="canonical" href="panel.html"></head><body style="background:#050505;color:#f3e6c8;font-family:sans-serif">
+<p><a href="panel.html" style="color:#f3e6c8">Yetkili paneline git</a></p></body></html>""", encoding="utf-8")
+
+# ---------------- yetkili paneli ----------------
+panel_html = head("panel.html", f"Yetkili Paneli · {NAME}", "Yin ve Yang Çalıştayı yetkili paneli: başvurular, giriş, ikram, saha bildirimleri.", "", True) + """
+<body class="page-admin page-panel">
+<a class="skip" href="#panel">İçeriğe geç</a>
+<main id="panel" class="panel-app" aria-live="polite"></main>
 <script src="assets/js/config.js"></script>
 <script src="assets/js/main.js"></script>
+<script src="assets/js/yycode.js"></script>
 <script src="assets/js/fb.js"></script>
-<script src="assets/js/admin.js"></script>
+<script src="assets/js/apps.js"></script>
+<script src="assets/js/paneldb.js"></script>
+<script src="assets/js/panelseed.js"></script>
+<script src="assets/js/panel.js"></script>
 </body>
 </html>
 """
-(ROOT / "admin.html").write_text(admin_html, encoding="utf-8")
+(ROOT / "panel.html").write_text(panel_html, encoding="utf-8")
+
+# ---------------- dijital kimlik ----------------
+kimlik = """<main id="main" class="form-shell">
+  <div class="form-head"><p class="eyebrow">Dijital kimlik</p><h1 data-script="sen">Kimliğim</h1><p>Yin-Yang kodun, giriş ve yoklama durumun, kota ve teslimlerin tek kartta.</p></div>
+  <div id="auth-gate" aria-live="polite" data-title="Kimliğini görmek için giriş yap" data-sub="Başvururken kullandığın hesapla giriş yap."></div>
+  <div id="kimlik" hidden></div>
+</main>"""
+page("kimlik.html", f"Dijital Kimliğim · {NAME}", "Yin ve Yang Çalıştayı dijital kimlik kartı ve 8 haneli Yin-Yang kod.", kimlik, cls="page-form", noindex=True, active="kimlik",
+     scripts_extra='\n<script src="assets/js/yycode.js"></script>\n<script src="assets/js/fb.js"></script>\n<script src="assets/js/auth.js"></script>\n<script src="assets/js/kimlik.js"></script>')
+
+# ---------------- fotoğraflar ----------------
+foto = """<main id="main" class="form-shell wide">
+  <div class="form-head"><p class="eyebrow">Fotoğraflar</p><h1 data-script="anı">Kendini bul</h1><p>Etkinlik fotoğraflarını gün, oturum ve komiteye göre filtrele ya da bir selfie ile kendi fotoğraflarını bul. Yüz eşleştirme tamamen kendi cihazında yapılır.</p></div>
+  <div id="auth-gate" aria-live="polite" data-title="Fotoğrafları görmek için giriş yap" data-sub="Fotoğraflar yalnızca katılımcılara açıktır."></div>
+  <div id="photos" hidden></div>
+</main>"""
+page("fotograflar.html", f"Fotoğraflar · {NAME}", "Yin ve Yang Çalıştayı etkinlik fotoğrafları: filtrele ya da yüz eşleştirmeyle kendi fotoğraflarını bul.", foto, cls="page-form", active="foto",
+     scripts_extra='\n<script src="assets/js/fb.js"></script>\n<script src="assets/js/auth.js"></script>\n<script src="assets/js/photos.js"></script>')
+
+# ---------------- ekip & takvim ----------------
+ekip = """<main id="main" class="form-shell wide">
+  <div class="form-head"><p class="eyebrow">Organizasyon</p><h1 data-script="biz">Ekip & Takvim</h1><p>Çalıştayı hazırlayan kadro, departman başkanları ve yaklaşan doğum günleri ile özel günler.</p></div>
+  <div id="ekip"><div class="panel" style="text-align:center;padding:50px"><div class="loader-mark" style="margin:0 auto 16px"></div><p class="muted">Yükleniyor…</p></div></div>
+</main>"""
+page("ekip.html", f"Ekip & Takvim · {NAME}", "Yin ve Yang Çalıştayı 2027 organizasyon kadrosu, departman başkanları ve özel günler takvimi.", ekip, cls="page-form", active="ekip",
+     scripts_extra='\n<script src="assets/js/fb.js"></script>\n<script src="assets/js/ekip.js"></script>')
 
 # ---------------- robots, sitemap, manifest ----------------
-(ROOT / "robots.txt").write_text(f"User-agent: *\nAllow: /\nDisallow: /tesekkurler.html\nDisallow: /404.html\nDisallow: /admin.html\n\nSitemap: {SITE}/sitemap.xml\n", encoding="utf-8")
-urls = [("", "1.0", "weekly"), ("moderator.html", "0.9", "weekly"), ("akas.html", "0.9", "weekly"), ("gizlilik.html", "0.3", "yearly"), ("kosullar.html", "0.3", "yearly")]
+(ROOT / "robots.txt").write_text(f"User-agent: *\nAllow: /\nDisallow: /tesekkurler.html\nDisallow: /404.html\nDisallow: /admin.html\nDisallow: /panel.html\nDisallow: /kimlik.html\n\nSitemap: {SITE}/sitemap.xml\n", encoding="utf-8")
+urls = [("", "1.0", "weekly"), ("moderator.html", "0.9", "weekly"), ("akas.html", "0.9", "weekly"), ("delege.html", "0.9", "weekly"), ("ekip.html", "0.6", "weekly"), ("fotograflar.html", "0.5", "weekly"), ("gizlilik.html", "0.3", "yearly"), ("kosullar.html", "0.3", "yearly")]
 sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(
     f"  <url><loc>{SITE}/{u}</loc><lastmod>{TODAY}</lastmod><changefreq>{f}</changefreq><priority>{p}</priority></url>\n" for u, p, f in urls) + "</urlset>\n"
 (ROOT / "sitemap.xml").write_text(sm, encoding="utf-8")
 (ROOT / "site.webmanifest").write_text(json.dumps({
   "id": "/", "name": NAME, "short_name": "YVYÇAL'27",
-  "description": "Yin ve Yang Çalıştayı 2027 Akademi: moderatör ve AKAS başvuruları.",
+  "description": "Yin ve Yang Çalıştayı 2027: başvurular, dijital kimlik, Yin-Yang kod ve saha paneli.",
   "start_url": "/?source=app", "scope": "/", "display": "standalone", "display_override": ["standalone", "minimal-ui"],
-  "background_color": "#000000", "theme_color": "#000000", "lang": "tr", "dir": "ltr", "categories": ["education", "events"],
+  "background_color": "#050505", "theme_color": "#050505", "lang": "tr", "dir": "ltr", "categories": ["education", "events"],
   "icons": [
     {"src": "/assets/img/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
     {"src": "/assets/img/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
@@ -352,7 +405,7 @@ sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps
     {"src": "/assets/img/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}],
   "shortcuts": [
     {"name": "Moderatör Başvurusu", "short_name": "Moderatör", "url": "/moderator.html?source=app", "icons": [{"src": "/assets/img/icon-192.png", "sizes": "192x192"}]},
-    {"name": "AKAS Başvurusu", "short_name": "AKAS", "url": "/akas.html?source=app", "icons": [{"src": "/assets/img/icon-192.png", "sizes": "192x192"}]},
-    {"name": "Admin Paneli", "short_name": "Admin", "url": "/admin.html", "icons": [{"src": "/assets/img/icon-192.png", "sizes": "192x192"}]}]
+    {"name": "Dijital Kimliğim", "short_name": "Kimliğim", "url": "/kimlik.html?source=app", "icons": [{"src": "/assets/img/icon-192.png", "sizes": "192x192"}]},
+    {"name": "Yetkili Paneli", "short_name": "Panel", "url": "/panel.html?source=app", "icons": [{"src": "/assets/img/icon-192.png", "sizes": "192x192"}]}]
 }, ensure_ascii=False, indent=2), encoding="utf-8")
 print("built")

@@ -46,6 +46,22 @@
         ];
       }
     },
+    delege: {
+      title: "Delege Başvurusu", code: "D",
+      steps: function () {
+        var names = C.committees.map(function (c) { return c.name; });
+        return [contactStep(),
+          { id: "komite", title: "Komite", short: "Komite", sub: "Hangi komitede delege olmak istiyorsun? Kriz komiteleri daha hızlı tempolu ve doğaçlamaya açıktır.", fields: [
+            { id: "komite", label: "Birinci tercih komite", type: "committee", required: true },
+            { id: "komite2", label: "İkinci tercih", type: "select", options: names, half: true, help: "İsteğe bağlı. Birinci tercihinle aynı olamaz.", check: "notSameCommittee" },
+            { id: "delegeDeneyim", label: "Daha önce kaç çalıştay / konferansa katıldın?", type: "select", options: ["İlk deneyimim olacak", "1–2", "3–5", "6 ve üzeri"], required: true, half: true },
+            { id: "delegeDeneyimDetay", label: "Katıldığın etkinlikler", type: "textarea", max: 1200, small: true, help: "Varsa etkinlik adı, yıl ve komite." },
+            { id: "delegeNeden", label: "Neden bu komite?", type: "textarea", required: true, min: 150, max: 1500, help: "Komitenin konusu sana ne ifade ediyor, tartışmaya ne katmak istiyorsun?" }
+          ] },
+          finalStep()
+        ];
+      }
+    },
     akas: {
       title: "AKAS Başvurusu", code: "A",
       steps: function () {
@@ -68,7 +84,7 @@
   };
 
   /* ---------------- Yardımcılar ---------------- */
-  var form, kind, def, steps, cur = 0, draftKey, saveT, authUser = null, started = false;
+  var form, kind, def, steps, cur = 0, draftKey, saveT, authUser = null, started = false, liveSettings = null, myCode = "";
   function committeeById(id) { for (var i = 0; i < C.committees.length; i++) if (C.committees[i].id === id) return C.committees[i]; return null; }
   function fieldHtml(f) {
     var req = f.required ? '' : ' <span class="req">(isteğe bağlı)</span>';
@@ -233,7 +249,9 @@
     var r = $(".review", steps[cur].el); if (!r) return;
     var c = committeeById(val("komite"));
     var groups = [[0, [["Ad Soyad", val("adSoyad")], ["E-posta", val("eposta")], ["Telefon", val("telefon")], ["Okul", val("okul") + (val("sinif") ? " · " + val("sinif") : "")]]]];
-    if (kind === "moderator") {
+    if (kind === "delege") {
+      groups.push([1, [["Birinci tercih", c ? c.name : "—"], ["İkinci tercih", val("komite2") || "—"], ["Deneyim", val("delegeDeneyim") || "—"]]]);
+    } else if (kind === "moderator") {
       groups.push([1, [["Birinci tercih", c ? c.name : "—"], ["Alternatif", val("komite2") || "—"]]]);
       var q = steps[2].fields || [], answered = q.filter(function (f) { return val(f.id); }).length;
       groups.push([2, [["Komite soruları", answered + " / " + q.length + " yanıtlandı"]]]);
@@ -271,7 +289,7 @@
     var done = function (demo) {
       store.set(draftKey, "");
       YYtrack("form_submit", { form: kind, committee: payload.committee });
-      location.href = "tesekkurler.html?tur=" + kind + "&ref=" + encodeURIComponent(ref) + (demo ? "&demo=1" : "");
+      location.href = "tesekkurler.html?tur=" + kind + "&ref=" + encodeURIComponent(ref) + (myCode ? "&kod=" + myCode : "") + (demo ? "&demo=1" : "");
     };
     var fail = function (msg) {
       ov.classList.remove("show"); btn.disabled = false;
@@ -289,6 +307,12 @@
     }
     if (!C.endpoint) { // DEMO MODU
       try { var arr = JSON.parse(store.get("yy-demo-submissions") || "[]"); arr.push(payload); store.set("yy-demo-submissions", JSON.stringify(arr)); } catch (x) {}
+      try {
+        var dp = JSON.parse(store.get("yy-demo-participant") || "null");
+        if (!dp) dp = { uid: (authUser && authUser.uid) || "demo", name: payload.name, email: payload.email, phone: payload.phone, types: [], committee: payload.committee, code: YYCode.generate() };
+        if (dp.types.indexOf(kind) < 0) dp.types.push(kind);
+        store.set("yy-demo-participant", JSON.stringify(dp)); myCode = dp.code;
+      } catch (x) {}
       setTimeout(function () { done(true); }, 1100); return;
     }
     var tokenP = (authUser && window.YYauth && YYauth.getToken) ? YYauth.getToken().catch(function () { return ""; }) : Promise.resolve("");
@@ -311,8 +335,12 @@
       var ref = fs.doc(F.db, "applications", kind + "_" + u.uid);
       return fs.getDoc(ref).then(function (snap) {
         if (snap.exists()) throw { code: "already" };
+        return YYparticipant.ensure(F, { name: payload.name, phone: payload.phone, type: kind, committee: payload.committee });
+      }).then(function (pt) {
+        myCode = (pt && pt.code) || "";
         return fs.setDoc(ref, {
-          ref: payload.ref, type: kind, committee: payload.committee || "", name: payload.name || "", email: u.email || "",
+          ref: payload.ref, type: kind, dept: kind === "delege" ? "Delegasyon" : "Akademi", code: myCode,
+          committee: payload.committee || "", name: payload.name || "", email: u.email || "",
           phone: payload.phone || "", uid: u.uid, provider: (authUser && authUser.provider) || "",
           rows: payload.rows.map(function (r) { return { q: String(r[0]), a: String(r[1] == null ? "" : r[1]) }; }),
           status: "Yeni", score: "", note: "", createdAt: fs.serverTimestamp()
@@ -330,7 +358,7 @@
     kind = form.getAttribute("data-form"); def = FORMS[kind]; steps = def.steps();
     draftKey = "yy-draft-" + kind + (authUser ? "-" + authUser.uid : "");
 
-    var closed = !C.applicationsOpen || (C.deadline && Date.now() > new Date(C.deadline).getTime());
+    var closed = !C.applicationsOpen || (C.deadline && Date.now() > new Date(C.deadline).getTime()) || (liveSettings && liveSettings.apps && liveSettings.apps[kind] === false);
     if (closed) {
       form.innerHTML = '<div class="panel" style="text-align:center"><h2 style="font-family:var(--serif);font-weight:500;font-size:2rem;margin:0 0 8px">Başvurular kapandı</h2><p class="muted">İlgin için teşekkürler. Gelişmeler için Instagram hesabımızı takip edebilirsin.</p><a class="btn" href="index.html">Ana sayfaya dön</a></div>';
       return;
@@ -387,9 +415,9 @@
 
   document.addEventListener("DOMContentLoaded", function () {
     var f = $("#app-form"); if (!f) return;
-    if (!(C.auth && C.auth.required)) { initForm(null); return; }
+    if (!(C.auth && C.auth.required)) { YYsettings().then(function (st) { liveSettings = st; initForm(null); }); return; }
     f.hidden = true;
-    var go2 = function (u) { if (u) initForm(u); };
+    var go2 = function (u) { if (u) YYsettings().then(function (st) { liveSettings = st; initForm(u); }); };
     if (window.YYauth && YYauth.user) go2(YYauth.user);
     document.addEventListener("yy-auth", function (e) { if (e.detail && e.detail.ready) go2(e.detail.user); else if (started) location.reload(); });
   });

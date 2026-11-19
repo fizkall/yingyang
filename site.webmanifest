@@ -2,7 +2,7 @@
   "id": "/",
   "name": "Yin ve Yang Çalıştayı 2027",
   "short_name": "YVYÇAL'27",
-  "description": "Yin ve Yang Çalıştayı 2027 Akademi: moderatör ve AKAS başvuruları.",
+  "description": "Yin ve Yang Çalıştayı 2027: başvurular, dijital kimlik, Yin-Yang kod ve saha paneli.",
   "start_url": "/?source=app",
   "scope": "/",
   "display": "standalone",
@@ -10,8 +10,8 @@
     "standalone",
     "minimal-ui"
   ],
-  "background_color": "#000000",
-  "theme_color": "#000000",
+  "background_color": "#050505",
+  "theme_color": "#050505",
   "lang": "tr",
   "dir": "ltr",
   "categories": [
@@ -57,9 +57,9 @@
       ]
     },
     {
-      "name": "AKAS Başvurusu",
-      "short_name": "AKAS",
-      "url": "/akas.html?source=app",
+      "name": "Dijital Kimliğim",
+      "short_name": "Kimliğim",
+      "url": "/kimlik.html?source=app",
       "icons": [
         {
           "src": "/assets/img/icon-192.png",
@@ -68,9 +68,9 @@
       ]
     },
     {
-      "name": "Admin Paneli",
-      "short_name": "Admin",
-      "url": "/admin.html",
+      "name": "Yetkili Paneli",
+      "short_name": "Panel",
+      "url": "/panel.html?source=app",
       "icons": [
         {
           "src": "/assets/img/icon-192.png",

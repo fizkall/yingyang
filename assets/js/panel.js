@@ -1,0 +1,690 @@
+/* =========================================================================
+   YETKİLİ PANELİ — Yin ve Yang Çalıştayı 2027
+   Roller: GK (Genel Koordinasyon) · KAPTAN (departman) · GUVENLIK · IKRAM
+   Sekmeler role göre açılır. Tüm saha işlemleri çevrimdışıyken cihazda
+   kuyruğa alınır ve bağlantı gelince Firestore tarafından senkronize edilir.
+   ========================================================================= */
+(function () {
+  "use strict";
+  var C = window.YY, A = C.auth || {};
+  var esc = function (s) { return window.YYesc(s); };
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var ROLE_NAMES = C.roles || {};
+  var DEPTS = C.departments || [];
+  var SEVERITY = ["Düşük", "Orta", "Yüksek", "Acil"];
+  var INC_STATUS = ["Açık", "İnceleniyor", "Çözüldü"];
+  var QUICK = ["Kapı yoğun, destek lazım", "Durum normal", "Sağlık ekibi çağrılıyor", "Kayıp eşya bulundu", "Alan boşaltılıyor", "Tamam, anlaşıldı"];
+
+  var root, DB, F = null, me = null, role = null, settings = null, demo = !window.YYfbReady;
+  var D = { participants: [], presence: {}, usage: {}, checks: {}, distStats: {}, entries: [], messages: [], incidents: [], prizes: [], team: [], roles: [], photos: [] };
+  var byUid = {}, byCode = {}, unsub = [], tab = null, scanMode = { giris: true, ikram: true }, lastMsgSeen = 0;
+
+  /* ---------------- Yardımcılar ---------------- */
+  function now() { return Date.now(); }
+  function hhmm(ms) { if (!ms) return "—"; var d = new Date(ms); return d.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" }); }
+  function dt(ms) { if (!ms) return "—"; var d = new Date(ms); return d.toLocaleDateString("tr-TR", { day: "numeric", month: "short" }) + " " + hhmm(ms); }
+  function ago(ms) { if (!ms) return ""; var s = Math.round((now() - ms) / 1000); if (s < 60) return "az önce"; if (s < 3600) return Math.round(s / 60) + " dk önce"; if (s < 86400) return Math.round(s / 3600) + " sa önce"; return dt(ms); }
+  function bd(s) { var m = String(s || "").match(/^(\d{2})-(\d{2})$/); return m ? m[2] + "." + m[1] : s; }
+  function initials(n) { return String(n || "?").trim().split(/\s+/).slice(0, 2).map(function (w) { return w.charAt(0).toLocaleUpperCase("tr-TR"); }).join(""); }
+  function lower(s) { return String(s || "").toLocaleLowerCase("tr-TR"); }
+  function phoneDigits(p) { var d = String(p || "").replace(/\D/g, ""); if (d.indexOf("0") === 0) d = "9" + d; if (d.length === 10) d = "90" + d; return d; }
+  function typeLabel(t) { return { moderator: "Moderatör", akas: "AKAS", delege: "Delege" }[t] || t; }
+  function toast(msg, kind) {
+    var t = document.createElement("div"); t.className = "p-toast " + (kind || ""); t.setAttribute("role", kind === "err" ? "alert" : "status"); t.textContent = msg;
+    document.body.appendChild(t); setTimeout(function () { t.classList.add("out"); }, 2600); setTimeout(function () { t.remove(); }, 3100);
+  }
+  function fail(e) { console.warn(e); toast("İşlem kaydedilemedi" + (e && e.code ? " (" + e.code + ")" : "") + ". Yetkini ve bağlantını kontrol et.", "err"); }
+
+  /* ---------------- Yetkiler ---------------- */
+  function R() { return role || {}; }
+  function isGK() { return R().role === "GK"; }
+  function isKaptan() { return R().role === "KAPTAN"; }
+  function isSecurity() { return isGK() || R().role === "GUVENLIK" || (isKaptan() && R().dept === "Güvenlik"); }
+  function isCatering() { return isGK() || R().role === "IKRAM" || (isKaptan() && R().dept === "İkram"); }
+  function isMedia() { return isGK() || (isKaptan() && R().dept === "Medya"); }
+  function canApps() { return isGK() || (isKaptan() && (R().dept === "Akademi" || R().dept === "Delegasyon")); }
+
+  var TABS = [
+    { id: "ozet", label: "Özet", ok: function () { return isGK() || isKaptan(); } },
+    { id: "basvuru", label: "Başvurular", ok: canApps },
+    { id: "katilimci", label: "Katılımcılar", ok: function () { return isGK() || isKaptan(); } },
+    { id: "giris", label: "Giriş", ok: isSecurity },
+    { id: "ikram", label: "Su & Yemek", ok: isCatering },
+    { id: "telsiz", label: "Telsiz", ok: isSecurity },
+    { id: "bildirim", label: "Saha Bildirimleri", ok: function () { return true; } },
+    { id: "odul", label: "Çekiliş & Ödüller", ok: isGK },
+    { id: "ekip", label: "Ekip & Takvim", ok: function () { return isGK() || isKaptan(); } },
+    { id: "foto", label: "Fotoğraflar", ok: isMedia },
+    { id: "yetki", label: "Yetkiler", ok: isGK },
+    { id: "ayar", label: "Ayarlar", ok: isGK }
+  ];
+
+  /* ---------------- Hesaplamalar ---------------- */
+  function index() {
+    byUid = {}; byCode = {};
+    D.participants.forEach(function (p) { byUid[p.uid || p.id] = p; if (p.code) byCode[p.code] = p; });
+  }
+  function quota() { return (settings && settings.quota) || { su: 0, yemek: 0 }; }
+  function used(uid) { var u = D.usage[uid] || {}; return { su: +u.su || 0, yemek: +u.yemek || 0 }; }
+  function remaining(uid) { var q = quota(), u = used(uid); return { su: Math.max(0, q.su - u.su), yemek: Math.max(0, q.yemek - u.yemek) }; }
+  function insideList() { return D.participants.filter(function (p) { var pr = D.presence[p.uid || p.id]; return pr && pr.inside; }); }
+  function arrivedList() { return D.participants.filter(function (p) { var pr = D.presence[p.uid || p.id]; return pr && pr.firstIn; }); }
+  function stockInfo() {
+    var st = (settings && settings.stock) || {}, q = quota(), dist = D.distStats || {}, ins = insideList(), out = {};
+    ["su", "yemek"].forEach(function (k) {
+      var stock = +st[k] || 0, given = +dist[k] || 0, need = 0;
+      ins.forEach(function (p) { need += Math.max(0, q[k] - used(p.uid || p.id)[k]); });
+      out[k] = { stock: stock, given: given, left: stock ? Math.max(0, stock - given) : null, need: need, warn: stock ? (stock - given) < need : false, empty: stock ? stock - given <= 0 : false };
+    });
+    return out;
+  }
+  function findByQuery(q) {
+    q = lower(q).trim(); if (!q) return [];
+    var digits = q.replace(/\D/g, "");
+    return D.participants.filter(function (p) {
+      return lower(p.name).indexOf(q) > -1 || lower(p.email).indexOf(q) > -1 || (digits.length >= 4 && (String(p.code).indexOf(digits) > -1 || String(p.phone || "").replace(/\D/g, "").indexOf(digits) > -1));
+    }).slice(0, 30);
+  }
+  function resolveCode(code) {
+    if (byCode[code]) return Promise.resolve(byCode[code]);
+    return DB.get("codes", code).then(function (c) { return c ? DB.get("participants", c.uid) : null; }).then(function (p) {
+      if (p && !byUid[p.uid]) { D.participants.push(p); index(); }
+      return p;
+    }).catch(function () { return null; });
+  }
+
+  /* ---------------- Kabuk ---------------- */
+  function shell() {
+    var tabs = TABS.filter(function (t) { return t.ok(); });
+    root.innerHTML =
+      '<header class="p-head"><a class="brand" href="index.html"><img src="assets/img/logo-400.webp" alt="" width="34" height="34"><span>Yetkili<em class="script">panel</em></span></a>' +
+      '<div class="p-head-r"><span class="p-net" id="p-net" role="status"></span>' +
+      '<span class="p-me"><b>' + esc(me.name || me.email) + '</b><small>' + esc(ROLE_NAMES[R().role] || R().role) + (R().dept && R().role !== "GK" ? " · " + esc(R().dept) : "") + '</small></span>' +
+      '<button class="a-link" id="p-out">Çıkış</button></div></header>' +
+      (demo ? '<div class="notice p-demo">Önizleme modu · örnek verilerle çalışıyor (Genel Koordinasyon). Değişiklikler yalnızca bu tarayıcıda saklanır. <button class="a-link" id="p-reset">Örnek veriyi sıfırla</button></div>' : '') +
+      '<nav class="p-tabs" role="tablist" aria-label="Panel bölümleri">' + tabs.map(function (t) { return '<button role="tab" data-tab="' + t.id + '" aria-selected="false">' + esc(t.label) + '<span class="p-badge" data-badge="' + t.id + '" hidden></span></button>'; }).join("") + '</nav>' +
+      '<div id="p-alerts"></div><section id="p-body" class="p-body" tabindex="-1"></section>';
+    $("#p-out").onclick = function () { if (demo) { location.href = "index.html"; return; } F.au.signOut(F.auth).then(function () { location.reload(); }); };
+    var rs = $("#p-reset"); if (rs) rs.onclick = function () { DB.reset(); location.reload(); };
+    $$(".p-tabs button").forEach(function (b) { b.onclick = function () { open(b.getAttribute("data-tab")); }; });
+    YYpending.on(function (n, online) {
+      var el = $("#p-net"); if (!el) return;
+      el.className = "p-net " + (online ? (n ? "sync" : "on") : "off");
+      el.textContent = online ? (n ? "Senkronize ediliyor · " + n : "Çevrimiçi") : "Çevrimdışı" + (n ? " · " + n + " işlem bekliyor" : "");
+    });
+    var start = (location.hash || "").replace("#", "");
+    open(tabs.some(function (t) { return t.id === start; }) ? start : tabs[0].id);
+  }
+  function open(id) {
+    tab = id;
+    $$(".p-tabs button").forEach(function (b) { var on = b.getAttribute("data-tab") === id; b.setAttribute("aria-selected", on); b.classList.toggle("on", on); if (on) b.scrollIntoView({ inline: "center", block: "nearest" }); });
+    try { history.replaceState(null, "", "#" + id); } catch (e) {}
+    if (id === "telsiz") { lastMsgSeen = now(); badge("telsiz", 0); }
+    render();
+  }
+  function render() {
+    var body = $("#p-body"); if (!body) return;
+    if (!(tab === "basvuru" && body.getAttribute("data-view") === "basvuru")) { body.setAttribute("data-view", tab); var fn = VIEWS[tab]; if (fn) fn(body); }
+    alerts();
+  }
+  function rerender(ids) {
+    var ae = document.activeElement;
+    var typing = ae && ae.matches && ae.matches("input:not([type=checkbox]),textarea,select") && ae.closest(".p-keep");
+    if (ids.indexOf(tab) > -1 && !typing && tab !== "basvuru") render(); else alerts();
+    if (pOpen && $(".p-detail")) detail();
+  }
+  function badge(id, n) { var b = $('[data-badge="' + id + '"]'); if (b) { b.hidden = !n; b.textContent = n; } }
+  function alerts() {
+    var box = $("#p-alerts"); if (!box) return;
+    var out = [], si = stockInfo();
+    if (isCatering() || isGK()) ["su", "yemek"].forEach(function (k) {
+      if (si[k].empty) out.push('<div class="p-alert crit"><b>' + (k === "su" ? "Su" : "Yemek") + ' stoğu bitti.</b> Dağıtım durdu.</div>');
+      else if (si[k].warn) out.push('<div class="p-alert"><b>' + (k === "su" ? "Su" : "Yemek") + ' stoğu yetmeyebilir:</b> içerideki ' + insideList().length + ' kişinin kalan hakkı ' + si[k].need + ', stokta ' + si[k].left + ' kaldı.</div>');
+    });
+    var urgent = D.incidents.filter(function (x) { return x.status !== "Çözüldü" && (x.severity === "Acil" || x.severity === "Yüksek"); });
+    if (urgent.length && (isGK() || isKaptan())) out.push('<div class="p-alert crit"><b>' + urgent.length + ' acil/yüksek saha bildirimi açık.</b> <button class="a-link" data-goto="bildirim">Görüntüle →</button></div>');
+    box.innerHTML = out.join("");
+    $$("[data-goto]", box).forEach(function (b) { b.onclick = function () { open(b.getAttribute("data-goto")); }; });
+    badge("bildirim", D.incidents.filter(function (x) { return x.status === "Açık"; }).length);
+  }
+
+  /* ---------------- Veri abonelikleri ---------------- */
+  function subscribe() {
+    var staffAll = isGK() || isKaptan() || isSecurity() || isCatering();
+    unsub.push(DB.subDoc("settings", "event", function (s) {
+      settings = YYmerge(C.defaults || {}, s || {});
+      if (!s && isGK() && !demo) DB.set("settings", "event", C.defaults || {}, true).catch(function () {});
+      rerender(["ozet", "ikram", "ayar", "odul", "katilimci", "foto", "ekip"]);
+    }));
+    if (staffAll) {
+      unsub.push(DB.sub("participants", {}, function (l) { D.participants = l; index(); rerender(["ozet", "katilimci", "giris", "ikram", "odul"]); }, fail));
+      unsub.push(DB.sub("presence", {}, function (l) { D.presence = {}; l.forEach(function (x) { D.presence[x.id] = x; }); rerender(["ozet", "katilimci", "giris", "odul"]); }, fail));
+      unsub.push(DB.sub("usage", {}, function (l) { D.usage = {}; l.forEach(function (x) { D.usage[x.id] = x; }); rerender(["ozet", "katilimci", "ikram"]); }, fail));
+      unsub.push(DB.sub("checks", {}, function (l) { D.checks = {}; l.forEach(function (x) { D.checks[x.id] = x; }); rerender(["katilimci"]); }, fail));
+      unsub.push(DB.subDoc("stats", "dist", function (s) { D.distStats = s || {}; rerender(["ozet", "ikram"]); }));
+    }
+    if (isSecurity()) {
+      unsub.push(DB.sub("entries", { orderBy: ["at", "desc"], limit: 40 }, function (l) { D.entries = l; rerender(["giris"]); }, fail));
+      unsub.push(DB.sub("messages", { orderBy: ["at", "desc"], limit: 120 }, function (l) {
+        D.messages = l.reverse();
+        var unread = D.messages.filter(function (m) { return m.at > lastMsgSeen && m.by !== me.email; }).length;
+        if (tab === "telsiz") { lastMsgSeen = now(); renderMessages(); } else badge("telsiz", unread);
+      }, fail));
+    }
+    var incOpt = isGK() ? {} : isKaptan() ? { where: [["dept", "==", R().dept]] } : { where: [["by", "==", me.email]] };
+    unsub.push(DB.sub("incidents", incOpt, function (l) { D.incidents = l.sort(function (a, b) { return (b.at || 0) - (a.at || 0); }); rerender(["bildirim", "ozet"]); }, fail));
+    if (isGK()) {
+      unsub.push(DB.sub("prizes", {}, function (l) { D.prizes = l.sort(function (a, b) { return (b.at || 0) - (a.at || 0); }); rerender(["odul", "katilimci"]); }, fail));
+      unsub.push(DB.sub("roles", {}, function (l) { D.roles = l; rerender(["yetki"]); }, fail));
+    }
+    if (isGK() || isKaptan()) unsub.push(DB.sub("team", {}, function (l) { D.team = l; rerender(["ekip"]); }, fail));
+    if (isMedia()) unsub.push(DB.sub("photos", { orderBy: ["at", "desc"], limit: 200 }, function (l) { D.photos = l; rerender(["foto"]); }, fail));
+  }
+
+  /* ======================= GÖRÜNÜMLER ======================= */
+  var VIEWS = {};
+
+  /* ---------- Özet ---------- */
+  VIEWS.ozet = function (el) {
+    var ins = insideList().length, arr = arrivedList().length, tot = D.participants.length, si = stockInfo();
+    var openInc = D.incidents.filter(function (x) { return x.status !== "Çözüldü"; }).length;
+    var byType = { moderator: 0, akas: 0, delege: 0 };
+    D.participants.forEach(function (p) { (p.types || []).forEach(function (t) { byType[t] = (byType[t] || 0) + 1; }); });
+    var rules = (settings && settings.rules) || [];
+    el.innerHTML = '<div class="p-h"><h1>Genel durum</h1><p class="muted">Canlı · ' + new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" }) + '</p></div>' +
+      '<div class="p-stats">' +
+      stat("İçeride şimdi", ins, "/ " + tot + " kayıtlı", "red") + stat("Gelen (toplam)", arr, tot ? Math.round(arr / tot * 100) + "% katılım" : "") +
+      stat("Kayıtlı katılımcı", tot, byType.delege + " delege · " + byType.moderator + " moderatör · " + byType.akas + " AKAS") +
+      stat("Açık bildirim", openInc, D.incidents.filter(function (x) { return x.status !== "Çözüldü" && x.severity === "Acil"; }).length + " acil", openInc ? "red" : "") +
+      stat("Su dağıtılan", si.su.given, si.su.stock ? si.su.left + " stokta" : "stok takibi kapalı", si.su.warn ? "red" : "") +
+      stat("Yemek dağıtılan", si.yemek.given, si.yemek.stock ? si.yemek.left + " stokta" : "stok takibi kapalı", si.yemek.warn ? "red" : "") + '</div>' +
+      (rules.length ? '<h2 class="p-sub">Gelen sayısına göre kurallar</h2><div class="p-rules">' + rules.map(function (r) {
+        var pct = Math.min(100, Math.round(arr / r.at * 100)), hit = arr >= r.at;
+        return '<div class="p-rule' + (hit ? " hit" : "") + '"><div><b>' + esc(r.text) + '</b><small>' + r.at + '. katılımcıda · ' + (hit ? "tetiklendi" : (r.at - arr) + " kişi kaldı") + '</small></div><div class="p-prog"><i style="width:' + pct + '%"></i></div></div>';
+      }).join("") + '</div>' : '') +
+      '<h2 class="p-sub">Son hareketler</h2><ul class="p-feed">' + feed().slice(0, 12).map(function (x) { return '<li><span class="p-dot ' + x.k + '"></span><span>' + x.html + '</span><time>' + esc(ago(x.at)) + '</time></li>'; }).join("") + '</ul>';
+  };
+  function stat(label, n, sub, cls) { return '<div class="p-stat ' + (cls || "") + '"><small>' + esc(label) + '</small><b>' + esc(n) + '</b><span>' + esc(sub || "") + '</span></div>'; }
+  function feed() {
+    var f = [];
+    Object.keys(D.presence).forEach(function (uid) { var p = D.presence[uid], pp = byUid[uid]; if (p.lastIn) f.push({ at: p.lastIn, k: "in", html: "<b>" + esc(pp ? pp.name : uid) + "</b> alana girdi" }); });
+    D.incidents.forEach(function (x) { f.push({ at: x.at, k: x.severity === "Acil" ? "crit" : "inc", html: "Bildirim: <b>" + esc(x.title) + "</b> · " + esc(x.location || "") }); });
+    return f.sort(function (a, b) { return b.at - a.at; });
+  }
+
+  /* ---------- Başvurular ---------- */
+  VIEWS.basvuru = function (el) {
+    el.innerHTML = '<div class="p-keep" id="apps-root"></div>';
+    YYApps.mount($("#apps-root", el), { F: demo ? null : F, dept: isGK() ? null : R().dept, isGK: isGK() });
+  };
+
+  /* ---------- Katılımcı kartı (ortak) ---------- */
+  function pCard(p, opts) {
+    opts = opts || {};
+    var uid = p.uid || p.id, pr = D.presence[uid] || {}, rem = remaining(uid), q = quota();
+    var types = (p.types || []).map(typeLabel).join(" · ");
+    return '<div class="pc' + (opts.big ? " big" : "") + '">' +
+      '<div class="pc-code">' + (YYCode.isValid(p.code) ? YYCode.svg(p.code, { size: opts.big ? 120 : 64 }) : "") + '</div>' +
+      '<div class="pc-main"><b>' + esc(p.name) + '</b><small>' + esc(YYCode.format(p.code)) + (types ? " · " + esc(types) : "") + (p.committee ? " · " + esc(p.committee) : "") + '</small>' +
+      '<div class="pc-tags"><span class="tag ' + (pr.inside ? "in" : pr.firstIn ? "out" : "") + '">' + (pr.inside ? "İçeride · " + hhmm(pr.lastIn) : pr.firstIn ? "Çıktı · " + hhmm(pr.lastOut) : "Henüz gelmedi") + '</span>' +
+      (q.su ? '<span class="tag' + (rem.su ? "" : " zero") + '">Su ' + rem.su + '/' + q.su + '</span>' : '') +
+      (q.yemek ? '<span class="tag' + (rem.yemek ? "" : " zero") + '">Yemek ' + rem.yemek + '/' + q.yemek + '</span>' : '') + '</div></div></div>';
+  }
+
+  /* ---------- Güvenlik: alan girişi ---------- */
+  VIEWS.giris = function (el) {
+    var ins = insideList().length, arr = arrivedList().length;
+    var keepRes = $("#g-result", el) ? $("#g-result", el).innerHTML : "";
+    el.innerHTML = '<div class="p-h"><h1>Alan girişi</h1><p class="muted">Yin-Yang kodu okut; mükerrer girişte kırmızı uyarı verilir.</p></div>' +
+      '<div class="p-stats three">' + stat("İçeride", ins, "anlık", "red") + stat("Gelen", arr, "toplam") + stat("Kayıtlı", D.participants.length, "katılımcı") + '</div>' +
+      '<div class="p-scanrow"><button class="btn big" id="g-scan">Kodu okut</button><label class="p-toggle"><input type="checkbox" id="g-cont"' + (scanMode.giris ? " checked" : "") + '> Okuttuktan sonra kamerayı tekrar aç</label></div>' +
+      '<form class="p-search p-keep" id="g-search"><input id="g-q" placeholder="Kod, isim, e-posta ya da telefon" autocomplete="off" aria-label="Katılımcı ara"><button class="btn sm ghost">Ara</button></form><div id="g-found"></div>' +
+      '<div id="g-result" aria-live="assertive">' + keepRes + '</div>' +
+      '<h2 class="p-sub">Son geçişler</h2><ul class="p-feed">' + D.entries.slice(0, 20).map(function (e) {
+        return '<li><span class="p-dot ' + (e.dup ? "crit" : e.dir === "out" ? "out" : "in") + '"></span><span><b>' + esc(e.name) + '</b> ' + (e.dup ? "· MÜKERRER deneme" : e.dir === "out" ? "çıkış" : "giriş") + ' <small class="muted">' + esc(YYCode.format(e.code)) + '</small></span><time>' + esc(hhmm(e.at)) + (e._pending ? " ⏳" : "") + '</time></li>';
+      }).join("") + '</ul>';
+    $("#g-cont", el).onchange = function (e) { scanMode.giris = e.target.checked; };
+    $("#g-scan", el).onclick = function () { scanFor("giris"); };
+    searchBox(el, "#g-search", "#g-q", "#g-found", function (p) { checkIn(p); });
+  };
+  function searchBox(el, formSel, inSel, outSel, pick) {
+    $(formSel, el).onsubmit = function (e) {
+      e.preventDefault(); var v = $(inSel, el).value.trim(), digits = v.replace(/\s/g, "");
+      if (/^\d{8}$/.test(digits)) { resolveCode(digits).then(function (p) { if (p) { $(outSel, el).innerHTML = ""; pick(p); } else toast("Bu koda ait katılımcı bulunamadı.", "err"); }); return; }
+      var res = findByQuery(v), box = $(outSel, el);
+      box.innerHTML = res.length ? '<ul class="p-pick">' + res.map(function (p) { return '<li><button type="button" data-uid="' + esc(p.uid || p.id) + '">' + pCard(p) + '</button></li>'; }).join("") + '</ul>' : '<p class="muted">Sonuç yok.</p>';
+      $$("[data-uid]", box).forEach(function (b) { b.onclick = function () { box.innerHTML = ""; pick(byUid[b.getAttribute("data-uid")]); }; });
+    };
+  }
+  function scanFor(kind) {
+    YYCode.scanner({
+      title: kind === "giris" ? "Giriş için kodu okut" : "Su / yemek için kodu okut",
+      onResult: function (r) {
+        var go = function (p) { if (!p) { toast("Katılımcı bulunamadı.", "err"); return; } if (kind === "giris") checkIn(p); else showCatering(p); };
+        if (r.code) resolveCode(r.code).then(go);
+        else { var res = findByQuery(r.query); if (res.length === 1) go(res[0]); else { open(kind); var i = $(kind === "giris" ? "#g-q" : "#k-q"); if (i) { i.value = r.query; i.form.requestSubmit(); } } }
+      }
+    });
+  }
+  function checkIn(p) {
+    var uid = p.uid || p.id, pr = D.presence[uid] || {}, box = $("#g-result");
+    var base = { uid: uid, code: p.code, name: p.name, at: DB.now(), by: me.email };
+    if (pr.inside) {
+      DB.add("entries", Object.assign({}, base, { dir: "in", dup: true })).catch(fail);
+      if (navigator.vibrate) navigator.vibrate([120, 60, 120]);
+      if (box) box.innerHTML = '<div class="g-res dup"><b>MÜKERRER GİRİŞ</b><span>Bu kişi zaten içeride (giriş ' + esc(hhmm(pr.lastIn)) + '). Kartı başkası kullanıyor olabilir.</span>' + pCard(p, { big: true }) +
+        '<div class="g-act"><button class="btn ghost" data-out="' + esc(uid) + '">Çıkış kaydet</button><button class="btn ghost" data-inc="' + esc(uid) + '">Bildirim aç</button></div></div>';
+    } else {
+      var pp = { inside: true, lastIn: DB.now(), entries: DB.inc(1), by: me.email }; if (!pr.firstIn) pp.firstIn = DB.now();
+      DB.set("presence", uid, pp, true).catch(fail);
+      DB.add("entries", Object.assign({}, base, { dir: "in", dup: false })).catch(fail);
+      if (navigator.vibrate) navigator.vibrate(50);
+      if (box) box.innerHTML = '<div class="g-res ok"><b>GİRİŞ ONAYLANDI</b><span>' + (pr.firstIn ? "Tekrar giriş" : "İlk giriş") + ' · ' + esc(hhmm(now())) + '</span>' + pCard(p, { big: true }) + '<div class="g-act"><button class="btn ghost" data-out="' + esc(uid) + '">Çıkış kaydet</button></div></div>';
+    }
+    if (box) {
+      $$("[data-out]", box).forEach(function (b) { b.onclick = function () { checkOut(byUid[b.getAttribute("data-out")] || p); }; });
+      $$("[data-inc]", box).forEach(function (b) { b.onclick = function () { open("bildirim"); var t = $("#i-title"); if (t) { t.value = "Mükerrer giriş denemesi: " + p.name + " (" + YYCode.format(p.code) + ")"; $("#i-sev").value = "Yüksek"; $("#i-dept").value = "Güvenlik"; } }; });
+      box.scrollIntoView({ block: "nearest" });
+    }
+    if (scanMode.giris && tab === "giris") setTimeout(function () { if (!$(".scan-wrap")) scanFor("giris"); }, 1800);
+  }
+  function checkOut(p) {
+    var uid = p.uid || p.id;
+    DB.set("presence", uid, { inside: false, lastOut: DB.now(), by: me.email }, true).catch(fail);
+    DB.add("entries", { uid: uid, code: p.code, name: p.name, at: DB.now(), by: me.email, dir: "out", dup: false }).catch(fail);
+    var box = $("#g-result"); if (box) box.innerHTML = '<div class="g-res neutral"><b>ÇIKIŞ KAYDEDİLDİ</b><span>' + esc(p.name) + ' · ' + esc(hhmm(now())) + '</span></div>';
+  }
+
+  /* ---------- İkram: su / yemek ---------- */
+  var kSel = null;
+  VIEWS.ikram = function (el) {
+    var si = stockInfo(), q = quota();
+    el.innerHTML = '<div class="p-h"><h1>Su & yemek</h1><p class="muted">Kişi başı kota: su ' + q.su + ', yemek ' + q.yemek + '. Kota dolunca işlem engellenir.</p></div>' +
+      '<div class="p-stats">' + stat("Su dağıtılan", si.su.given, si.su.stock ? si.su.left + " / " + si.su.stock + " stokta" : "stok takibi kapalı", si.su.warn ? "red" : "") +
+      stat("Yemek dağıtılan", si.yemek.given, si.yemek.stock ? si.yemek.left + " / " + si.yemek.stock + " stokta" : "stok takibi kapalı", si.yemek.warn ? "red" : "") +
+      stat("İçeride", insideList().length, "kalan hak: su " + si.su.need + " · yemek " + si.yemek.need) + '</div>' +
+      '<div class="p-scanrow"><button class="btn big" id="k-scan">Kodu okut</button><label class="p-toggle"><input type="checkbox" id="k-cont"' + (scanMode.ikram ? " checked" : "") + '> Verdikten sonra kamerayı tekrar aç</label></div>' +
+      '<form class="p-search p-keep" id="k-search"><input id="k-q" placeholder="Kod, isim ya da telefon" autocomplete="off" aria-label="Katılımcı ara"><button class="btn sm ghost">Ara</button></form><div id="k-found"></div>' +
+      '<div id="k-card"></div>';
+    $("#k-cont", el).onchange = function (e) { scanMode.ikram = e.target.checked; };
+    $("#k-scan", el).onclick = function () { scanFor("ikram"); };
+    searchBox(el, "#k-search", "#k-q", "#k-found", showCatering);
+    if (kSel && byUid[kSel]) showCatering(byUid[kSel], true);
+  };
+  function showCatering(p, silent) {
+    if (tab !== "ikram") open("ikram");
+    kSel = p.uid || p.id;
+    var box = $("#k-card"); if (!box) return;
+    var uid = kSel, rem = remaining(uid), q = quota(), si = stockInfo(), pr = D.presence[uid] || {};
+    function btn(k, label) {
+      var dis = !rem[k] || si[k].empty, why = !rem[k] ? "Kota doldu" : si[k].empty ? "Stok bitti" : "";
+      return '<button class="btn big k-give' + (dis ? " off" : "") + '" data-k="' + k + '"' + (dis ? ' disabled aria-disabled="true"' : '') + '>' + label + '<small>' + (why || ("kalan " + rem[k] + " / " + q[k])) + '</small></button>';
+    }
+    box.innerHTML = '<div class="k-box">' + (!pr.inside ? '<div class="p-alert">Bu katılımcının alan girişi kayıtlı değil.</div>' : '') + pCard(p, { big: true }) +
+      '<div class="k-btns">' + (q.su ? btn("su", "Su ver") : "") + (q.yemek ? btn("yemek", "Yemek ver") : "") + '</div></div>';
+    $$(".k-give", box).forEach(function (b) { b.onclick = function () { give(p, b.getAttribute("data-k")); }; });
+    if (!silent) box.scrollIntoView({ block: "nearest" });
+  }
+  function give(p, k) {
+    var uid = p.uid || p.id, rem = remaining(uid);
+    if (!rem[k]) { toast("Kota doldu: işlem engellendi.", "err"); return; }
+    if (stockInfo()[k].empty) { toast("Stok bitti.", "err"); return; }
+    // increment(0) eksik alanı 0 olarak oluşturur, var olanı değiştirmez (çevrimdışı güvenli)
+    var patch = { su: DB.inc(k === "su" ? 1 : 0), yemek: DB.inc(k === "yemek" ? 1 : 0), updatedAt: DB.now(), by: me.email };
+    // yerel önizleme: anında güncelle (çevrimdışıyken de doğru görünsün)
+    D.usage[uid] = Object.assign({}, D.usage[uid] || { su: 0, yemek: 0 }); D.usage[uid][k] = (+D.usage[uid][k] || 0) + 1;
+    DB.set("usage", uid, patch, true).catch(function (e) { fail(e); });
+    var st = {}; st[k] = DB.inc(1);
+    DB.set("stats", "dist", st, true).catch(function () {});
+    DB.add("dist", { uid: uid, code: p.code, name: p.name, kind: k, at: DB.now(), by: me.email }).catch(function () {});
+    if (navigator.vibrate) navigator.vibrate(40);
+    toast((k === "su" ? "Su" : "Yemek") + " verildi · kalan " + remaining(uid)[k]);
+    showCatering(p, true);
+    if (scanMode.ikram) setTimeout(function () { if (!$(".scan-wrap") && tab === "ikram") scanFor("ikram"); }, 1500);
+  }
+
+  /* ---------- Telsiz (güvenlik içi iletişim) ---------- */
+  VIEWS.telsiz = function (el) {
+    el.innerHTML = '<div class="p-h"><h1>Telsiz</h1><p class="muted">Güvenlik ekibinin kendi arasındaki anlık durum ve destek mesajları.</p></div>' +
+      '<div class="t-quick">' + QUICK.map(function (q) { return '<button class="btn sm ghost" data-q="' + esc(q) + '">' + esc(q) + '</button>'; }).join("") + '</div>' +
+      '<ol class="t-list" id="t-list" aria-live="polite"></ol>' +
+      '<form class="t-form p-keep" id="t-form"><label class="p-toggle"><input type="checkbox" id="t-urgent"> Acil</label><input id="t-text" maxlength="500" placeholder="Mesaj yaz…" autocomplete="off" aria-label="Mesaj"><button class="btn">Gönder</button></form>';
+    renderMessages();
+    $$("[data-q]", el).forEach(function (b) { b.onclick = function () { send(b.getAttribute("data-q"), false); }; });
+    $("#t-form", el).onsubmit = function (e) { e.preventDefault(); var t = $("#t-text").value.trim(); if (!t) return; send(t, $("#t-urgent").checked); $("#t-text").value = ""; $("#t-urgent").checked = false; };
+  };
+  function send(text, urgent) {
+    DB.add("messages", { text: text, urgent: !!urgent, by: me.email, name: me.name || me.email, role: R().role, dept: R().dept || "", at: DB.now() }).catch(fail);
+  }
+  function renderMessages() {
+    var l = $("#t-list"); if (!l) return;
+    l.innerHTML = D.messages.map(function (m) {
+      return '<li class="' + (m.by === me.email ? "mine " : "") + (m.urgent ? "urgent" : "") + '"><div><b>' + esc(m.name) + '</b> <small>' + esc(ROLE_NAMES[m.role] || m.role || "") + '</small></div><p>' + esc(m.text) + '</p><time>' + esc(hhmm(m.at)) + (m._pending ? " ⏳" : "") + '</time></li>';
+    }).join("") || '<li class="muted">Henüz mesaj yok.</li>';
+    l.scrollTop = l.scrollHeight;
+  }
+
+  /* ---------- Saha bildirimleri ---------- */
+  var incFilter = "aktif";
+  VIEWS.bildirim = function (el) {
+    var canManage = isGK() || isKaptan();
+    var list = D.incidents.filter(function (x) { return incFilter === "aktif" ? x.status !== "Çözüldü" : incFilter === "tumu" ? true : x.status === incFilter; });
+    el.innerHTML = '<div class="p-h"><h1>Saha bildirimleri</h1><p class="muted">Sorun ya da şikâyet bildir; ilgili departman kaptanına ve Genel Koordinasyon\'a düşer.</p></div>' +
+      '<details class="p-new p-keep"' + (D.incidents.length ? "" : " open") + '><summary>+ Yeni bildirim</summary><form id="i-form" class="p-form">' +
+      '<label>Başlık<input id="i-title" required maxlength="120"></label>' +
+      '<label>Konum<input id="i-loc" required maxlength="80" placeholder="Ör. Ana kapı, B blok 2. kat"></label>' +
+      '<label>Önem<select id="i-sev">' + SEVERITY.map(function (s) { return '<option' + (s === "Orta" ? " selected" : "") + '>' + s + '</option>'; }).join("") + '</select></label>' +
+      '<label>İlgili departman<select id="i-dept">' + DEPTS.map(function (d) { return '<option' + (d === (R().dept || "Genel Koordinasyon") ? " selected" : "") + '>' + esc(d) + '</option>'; }).join("") + '</select></label>' +
+      '<label class="full">Açıklama<textarea id="i-desc" rows="3" maxlength="1500"></textarea></label><button class="btn">Bildirimi gönder</button></form></details>' +
+      '<div class="a-filters">' + [["aktif", "Aktif"], ["Açık", "Açık"], ["İnceleniyor", "İnceleniyor"], ["Çözüldü", "Çözüldü"], ["tumu", "Tümü"]].map(function (f) { return '<button class="a-fchip' + (incFilter === f[0] ? " on" : "") + '" data-f="' + f[0] + '">' + f[1] + '</button>'; }).join("") + '</div>' +
+      '<div class="i-list">' + (list.map(function (x) {
+        return '<article class="i-card sev-' + SEVERITY.indexOf(x.severity) + '"><header><span class="i-sev">' + esc(x.severity) + '</span><b>' + esc(x.title) + '</b><span class="i-st st-' + INC_STATUS.indexOf(x.status) + '">' + esc(x.status) + '</span></header>' +
+          '<p class="muted">📍 ' + esc(x.location) + ' · ' + esc(x.dept) + ' · ' + esc(x.byName || x.by) + ' · ' + esc(ago(x.at)) + '</p>' + (x.desc ? '<p>' + esc(x.desc) + '</p>' : '') +
+          ((x.log || []).length ? '<ul class="i-log">' + x.log.map(function (l) { return '<li>' + esc(l.s) + ' · ' + esc(l.by) + ' · ' + esc(hhmm(l.at)) + '</li>'; }).join("") + '</ul>' : '') +
+          (canManage ? '<div class="g-act">' + INC_STATUS.filter(function (s) { return s !== x.status; }).map(function (s) { return '<button class="btn sm ghost" data-st="' + esc(s) + '" data-id="' + esc(x.id) + '">' + esc(s) + ' yap</button>'; }).join("") + '</div>' : '') + '</article>';
+      }).join("") || '<p class="muted">Bu filtrede bildirim yok.</p>') + '</div>';
+    $$(".a-fchip", el).forEach(function (b) { b.onclick = function () { incFilter = b.getAttribute("data-f"); render(); }; });
+    $("#i-form", el).onsubmit = function (e) {
+      e.preventDefault();
+      var d = { title: $("#i-title").value.trim(), location: $("#i-loc").value.trim(), severity: $("#i-sev").value, dept: $("#i-dept").value, desc: $("#i-desc").value.trim(),
+        status: "Açık", by: me.email, byName: me.name || me.email, role: R().role, at: DB.now(), log: [] };
+      if (!d.title || !d.location) { toast("Başlık ve konum gerekli.", "err"); return; }
+      DB.add("incidents", d).then(function () { toast("Bildirim gönderildi."); e.target.reset(); }).catch(fail);
+    };
+    $$("[data-st]", el).forEach(function (b) {
+      b.onclick = function () {
+        var x = D.incidents.filter(function (i) { return i.id === b.getAttribute("data-id"); })[0], s = b.getAttribute("data-st");
+        DB.update("incidents", x.id, { status: s, log: (x.log || []).concat([{ s: s, by: me.name || me.email, at: now() }]), updatedAt: DB.now(), updatedBy: me.email }).catch(fail);
+      };
+    });
+  };
+
+  /* ---------- Katılımcılar ---------- */
+  var pf = { q: "", type: "", where: "" }, pOpen = null;
+  VIEWS.katilimci = function (el) {
+    var q = lower(pf.q), list = D.participants.filter(function (p) {
+      var pr = D.presence[p.uid || p.id] || {};
+      if (pf.type && (p.types || []).indexOf(pf.type) < 0) return false;
+      if (pf.where === "in" && !pr.inside) return false;
+      if (pf.where === "never" && pr.firstIn) return false;
+      if (q && (lower(p.name) + " " + lower(p.email) + " " + p.code + " " + lower(p.committee)).indexOf(q) < 0) return false;
+      return true;
+    }).sort(function (a, b) { return lower(a.name) < lower(b.name) ? -1 : 1; });
+    el.innerHTML = '<div class="p-h"><h1>Katılımcılar</h1><p class="muted">' + D.participants.length + ' kayıtlı · ' + insideList().length + ' içeride</p></div>' +
+      '<div class="a-tools p-keep"><input type="search" id="pp-q" placeholder="İsim, kod, e-posta, komite" value="' + esc(pf.q) + '" aria-label="Ara">' +
+      '<select id="pp-type" aria-label="Tür"><option value="">Tüm türler</option><option value="delege">Delege</option><option value="moderator">Moderatör</option><option value="akas">AKAS</option></select>' +
+      '<select id="pp-where" aria-label="Durum"><option value="">Herkes</option><option value="in">İçeride</option><option value="never">Hiç gelmedi</option></select>' +
+      '<button class="btn sm ghost" id="pp-csv">CSV</button></div>' +
+      '<ul class="p-pick">' + list.slice(0, 300).map(function (p) { return '<li><button type="button" data-uid="' + esc(p.uid || p.id) + '">' + pCard(p) + '</button></li>'; }).join("") + '</ul>' +
+      (list.length > 300 ? '<p class="muted">İlk 300 sonuç gösteriliyor; aramayı daralt.</p>' : '');
+    $("#pp-type", el).value = pf.type; $("#pp-where", el).value = pf.where;
+    $("#pp-q", el).oninput = function (e) { pf.q = e.target.value; var pos = e.target.selectionStart; render(); var i = $("#pp-q"); i.focus(); i.setSelectionRange(pos, pos); };
+    $("#pp-type", el).onchange = function (e) { pf.type = e.target.value; render(); };
+    $("#pp-where", el).onchange = function (e) { pf.where = e.target.value; render(); };
+    $("#pp-csv", el).onclick = function () { csv(list); };
+    $$("[data-uid]", el).forEach(function (b) { b.onclick = function () { pOpen = b.getAttribute("data-uid"); detail(); }; });
+  };
+  function detail() {
+    var p = byUid[pOpen]; if (!p) return;
+    var uid = pOpen, ch = D.checks[uid] || {}, kits = (settings && settings.kitItems) || [], ses = (settings && settings.sessions) || [], u = used(uid);
+    var prizes = D.prizes.filter(function (x) { return x.uid === uid; });
+    var old = $(".p-detail"), scroll = old ? $(".sheet", old).scrollTop : 0; if (old) old.remove();
+    var o = document.createElement("div"); o.className = "sheet-wrap p-detail"; o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true"); o.setAttribute("aria-label", p.name);
+    o.innerHTML = '<div class="sheet p-sheet"><button class="scan-x" aria-label="Kapat">×</button>' + pCard(p, { big: true }) +
+      '<dl class="p-dl"><div><dt>E-posta</dt><dd>' + esc(p.email) + '</dd></div><div><dt>Telefon</dt><dd>' + (p.phone ? '<a href="tel:+' + phoneDigits(p.phone) + '">' + esc(p.phone) + '</a> · <a href="https://wa.me/' + phoneDigits(p.phone) + '" target="_blank" rel="noopener">WhatsApp</a>' : "—") + '</dd></div>' +
+      '<div><dt>Giriş sayısı</dt><dd>' + ((D.presence[uid] || {}).entries || 0) + '</dd></div><div><dt>Su / yemek kullanılan</dt><dd>' + u.su + ' / ' + u.yemek + (isGK() ? ' <button class="a-link" id="pd-reset">sıfırla</button>' : '') + '</dd></div></dl>' +
+      '<h3>Zarf / materyal teslimi</h3><div class="p-checks">' + kits.map(function (k) { var on = ch.kit && ch.kit[k.id]; return '<button class="chk' + (on ? " on" : "") + '" data-kit="' + esc(k.id) + '">' + (on ? "✓ " : "") + esc(k.name) + '</button>'; }).join("") + '</div>' +
+      '<h3>Oturum yoklaması</h3><div class="p-checks">' + ses.map(function (s) { var on = ch.sessions && ch.sessions[s.id]; return '<button class="chk' + (on ? " on" : "") + '" data-ses="' + esc(s.id) + '">' + (on ? "✓ " : "") + esc(s.name) + '</button>'; }).join("") + '</div>' +
+      (isGK() ? '<h3>Ödüller</h3>' + (prizes.length ? '<ul class="p-feed">' + prizes.map(function (x) { return '<li><span class="p-dot in"></span><span>' + esc(x.title) + (x.value ? ' · <code>' + esc(x.value) + '</code>' : '') + '</span><time>' + esc(dt(x.at)) + '</time></li>'; }).join("") + '</ul>' : '<p class="muted">Yok.</p>') : '') + '</div>';
+    document.body.appendChild(o); $(".sheet", o).scrollTop = scroll;
+    var close = function () { o.remove(); pOpen = null; };
+    $(".scan-x", o).onclick = close; o.addEventListener("click", function (e) { if (e.target === o) close(); });
+    $$("[data-kit]", o).forEach(function (b) { b.onclick = function () { var k = b.getAttribute("data-kit"), patch = { kit: {} }; patch.kit[k] = !(ch.kit && ch.kit[k]); patch.updatedAt = DB.now(); DB.set("checks", uid, patch, true).catch(fail); }; });
+    $$("[data-ses]", o).forEach(function (b) { b.onclick = function () { var k = b.getAttribute("data-ses"), patch = { sessions: {} }; patch.sessions[k] = !(ch.sessions && ch.sessions[k]); patch.updatedAt = DB.now(); DB.set("checks", uid, patch, true).catch(fail); }; });
+    var rs = $("#pd-reset", o); if (rs) rs.onclick = function () { DB.set("usage", uid, { su: 0, yemek: 0, updatedAt: DB.now(), by: me.email }, false).then(function () { toast("Kota sıfırlandı."); close(); }).catch(fail); };
+  }
+  function csv(list) {
+    var q = function (v) { return '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"'; };
+    var rows = [["Ad Soyad", "Kod", "E-posta", "Telefon", "Tür", "Komite", "İçeride", "İlk giriş", "Su", "Yemek"].map(q).join(";")];
+    list.forEach(function (p) { var uid = p.uid || p.id, pr = D.presence[uid] || {}, u = used(uid); rows.push([p.name, p.code, p.email, p.phone, (p.types || []).map(typeLabel).join(", "), p.committee, pr.inside ? "Evet" : "Hayır", pr.firstIn ? dt(pr.firstIn) : "", u.su, u.yemek].map(q).join(";")); });
+    var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["﻿" + rows.join("\n")], { type: "text/csv;charset=utf-8" })); a.download = "yvycal27-katilimcilar.csv"; document.body.appendChild(a); a.click(); a.remove();
+  }
+
+  /* ---------- Çekiliş & ödüller (GK) ---------- */
+  VIEWS.odul = function (el) {
+    var pool = insideList(), arr = arrivedList().sort(function (a, b) { return (D.presence[a.uid || a.id].firstIn || 0) - (D.presence[b.uid || b.id].firstIn || 0); });
+    var rules = (settings && settings.rules) || [];
+    el.innerHTML = '<div class="p-h"><h1>Çekiliş & ödüller</h1><p class="muted">Yalnızca alana giriş yapmış katılımcılar arasından. Şu an içeride ' + pool.length + ' kişi.</p></div>' +
+      '<div class="o-grid p-keep">' +
+      '<section class="o-box"><h2 class="p-sub">Çekiliş</h2><label>Havuz<select id="o-pool"><option value="in">İçeride olanlar</option><option value="arr">Bugün gelen herkes</option><option value="delege">İçerideki delegeler</option></select></label>' +
+      '<label class="p-toggle"><input type="checkbox" id="o-ex" checked> Daha önce ödül alanları hariç tut</label><label>Ödül<input id="o-title" placeholder="Ör. Kitap seti" maxlength="80"></label>' +
+      '<div class="o-wheel" id="o-wheel" aria-live="assertive">—</div><button class="btn big" id="o-draw">Çekilişi yap</button></section>' +
+      '<section class="o-box"><h2 class="p-sub">Kişiye özel malzeme / e-pin</h2><form id="o-assign"><label>Katılımcı (kod ya da isim)<input id="o-who" required autocomplete="off"></label>' +
+      '<label>Tür<select id="o-type"><option value="malzeme">Malzeme</option><option value="epin">E-pin</option><option value="cekilis">Çekiliş ödülü</option></select></label>' +
+      '<label>Başlık<input id="o-t2" required maxlength="80" placeholder="Ör. Steam e-pin 100 TL"></label><label>Değer / e-pin kodu<input id="o-val" maxlength="120"></label><button class="btn">Tanımla</button></form>' +
+      '<details><summary>Toplu e-pin dağıt</summary><p class="muted">Her satıra bir e-pin. İçerideki ve henüz e-pin almamış katılımcılara sırayla dağıtılır.</p><textarea id="o-pins" rows="4"></textarea><input id="o-pt" placeholder="Başlık" value="E-pin"><button class="btn sm" id="o-bulk">Dağıt</button></details></section>' +
+      '</div>' +
+      (rules.length ? '<h2 class="p-sub">Gelen sayısına göre kurallar</h2><div class="p-rules">' + rules.map(function (r, i) {
+        var hit = arr.length >= r.at, w = hit ? arr[r.at - 1] : null, done = D.prizes.some(function (x) { return x.rule === i; });
+        return '<div class="p-rule' + (hit ? " hit" : "") + '"><div><b>' + esc(r.text) + '</b><small>' + r.at + '. gelen katılımcı · ' + (hit ? (w ? esc(w.name) + " (" + YYCode.format(w.code) + ")" : "") : (r.at - arr.length) + " kişi kaldı") + '</small></div>' +
+          (hit && w && !done ? '<button class="btn sm" data-rule="' + i + '">Ödülü ata</button>' : done ? '<span class="tag in">Atandı</span>' : '<div class="p-prog"><i style="width:' + Math.min(100, Math.round(arr.length / r.at * 100)) + '%"></i></div>') + '</div>';
+      }).join("") + '</div>' : '') +
+      '<h2 class="p-sub">Tanımlı ödüller</h2><ul class="p-feed">' + D.prizes.map(function (x) {
+        return '<li><span class="p-dot in"></span><span><b>' + esc(x.name) + '</b> · ' + esc(x.title) + ' <small class="muted">' + esc({ cekilis: "çekiliş", malzeme: "malzeme", epin: "e-pin" }[x.type] || x.type) + '</small>' + (x.value ? ' · <code>' + esc(x.value) + '</code>' : '') + '</span><time>' + esc(dt(x.at)) + ' <button class="a-link" data-del="' + esc(x.id) + '" aria-label="Sil">×</button></time></li>';
+      }).join("") + '</ul>';
+    function poolNow() {
+      var v = $("#o-pool").value, ex = $("#o-ex").checked, won = {};
+      D.prizes.forEach(function (x) { won[x.uid] = 1; });
+      var l = v === "arr" ? arrivedList() : insideList();
+      if (v === "delege") l = l.filter(function (p) { return (p.types || []).indexOf("delege") > -1; });
+      return ex ? l.filter(function (p) { return !won[p.uid || p.id]; }) : l;
+    }
+    function award(p, d) { return DB.add("prizes", Object.assign({ uid: p.uid || p.id, name: p.name, code: p.code, at: DB.now(), by: me.email }, d)); }
+    $("#o-draw", el).onclick = function () {
+      var l = poolNow(), wheel = $("#o-wheel"), title = $("#o-title").value.trim() || "Çekiliş ödülü";
+      if (!l.length) { toast("Havuzda kimse yok.", "err"); return; }
+      var rnd = new Uint32Array(1); crypto.getRandomValues(rnd); var win = l[rnd[0] % l.length], i = 0, steps = 26;
+      (function spin() {
+        wheel.textContent = l[Math.floor(Math.random() * l.length)].name;
+        if (++i < steps) setTimeout(spin, 40 + i * 9);
+        else { wheel.innerHTML = '<span class="script">kazanan</span><b>' + esc(win.name) + '</b><small>' + esc(YYCode.format(win.code)) + '</small>'; award(win, { type: "cekilis", title: title, value: "" }).catch(fail); }
+      })();
+    };
+    $("#o-assign", el).onsubmit = function (e) {
+      e.preventDefault(); var w = $("#o-who").value.trim(), d = w.replace(/\s/g, "");
+      var p = /^\d{8}$/.test(d) ? byCode[d] : (findByQuery(w).length === 1 ? findByQuery(w)[0] : null);
+      if (!p) { toast("Katılımcı bulunamadı ya da birden fazla eşleşme var.", "err"); return; }
+      award(p, { type: $("#o-type").value, title: $("#o-t2").value.trim(), value: $("#o-val").value.trim() }).then(function () { toast("Tanımlandı: " + p.name); e.target.reset(); }).catch(fail);
+    };
+    $("#o-bulk", el).onclick = function () {
+      var pins = $("#o-pins").value.split(/\n/).map(function (x) { return x.trim(); }).filter(Boolean), has = {};
+      D.prizes.forEach(function (x) { if (x.type === "epin") has[x.uid] = 1; });
+      var l = insideList().filter(function (p) { return !has[p.uid || p.id]; }), n = Math.min(pins.length, l.length);
+      if (!n) { toast("Dağıtılacak e-pin ya da uygun katılımcı yok.", "err"); return; }
+      for (var i = 0; i < n; i++) award(l[i], { type: "epin", title: $("#o-pt").value || "E-pin", value: pins[i] }).catch(fail);
+      toast(n + " e-pin dağıtıldı."); $("#o-pins").value = pins.slice(n).join("\n");
+    };
+    $$("[data-rule]", el).forEach(function (b) { b.onclick = function () { var i = +b.getAttribute("data-rule"), r = rules[i], w = arr[r.at - 1]; award(w, { type: "malzeme", title: r.text, value: "", rule: i }).catch(fail); }; });
+    $$("[data-del]", el).forEach(function (b) { b.onclick = function () { if (window.confirm && !confirm("Ödül silinsin mi?")) return; DB.del("prizes", b.getAttribute("data-del")).catch(fail); }; });
+  };
+
+  /* ---------- Ekip & takvim ---------- */
+  function upcoming(days) {
+    var out = [], t = new Date(); t.setHours(0, 0, 0, 0);
+    function next(mmdd) { var m = String(mmdd || "").match(/^(\d{1,2})[-.\/](\d{1,2})$/); if (!m) return null; var a = +m[1], b = +m[2]; var mo = a > 12 ? b : a, da = a > 12 ? a : b; var d = new Date(t.getFullYear(), mo - 1, da); if (d < t) d.setFullYear(d.getFullYear() + 1); return d; }
+    D.team.forEach(function (x) { var d = next(x.birthday); if (d && (d - t) / 864e5 <= days) out.push({ d: d, t: "🎂 " + x.name, s: x.title || "" }); });
+    ((settings && settings.specialDays) || []).forEach(function (x) { var d = next(x.date); if (d && (d - t) / 864e5 <= days) out.push({ d: d, t: "✦ " + x.title, s: "Özel gün" }); });
+    return out.sort(function (a, b) { return a.d - b.d; });
+  }
+  VIEWS.ekip = function (el) {
+    var heads = D.team.filter(function (x) { return x.head; }), byDept = {};
+    D.team.forEach(function (x) { (byDept[x.dept || "Diğer"] = byDept[x.dept || "Diğer"] || []).push(x); });
+    var up = upcoming(60);
+    el.innerHTML = '<div class="p-h"><h1>Ekip & takvim</h1><p class="muted">' + D.team.length + ' kişi · ' + heads.length + ' başkan</p></div>' +
+      '<h2 class="p-sub">Yaklaşan doğum günleri ve özel günler (60 gün)</h2><ul class="p-feed">' + (up.map(function (x) { return '<li><span class="p-dot in"></span><span><b>' + esc(x.t) + '</b> <small class="muted">' + esc(x.s) + '</small></span><time>' + esc(x.d.toLocaleDateString("tr-TR", { day: "numeric", month: "long" })) + '</time></li>'; }).join("") || '<li class="muted">Yaklaşan bir gün yok.</li>') + '</ul>' +
+      (isGK() ? '<details class="p-new p-keep"><summary>+ Ekip üyesi ekle</summary><form id="e-form" class="p-form"><label>Ad Soyad<input id="e-name" required></label><label>Görev / unvan<input id="e-title" placeholder="Ör. Akademi Başkanı"></label>' +
+        '<label>Departman<select id="e-dept">' + DEPTS.map(function (d) { return '<option>' + esc(d) + '</option>'; }).join("") + '</select></label><label>Doğum günü (GG.AA)<input id="e-bd" placeholder="14.03" pattern="\\d{1,2}[.\\-/]\\d{1,2}"></label>' +
+        '<label class="p-toggle"><input type="checkbox" id="e-head"> Departman başkanı</label><label>Instagram<input id="e-ig" placeholder="kullaniciadi"></label><button class="btn">Ekle</button></form></details>' : '') +
+      Object.keys(byDept).sort().map(function (d) {
+        return '<h2 class="p-sub">' + esc(d) + '</h2><ul class="p-team">' + byDept[d].sort(function (a, b) { return (b.head ? 1 : 0) - (a.head ? 1 : 0); }).map(function (x) {
+          return '<li><span class="a-av">' + esc(initials(x.name)) + '</span><div><b>' + esc(x.name) + (x.head ? ' <span class="tag in">Başkan</span>' : '') + '</b><small>' + esc(x.title || "") + (x.birthday ? " · 🎂 " + esc(bd(x.birthday)) : "") + '</small></div>' + (isGK() ? '<button class="a-link" data-tdel="' + esc(x.id) + '" aria-label="Sil">×</button>' : '') + '</li>';
+        }).join("") + '</ul>';
+      }).join("");
+    var f = $("#e-form", el);
+    if (f) f.onsubmit = function (e) {
+      e.preventDefault();
+      var bd = $("#e-bd").value.trim().replace(/^(\d{1,2})[.\-/](\d{1,2})$/, function (m, d, mo) { return String(mo).padStart(2, "0") + "-" + String(d).padStart(2, "0"); });
+      DB.add("team", { name: $("#e-name").value.trim(), title: $("#e-title").value.trim(), dept: $("#e-dept").value, birthday: bd, head: $("#e-head").checked, instagram: $("#e-ig").value.trim().replace(/^@/, ""), at: DB.now() }).then(function () { toast("Eklendi."); e.target.reset(); }).catch(fail);
+    };
+    $$("[data-tdel]", el).forEach(function (b) { b.onclick = function () { if (window.confirm && !confirm("Silinsin mi?")) return; DB.del("team", b.getAttribute("data-tdel")).catch(fail); }; });
+  };
+
+  /* ---------- Fotoğraf yükleme (GK / Medya) ---------- */
+  function resize(file, max, q) {
+    return new Promise(function (res, rej) {
+      var img = new Image(), url = URL.createObjectURL(file);
+      img.onload = function () {
+        var s = Math.min(1, max / Math.max(img.width, img.height)), w = Math.round(img.width * s), h = Math.round(img.height * s);
+        var c = document.createElement("canvas"); c.width = w; c.height = h; c.getContext("2d").drawImage(img, 0, 0, w, h);
+        var out = c.toDataURL("image/jpeg", q); while (out.length > 900000 && q > 0.4) { q -= 0.08; out = c.toDataURL("image/jpeg", q); }
+        URL.revokeObjectURL(url); res({ data: out, w: w, h: h });
+      };
+      img.onerror = rej; img.src = url;
+    });
+  }
+  VIEWS.foto = function (el) {
+    var days = (settings && settings.photoDays) || [], ses = (settings && settings.sessions) || [];
+    el.innerHTML = '<div class="p-h"><h1>Fotoğraflar</h1><p class="muted">' + D.photos.length + ' fotoğraf · katılımcılar fotograflar.html sayfasından filtreleyerek ya da yüz eşleştirmeyle bulur.</p></div>' +
+      '<form id="f-form" class="p-form p-keep"><label class="full">Fotoğraflar<input type="file" id="f-files" accept="image/*" multiple required></label>' +
+      '<label>Gün<select id="f-day">' + days.map(function (d) { return '<option>' + esc(d) + '</option>'; }).join("") + '</select></label>' +
+      '<label>Oturum<select id="f-ses"><option value="">—</option>' + ses.map(function (s) { return '<option>' + esc(s.name) + '</option>'; }).join("") + '</select></label>' +
+      '<label>Komite<select id="f-com"><option value="">—</option>' + C.committees.map(function (c) { return '<option>' + esc(c.name) + '</option>'; }).join("") + '</select></label>' +
+      '<label>Etiketler<input id="f-tags" placeholder="açılış, sahne, grup"></label><button class="btn">Yükle</button><div class="p-prog full" hidden id="f-prog"><i></i></div></form>' +
+      '<ul class="f-grid">' + D.photos.map(function (x) { return '<li><img src="' + x.thumb + '" alt="' + esc((x.day || "") + " " + (x.committee || "")) + '" loading="lazy"><span>' + esc(x.day || "") + (x.committee ? " · " + esc(x.committee) : "") + '</span><button class="a-link" data-fdel="' + esc(x.id) + '" aria-label="Sil">×</button></li>'; }).join("") + '</ul>';
+    $("#f-form", el).onsubmit = function (e) {
+      e.preventDefault();
+      var files = Array.prototype.slice.call($("#f-files").files), meta = { day: $("#f-day").value, session: $("#f-ses").value, committee: $("#f-com").value, tags: $("#f-tags").value.split(",").map(function (t) { return t.trim(); }).filter(Boolean) };
+      var prog = $("#f-prog"), bar = $("#f-prog i"), done = 0; prog.hidden = false;
+      (function nextFile(i) {
+        if (i >= files.length) { toast(done + " fotoğraf yüklendi."); prog.hidden = true; e.target.reset(); return; }
+        Promise.all([resize(files[i], 380, 0.72), resize(files[i], 1280, 0.82)]).then(function (r) {
+          return DB.addWait("photos", Object.assign({ thumb: r[0].data, w: r[1].w, h: r[1].h, at: DB.now(), by: me.email }, meta)).then(function (id) {
+            return DB.set("photoFull", id, { data: r[1].data });
+          });
+        }).then(function () { done++; }).catch(fail).then(function () { bar.style.width = Math.round((i + 1) / files.length * 100) + "%"; nextFile(i + 1); });
+      })(0);
+    };
+    $$("[data-fdel]", el).forEach(function (b) { b.onclick = function () { if (window.confirm && !confirm("Fotoğraf silinsin mi?")) return; var id = b.getAttribute("data-fdel"); DB.del("photos", id).catch(fail); DB.del("photoFull", id).catch(function () {}); }; });
+  };
+
+  /* ---------- Yetkiler (GK) ---------- */
+  VIEWS.yetki = function (el) {
+    var supers = (A.superAdmins || []);
+    el.innerHTML = '<div class="p-h"><h1>Yetkiler</h1><p class="muted">Yetkililer Google hesabıyla giriş yapar. Rol ve departman e-posta adresine atanır.</p></div>' +
+      '<form id="y-form" class="p-form p-keep"><label>Google e-postası<input type="email" id="y-email" required placeholder="ad@gmail.com"></label>' +
+      '<label>Rol<select id="y-role">' + Object.keys(ROLE_NAMES).map(function (k) { return '<option value="' + k + '">' + esc(ROLE_NAMES[k]) + '</option>'; }).join("") + '</select></label>' +
+      '<label>Departman<select id="y-dept">' + DEPTS.map(function (d) { return '<option>' + esc(d) + '</option>'; }).join("") + '</select></label>' +
+      '<label>Ad Soyad<input id="y-name"></label><label class="full">Görev notu (dijital kimlikte görünür)<input id="y-task" placeholder="Ör. Ana kapı · 09:00–13:00"></label><button class="btn">Yetki ver / güncelle</button></form>' +
+      '<h2 class="p-sub">Yetkililer</h2><ul class="p-team">' + supers.map(function (e) { return '<li><span class="a-av">★</span><div><b>' + esc(e) + '</b><small>Genel Koordinasyon · sabit (kurallarda tanımlı)</small></div></li>'; }).join("") +
+      D.roles.sort(function (a, b) { return a.role < b.role ? -1 : 1; }).map(function (r) {
+        return '<li><span class="a-av">' + esc(initials(r.name || r.id)) + '</span><div><b>' + esc(r.name || r.id) + '</b><small>' + esc(r.id) + ' · ' + esc(ROLE_NAMES[r.role] || r.role) + (r.dept ? " · " + esc(r.dept) : "") + (r.task ? " · " + esc(r.task) : "") + '</small></div><button class="a-link" data-redit="' + esc(r.id) + '">Düzenle</button><button class="a-link" data-rdel="' + esc(r.id) + '" aria-label="Kaldır">×</button></li>';
+      }).join("") + '</ul>';
+    $("#y-form", el).onsubmit = function (e) {
+      e.preventDefault(); var em = lower($("#y-email").value.trim());
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) { toast("Geçerli bir e-posta gir.", "err"); return; }
+      DB.set("roles", em, { role: $("#y-role").value, dept: $("#y-dept").value, name: $("#y-name").value.trim(), task: $("#y-task").value.trim(), by: me.email, updatedAt: DB.now() }, false)
+        .then(function () { toast("Yetki kaydedildi: " + em); e.target.reset(); }).catch(fail);
+    };
+    $$("[data-redit]", el).forEach(function (b) { b.onclick = function () { var r = D.roles.filter(function (x) { return x.id === b.getAttribute("data-redit"); })[0]; $("#y-email").value = r.id; $("#y-role").value = r.role; $("#y-dept").value = r.dept || DEPTS[0]; $("#y-name").value = r.name || ""; $("#y-task").value = r.task || ""; $("#y-email").focus(); }; });
+    $$("[data-rdel]", el).forEach(function (b) { b.onclick = function () { if (window.confirm && !confirm("Yetki kaldırılsın mı?")) return; DB.del("roles", b.getAttribute("data-rdel")).catch(fail); }; });
+  };
+
+  /* ---------- Ayarlar (GK) ---------- */
+  VIEWS.ayar = function (el) {
+    var s = settings || {}, apps = s.apps || {};
+    var lines = function (arr, f) { return (arr || []).map(f).join("\n"); };
+    el.innerHTML = '<div class="p-h"><h1>Ayarlar</h1><p class="muted">Bu ayarlar sitede ve tüm cihazlarda anında geçerli olur.</p></div>' +
+      '<form id="s-form" class="p-form p-keep">' +
+      '<fieldset class="full"><legend>Başvurular</legend>' + [["moderator", "Moderatör"], ["akas", "AKAS"], ["delege", "Delege"]].map(function (a) { return '<label class="p-toggle"><input type="checkbox" data-app="' + a[0] + '"' + (apps[a[0]] !== false && (a[0] !== "delege" || apps.delege) ? " checked" : "") + '> ' + a[1] + ' başvuruları açık</label>'; }).join("") +
+      '<label class="p-toggle"><input type="checkbox" id="s-com"' + (s.showCommittees !== false ? " checked" : "") + '> Komite listesini göster (delege açıkken her zaman görünür)</label></fieldset>' +
+      '<label>Kişi başı su kotası<input type="number" min="0" id="s-qsu" value="' + (+((s.quota || {}).su) || 0) + '"></label><label>Kişi başı yemek kotası<input type="number" min="0" id="s-qye" value="' + (+((s.quota || {}).yemek) || 0) + '"></label>' +
+      '<label>Toplam su stoğu (0 = takip yok)<input type="number" min="0" id="s-ssu" value="' + (+((s.stock || {}).su) || 0) + '"></label><label>Toplam yemek stoğu<input type="number" min="0" id="s-sye" value="' + (+((s.stock || {}).yemek) || 0) + '"></label>' +
+      '<label class="full">Oturumlar (her satır bir oturum)<textarea id="s-ses" rows="3">' + esc(lines(s.sessions, function (x) { return x.name; })) + '</textarea></label>' +
+      '<label class="full">Zarf / materyal kalemleri<textarea id="s-kit" rows="3">' + esc(lines(s.kitItems, function (x) { return x.name; })) + '</textarea></label>' +
+      '<label class="full">Fotoğraf günleri<textarea id="s-days" rows="2">' + esc(lines(s.photoDays, function (x) { return x; })) + '</textarea></label>' +
+      '<label class="full">Özel günler (GG.AA | başlık)<textarea id="s-spec" rows="2" placeholder="10.11 | Atatürk\'ü Anma Günü">' + esc(lines(s.specialDays, function (x) { var m = String(x.date).split("-"); return m[1] + "." + m[0] + " | " + x.title; })) + '</textarea></label>' +
+      '<label class="full">Gelen sayısına göre kurallar (sayı | ödül)<textarea id="s-rules" rows="3" placeholder="100 | 100. gelen katılımcıya sürpriz hediye">' + esc(lines(s.rules, function (x) { return x.at + " | " + x.text; })) + '</textarea></label>' +
+      '<button class="btn">Kaydet</button></form>';
+    function slug(t, i) { return lower(t).replace(/[^a-z0-9ğüşıöç]+/g, "-").replace(/^-|-$/g, "") || ("k" + i); }
+    // Var olan kalemlerin kimliği korunur (yoksa yoklama/teslim kayıtları kopar)
+    function keepIds(names, old) {
+      var byName = {}, used = {}; (old || []).forEach(function (x) { byName[lower(x.name)] = x.id; });
+      return names.map(function (n, i) { var id = byName[lower(n)] || slug(n, i); while (used[id]) id += "-" + i; used[id] = 1; return { id: id, name: n }; });
+    }
+    $("#s-form", el).onsubmit = function (e) {
+      e.preventDefault();
+      var appsN = {}; $$("[data-app]", el).forEach(function (c) { appsN[c.getAttribute("data-app")] = c.checked; });
+      var ls = function (id) { return $(id).value.split("\n").map(function (x) { return x.trim(); }).filter(Boolean); };
+      var data = {
+        apps: appsN, showCommittees: $("#s-com").checked,
+        quota: { su: Math.max(0, parseInt($("#s-qsu").value, 10) || 0), yemek: Math.max(0, parseInt($("#s-qye").value, 10) || 0) },
+        stock: { su: Math.max(0, parseInt($("#s-ssu").value, 10) || 0), yemek: Math.max(0, parseInt($("#s-sye").value, 10) || 0) },
+        sessions: keepIds(ls("#s-ses"), s.sessions),
+        kitItems: keepIds(ls("#s-kit"), s.kitItems),
+        photoDays: ls("#s-days"),
+        specialDays: ls("#s-spec").map(function (l) { var p = l.split("|"), d = (p[0] || "").trim().match(/^(\d{1,2})[.\-/](\d{1,2})$/); return d ? { date: String(d[2]).padStart(2, "0") + "-" + String(d[1]).padStart(2, "0"), title: (p[1] || "").trim() } : null; }).filter(Boolean),
+        rules: ls("#s-rules").map(function (l) { var p = l.split("|"); return { at: parseInt(p[0], 10), text: (p[1] || "").trim() }; }).filter(function (r) { return r.at > 0 && r.text; }).sort(function (a, b) { return a.at - b.at; }),
+        updatedAt: DB.now(), updatedBy: me.email
+      };
+      DB.set("settings", "event", data, false).then(function () { toast("Ayarlar kaydedildi."); }).catch(fail);
+    };
+  };
+
+  /* ======================= GİRİŞ ======================= */
+  function loginScreen(msg) {
+    root.innerHTML = '<div class="a-login panel"><img src="assets/img/logo-400.webp" alt="" width="84" height="84"><p class="eyebrow">Yin ve Yang Çalıştayı</p><h1>Yetkili paneli</h1>' +
+      '<p class="muted">Genel Koordinasyon, departman kaptanları, güvenlik ve ikram ekibi için. Yetkin olan Google hesabınla giriş yap.</p>' +
+      (msg ? '<div class="alert show" role="alert">' + esc(msg) + '</div>' : '') +
+      '<button class="btn auth-google" id="pg">Google ile giriş yap</button><a class="muted a-back" href="index.html">← Siteye dön</a></div>';
+    $("#pg").onclick = function () {
+      var gp = new F.au.GoogleAuthProvider(); gp.setCustomParameters({ prompt: "select_account" });
+      F.au.signInWithPopup(F.auth, gp).catch(function (e) {
+        if (e && (e.code === "auth/popup-blocked" || e.code === "auth/operation-not-supported-in-this-environment")) return F.au.signInWithRedirect(F.auth, gp);
+        if (e && e.code !== "auth/popup-closed-by-user" && e.code !== "auth/cancelled-popup-request") loginScreen("Giriş başarısız (" + e.code + ").");
+      });
+    };
+  }
+  function start(user, r) {
+    me = { email: lower(user.email), name: (r && r.name) || user.displayName || user.email, uid: user.uid };
+    role = r;
+    shell(); subscribe();
+  }
+  function loading(t) { root.innerHTML = '<div class="a-loading"><div class="loader-mark"></div><p class="muted">' + esc(t || "Yükleniyor…") + '</p></div>'; }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    root = $("#panel"); if (!root) return;
+    if (demo) {
+      DB = YYPanelDB.demo(window.YYPanelSeed);
+      settings = YYmerge(C.defaults || {}, {});
+      start({ email: "onizleme@ornek.com", displayName: "Önizleme GK", uid: "demo-gk" }, { role: "GK", dept: "Genel Koordinasyon", name: "Önizleme GK" });
+      return;
+    }
+    loading("Oturum kontrol ediliyor…");
+    YYfb().then(function (f) {
+      F = f; DB = YYPanelDB.fire(F);
+      F.au.onAuthStateChanged(F.auth, function (u) {
+        if (!u) { loginScreen(); return; }
+        var provider = (u.providerData[0] || {}).providerId;
+        if (provider !== "google.com") { F.au.signOut(F.auth); loginScreen("Yetkili paneline yalnızca Google hesabıyla girilir."); return; }
+        var em = lower(u.email);
+        if ((A.superAdmins || []).map(lower).indexOf(em) > -1) { start(u, { role: "GK", dept: "Genel Koordinasyon", name: u.displayName }); return; }
+        loading("Yetki kontrol ediliyor…");
+        DB.get("roles", em).then(function (r) {
+          if (!r || !ROLE_NAMES[r.role]) { F.au.signOut(F.auth); loginScreen(u.email + " hesabının panel yetkisi yok. Genel Koordinasyon'dan yetki iste."); return; }
+          start(u, r);
+        }).catch(function (e) { loginScreen("Yetki okunamadı (" + (e && e.code) + ")."); });
+      });
+    }).catch(function () { root.innerHTML = '<div class="a-login panel"><h1>Firebase yüklenemedi</h1><p class="muted">Bağlantını kontrol et.</p><button class="btn" onclick="location.reload()">Yenile</button></div>'; });
+  });
+})();

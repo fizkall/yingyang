@@ -1,10 +1,16 @@
 /* Yin ve Yang Çalıştayı — service worker
    Strateji: aynı alan adındaki her şey için önce ağ, ağ yoksa önbellek.
    Firebase / Google istekleri hiç önbelleğe alınmaz. */
-const CACHE = "yvycal27-v1";
-const CORE = ["/", "/index.html", "/moderator.html", "/akas.html", "/404.html",
-  "/assets/css/style.css", "/assets/js/config.js", "/assets/js/main.js",
-  "/assets/img/logo-400.webp", "/assets/img/hero-swirl.webp", "/assets/img/hero-swirl-sm.webp", "/favicon-32.png"];
+const CACHE = "yvycal27-v2";
+// Uygulama kabuğu: internet yokken de açılabilmesi gereken sayfalar ve dosyalar
+const CORE = ["/", "/index.html", "/moderator.html", "/akas.html", "/delege.html", "/kimlik.html", "/panel.html", "/ekip.html", "/404.html",
+  "/assets/css/style.css", "/assets/css/fonts.css",
+  "/assets/js/config.js", "/assets/js/fb.js", "/assets/js/main.js", "/assets/js/yycode.js", "/assets/js/auth.js", "/assets/js/form.js",
+  "/assets/js/kimlik.js", "/assets/js/apps.js", "/assets/js/paneldb.js", "/assets/js/panelseed.js", "/assets/js/panel.js", "/assets/js/ekip.js",
+  "/assets/fonts/cormorant-garamond-latin-600-normal.woff2", "/assets/fonts/cormorant-garamond-latin-ext-600-normal.woff2",
+  "/assets/fonts/ibm-plex-sans-latin-400-normal.woff2", "/assets/fonts/ibm-plex-sans-latin-ext-400-normal.woff2",
+  "/assets/fonts/mrs-saint-delafield-latin-400-normal.woff2", "/assets/fonts/mrs-saint-delafield-latin-ext-400-normal.woff2",
+  "/assets/img/logo-400.webp", "/assets/img/hero-swirl.webp", "/assets/img/hero-swirl-sm.webp", "/assets/img/cloud-a.webp", "/assets/img/cloud-b.webp", "/favicon-32.png"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).catch(() => {}).then(() => self.skipWaiting()));
@@ -15,7 +21,10 @@ self.addEventListener("activate", e => {
 self.addEventListener("fetch", e => {
   const req = e.request, url = new URL(req.url);
   if (req.method !== "GET" || url.origin !== location.origin) return; // Firebase, fontlar vb. tarayıcıya kalsın
-  if (url.pathname.startsWith("/admin")) return; // admin her zaman canlı
+  if (url.pathname.startsWith("/assets/vendor/")) { // büyük yüz tanıma modelleri: önbellek öncelikli
+    e.respondWith(caches.match(req).then(r => r || fetch(req).then(res => { if (res.ok) { const c = res.clone(); caches.open(CACHE).then(x => x.put(req, c)); } return res; })));
+    return;
+  }
   e.respondWith(
     fetch(req).then(res => {
       if (res.ok && res.type === "basic") { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }

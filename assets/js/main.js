@@ -16,31 +16,11 @@
     if ($(".bg")) return;
     var bg = document.createElement("div");
     bg.className = "bg"; bg.setAttribute("aria-hidden", "true");
-    var W = 1600, H = 1000, seed = 7;
-    function rnd() { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; }
-    var layers = [
-      { n: 9, a: .10, minTop: 120, maxTop: 380, minW: 120, maxW: 260 },
-      { n: 7, a: .20, minTop: 220, maxTop: 480, minW: 140, maxW: 300 },
-      { n: 5, a: .34, minTop: 330, maxTop: 600, minW: 170, maxW: 340 }
-    ];
-    var defs = "", paths = "";
-    layers.forEach(function (L, li) {
-      defs += '<linearGradient id="pg' + li + '" x1="0" y1="0" x2="0" y2="1">' +
-        '<stop offset="0" stop-color="#fff" stop-opacity="0"/>' +
-        '<stop offset=".55" stop-color="#d8d8d6" stop-opacity="' + (L.a * .55) + '"/>' +
-        '<stop offset="1" stop-color="#f4f4f2" stop-opacity="' + L.a + '"/></linearGradient>';
-      for (var i = 0; i < L.n; i++) {
-        var x = (i + .2 + rnd() * .6) * (W / L.n);
-        var w = L.minW + rnd() * (L.maxW - L.minW);
-        var top = L.minTop + rnd() * (L.maxTop - L.minTop);
-        var l = x - w / 2, r = x + w / 2;
-        paths += '<path fill="url(#pg' + li + ')" d="M' + l + ' ' + H + ' L' + l + ' ' + (top + w * .9) +
-          ' Q' + l + ' ' + (top + w * .15) + ' ' + x + ' ' + top +
-          ' Q' + r + ' ' + (top + w * .15) + ' ' + r + ' ' + (top + w * .9) + ' L' + r + ' ' + H + ' Z"/>';
-      }
-    });
+    var root = document.documentElement.getAttribute("data-root") || "";
     bg.innerHTML =
-      '<svg class="bg-pillars" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMax slice"><defs>' + defs + '</defs>' + paths + '</svg>' +
+      '<img class="bg-swirl" src="' + root + 'assets/img/hero-swirl-sm.webp" alt="" decoding="async">' +
+      '<img class="bg-cloud c1" src="' + root + 'assets/img/cloud-b.webp" alt="" decoding="async">' +
+      '<img class="bg-cloud c2" src="' + root + 'assets/img/cloud-a.webp" alt="" decoding="async">' +
       '<div class="bg-shade"></div><div class="bg-fog"></div><canvas class="bg-snow"></canvas>';
     document.body.insertBefore(bg, document.body.firstChild);
     snow($(".bg-snow", bg));
@@ -60,7 +40,7 @@
       for (var i = 0; i < parts.length; i++) {
         var p = parts[i];
         var fog = p.y / h; // aşağıda sise karışan koyu zerreler, yukarıda açık
-        ctx.fillStyle = fog > .62 ? "rgba(20,20,20," + p.o + ")" : "rgba(235,235,235," + p.o * .8 + ")";
+        ctx.fillStyle = "rgba(243,230,200," + (p.o * (fog > .7 ? .35 : .6)) + ")";
         ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.283); ctx.fill();
         if (!reduce) { p.y += p.s; p.x += p.d; if (p.y > h + 4) { p.y = -4; p.x = Math.random() * w; } }
       }
@@ -289,8 +269,31 @@
   document.addEventListener("click", function (e) { if (e.target.closest && e.target.closest(".install-open")) { e.preventDefault(); doInstall(); } });
   if (standalone) document.documentElement.classList.add("is-app");
 
+  /* ---------- Canlı ayarlar: başvuru türleri, komite bölümü ---------- */
+  function applySettings() {
+    if (!window.YYsettings) return;
+    YYsettings().then(function (st) {
+      var apps = st.apps || {};
+      $$("[data-app]").forEach(function (el) { el.hidden = apps[el.getAttribute("data-app")] === false || (el.getAttribute("data-app") === "delege" && !apps.delege); });
+      $$("[data-app-link]").forEach(function (el) { el.hidden = !apps[el.getAttribute("data-app-link")]; });
+      var showC = st.showCommittees !== false || !!apps.delege;
+      $$('[data-show="committees"]').forEach(function (el) { el.hidden = !showC; });
+      $$('a[href$="#komiteler"]').forEach(function (a) { a.hidden = !showC; });
+      var anyOpen = apps.moderator !== false || apps.akas !== false || !!apps.delege;
+      $$(".status-pill").forEach(function (p) { p.innerHTML = anyOpen ? "<i></i> " + (apps.delege ? "Delege başvuruları açık" : "Akademi başvuruları açık") : "<i style='animation:none;opacity:.4'></i> Başvurular şu an kapalı"; });
+    });
+  }
+  /* ---------- "Çok yakında" (Oyun) ---------- */
+  function soon() {
+    var old = $(".soon"); if (old) old.remove();
+    var t = document.createElement("div"); t.className = "soon"; t.setAttribute("role", "status");
+    t.innerHTML = '<span class="script" aria-hidden="true">oyun</span><div><b>Çok yakında</b><span>Yin ve Yang oyunu hazırlanıyor. Takipte kal.</span></div>';
+    document.body.appendChild(t); setTimeout(function () { t.remove(); }, 3200);
+  }
+  document.addEventListener("click", function (e) { if (e.target.closest && e.target.closest(".soon-open")) { e.preventDefault(); soon(); YYtrack("game_soon"); } });
+
   document.addEventListener("DOMContentLoaded", function () {
-    showInstallEntries(); maybeToast();
+    showInstallEntries(); maybeToast(); applySettings();
     buildBackground(); header(); richContact(); contact(); committees(); timeline(); countdown(); reveal(); mobileCta(); cookies();
     $$("[data-track]").forEach(function (a) { a.addEventListener("click", function () { YYtrack("cta_click", { cta: a.getAttribute("data-track") }); }); });
   });

@@ -3,5 +3,7 @@ Allow: /
 Disallow: /tesekkurler.html
 Disallow: /404.html
 Disallow: /admin.html
+Disallow: /panel.html
+Disallow: /kimlik.html
 
 Sitemap: https://yvycal.online/sitemap.xml

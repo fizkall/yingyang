@@ -51,7 +51,7 @@
     var signup = mode === "signup";
     gate.innerHTML = '<div class="panel auth-panel">' +
       (demo ? '<div class="notice"><b>Önizleme modu:</b> Firebase henüz bağlı değil. Giriş simüle edilir; gerçek sitede Google ve e-posta ile giriş çalışır.</div>' : '') +
-      '<p class="eyebrow">Adım 0</p><h2>Başvurmak için giriş yap</h2><p class="muted">Başvurunu hesabına bağlıyoruz; böylece taslağın kaybolmaz ve her hesap bir kez başvurabilir.</p>' +
+      '<p class="eyebrow">' + esc(gate.getAttribute("data-eyebrow") || "Adım 0") + '</p><h2>' + esc(gate.getAttribute("data-title") || "Başvurmak için giriş yap") + '</h2><p class="muted">' + esc(gate.getAttribute("data-sub") || "Başvurunu hesabına bağlıyoruz; böylece taslağın kaybolmaz ve her hesap bir kez başvurabilir.") + '</p>' +
       (inApp ? '<div class="notice"><b>Instagram/uygulama içi tarayıcıdasın.</b> Google ile giriş burada çalışmayabilir. Sağ üstteki ⋯ menüsünden “Tarayıcıda aç”ı seç ya da e-posta ile devam et.</div>' : '') +
       '<button class="btn auth-google" id="au-google">' + G_ICON + ' Google ile devam et</button>' +
       '<div class="auth-or"><span>ya da e-posta ile</span></div>' +
