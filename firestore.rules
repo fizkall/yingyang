@@ -24,10 +24,20 @@ service cloud.firestore {
     function dept() { return hasRole() ? get(rolePath()).data.dept : ''; }
     function isGK() { return isSuper() || role() == 'GK'; }
     function isKaptan() { return role() == 'KAPTAN'; }
-    function isStaff() { return isGK() || role() in ['KAPTAN', 'GUVENLIK', 'IKRAM']; }
-    function isSecurity() { return isGK() || role() == 'GUVENLIK' || (isKaptan() && dept() == 'Saha & Güvenlik'); }
-    function isCatering() { return isGK() || role() == 'IKRAM' || (isKaptan() && dept() == 'İkram'); }
-    function isMedia() { return isGK() || (isKaptan() && dept() == 'Press'); }
+    function perms() { return hasRole() ? get(rolePath()).data.get('perms', []) : []; }
+    function can(p) { return role() == 'YETKILI' && perms().hasAny([p]); }
+    function isStaff() { return isGK() || role() in ['KAPTAN', 'GUVENLIK', 'IKRAM', 'YETKILI']; }
+    function isSecurity() { return isGK() || role() == 'GUVENLIK' || (isKaptan() && dept() == 'Saha & Güvenlik') || can('giris') || can('telsiz'); }
+    function isCatering() { return isGK() || role() == 'IKRAM' || (isKaptan() && dept() == 'İkram') || can('ikram'); }
+    function isMedia() { return isGK() || (isKaptan() && dept() == 'Press') || can('foto'); }
+    // Departman yetkilisine verilebilecek izinler (config.js → deptPerms ile aynı)
+    function deptPerms(d) {
+      return {
+        'Akademi': ['basvuru'], 'Delegasyon': ['basvuru'], 'Organizasyon': ['basvuru'], 'Halkla İlişkiler (PR)': ['basvuru'],
+        'Finans': ['basvuru'], 'İnsan Kaynakları': ['basvuru'], 'IT': ['basvuru'],
+        'Saha & Güvenlik': ['basvuru', 'giris', 'telsiz'], 'İkram': ['ikram'], 'Press': ['basvuru', 'foto']
+      }.get(d, []).concat(['katilimci']);
+    }
     function teamDepts() { return ['Organizasyon', 'Saha & Güvenlik', 'Halkla İlişkiler (PR)', 'Press', 'Finans', 'İnsan Kaynakları', 'IT']; }
 
     // ---------- Ayarlar ----------
@@ -46,15 +56,21 @@ service cloud.firestore {
 
     // ---------- Roller ----------
     match /roles/{email} {
-      allow get: if isGK() || (google() && email == myEmail());
-      allow list: if isGK();
-      allow write: if isGK();
+      // Kaptan, kendi departmanına "Departman Yetkilisi" ekleyip çıkarabilir
+      function myDeptYetkili(d) { return isKaptan() && d.role == 'YETKILI' && d.dept == dept(); }
+      allow get: if isGK() || (google() && email == myEmail()) || (isKaptan() && resource.data.dept == dept());
+      allow list: if isGK() || (isKaptan() && resource.data.dept == dept());
+      allow create: if isGK() || (myDeptYetkili(request.resource.data) && email != myEmail()
+        && request.resource.data.get('perms', []).hasOnly(deptPerms(dept())));
+      allow update: if isGK() || (myDeptYetkili(resource.data) && myDeptYetkili(request.resource.data)
+        && request.resource.data.get('perms', []).hasOnly(deptPerms(dept())));
+      allow delete: if isGK() || myDeptYetkili(resource.data);
     }
 
     // ---------- Başvurular ----------
     match /applications/{appId} {
       function ownId() { return signedIn() && appId in ['moderator_' + request.auth.uid, 'akas_' + request.auth.uid, 'delege_' + request.auth.uid, 'ekip_' + request.auth.uid]; }
-      function myDeptApp() { return isKaptan() && resource.data.dept == dept(); }
+      function myDeptApp() { return (isKaptan() || can('basvuru')) && resource.data.dept == dept(); }
       allow get: if ownId() || isGK() || myDeptApp();
       allow list: if isGK() || myDeptApp();
       allow create: if verified()

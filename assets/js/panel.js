@@ -40,23 +40,26 @@
   function R() { return role || {}; }
   function isGK() { return R().role === "GK"; }
   function isKaptan() { return R().role === "KAPTAN"; }
-  function isSecurity() { return isGK() || R().role === "GUVENLIK" || (isKaptan() && R().dept === "Saha & Güvenlik"); }
-  function isCatering() { return isGK() || R().role === "IKRAM" || (isKaptan() && R().dept === "İkram"); }
-  function isMedia() { return isGK() || (isKaptan() && R().dept === "Press"); }
-  function canApps() { return isGK() || (isKaptan() && R().dept && R().dept !== "Genel Koordinasyon"); }
+  function isYetkili() { return R().role === "YETKILI"; }
+  function can(p) { return isYetkili() && (R().perms || []).indexOf(p) > -1; }
+  function isSecurity() { return isGK() || R().role === "GUVENLIK" || (isKaptan() && R().dept === "Saha & Güvenlik") || can("giris") || can("telsiz"); }
+  function isCatering() { return isGK() || R().role === "IKRAM" || (isKaptan() && R().dept === "İkram") || can("ikram"); }
+  function isMedia() { return isGK() || (isKaptan() && R().dept === "Press") || can("foto"); }
+  function canApps() { return isGK() || ((isKaptan() || can("basvuru")) && R().dept && R().dept !== "Genel Koordinasyon"); }
+  function deptPerms(d) { return ((C.deptPerms || {})[d] || []).concat(["katilimci"]); }
 
   var TABS = [
     { id: "ozet", label: "Özet", ok: function () { return isGK() || isKaptan(); } },
     { id: "basvuru", label: "Başvurular", ok: canApps },
-    { id: "katilimci", label: "Katılımcılar", ok: function () { return isGK() || isKaptan(); } },
-    { id: "giris", label: "Giriş", ok: isSecurity },
+    { id: "katilimci", label: "Katılımcılar", ok: function () { return isGK() || isKaptan() || can("katilimci"); } },
+    { id: "giris", label: "Giriş", ok: function () { return isSecurity() && (!isYetkili() || can("giris")); } },
     { id: "ikram", label: "Su & Yemek", ok: isCatering },
-    { id: "telsiz", label: "Telsiz", ok: isSecurity },
+    { id: "telsiz", label: "Telsiz", ok: function () { return isSecurity() && (!isYetkili() || can("telsiz")); } },
     { id: "bildirim", label: "Saha Bildirimleri", ok: function () { return true; } },
     { id: "odul", label: "Çekiliş & Ödüller", ok: isGK },
-    { id: "ekip", label: "Ekip & Takvim", ok: function () { return isGK() || isKaptan(); } },
+    { id: "ekip", label: "Ekip & Takvim", ok: function () { return isGK() || isKaptan() || isYetkili(); } },
     { id: "foto", label: "Fotoğraflar", ok: isMedia },
-    { id: "yetki", label: "Yetkiler", ok: isGK },
+    { id: "yetki", label: "Yetkiler", ok: function () { return isGK() || isKaptan(); } },
     { id: "ayar", label: "Ayarlar", ok: isGK }
   ];
 
@@ -151,7 +154,7 @@
 
   /* ---------------- Veri abonelikleri ---------------- */
   function subscribe() {
-    var staffAll = isGK() || isKaptan() || isSecurity() || isCatering();
+    var staffAll = isGK() || isKaptan() || isSecurity() || isCatering() || can("katilimci");
     unsub.push(DB.subDoc("settings", "event", function (s) {
       settings = YYmerge(C.defaults || {}, s || {});
       if (!s && isGK() && !demo) DB.set("settings", "event", C.defaults || {}, true).catch(function () {});
@@ -176,9 +179,9 @@
     unsub.push(DB.sub("incidents", incOpt, function (l) { D.incidents = l.sort(function (a, b) { return (b.at || 0) - (a.at || 0); }); rerender(["bildirim", "ozet"]); }, fail));
     if (isGK()) {
       unsub.push(DB.sub("prizes", {}, function (l) { D.prizes = l.sort(function (a, b) { return (b.at || 0) - (a.at || 0); }); rerender(["odul", "katilimci"]); }, fail));
-      unsub.push(DB.sub("roles", {}, function (l) { D.roles = l; rerender(["yetki"]); }, fail));
     }
-    if (isGK() || isKaptan()) unsub.push(DB.sub("team", {}, function (l) { D.team = l; rerender(["ekip"]); }, fail));
+    if (isGK() || isKaptan()) unsub.push(DB.sub("roles", isGK() ? {} : { where: [["dept", "==", R().dept]] }, function (l) { D.roles = l; rerender(["yetki"]); }, fail));
+    if (isGK() || isKaptan() || isYetkili()) unsub.push(DB.sub("team", {}, function (l) { D.team = l; rerender(["ekip"]); }, fail));
     if (isMedia()) unsub.push(DB.sub("photos", { orderBy: ["at", "desc"], limit: 200 }, function (l) { D.photos = l; rerender(["foto"]); }, fail));
   }
 
@@ -578,25 +581,66 @@
     $$("[data-fdel]", el).forEach(function (b) { b.onclick = function () { if (window.confirm && !confirm("Fotoğraf silinsin mi?")) return; var id = b.getAttribute("data-fdel"); DB.del("photos", id).catch(fail); DB.del("photoFull", id).catch(function () {}); }; });
   };
 
-  /* ---------- Yetkiler (GK) ---------- */
+  /* ---------- Yetkiler (GK: hepsi · Kaptan: kendi departmanının yetkilileri) ---------- */
   VIEWS.yetki = function (el) {
-    var supers = (A.superAdmins || []);
-    el.innerHTML = '<div class="p-h"><h1>Yetkiler</h1><p class="muted">Yetkililer Google hesabıyla giriş yapar. Rol ve departman e-posta adresine atanır.</p></div>' +
+    var gk = isGK(), myDept = R().dept || "", PN = C.permissions || {};
+    var supers = gk ? (A.superAdmins || []) : [];
+    var roleKeys = gk ? Object.keys(ROLE_NAMES) : ["YETKILI"];
+    var deptList = gk ? DEPTS : [myDept];
+    var list = D.roles.filter(function (r) { return gk || r.dept === myDept; });
+    var groups = {};
+    list.forEach(function (r) { var k = r.dept || "Departmansız"; (groups[k] = groups[k] || []).push(r); });
+    var order = DEPTS.filter(function (d) { return groups[d]; }).concat(Object.keys(groups).filter(function (d) { return DEPTS.indexOf(d) < 0; }));
+    var rank = { GK: 0, KAPTAN: 1, YETKILI: 2, GUVENLIK: 3, IKRAM: 4 };
+    function li(r) {
+      var pl = r.role === "YETKILI" ? (r.perms || []).map(function (p) { return PN[p] || p; }).join(", ") : "";
+      var mine = gk || (r.role === "YETKILI" && r.dept === myDept);
+      return '<li><span class="a-av">' + esc(initials(r.name || r.id)) + '</span><div><b>' + esc(r.name || r.id) + '</b><small>' + esc(r.id) + ' · ' + esc(ROLE_NAMES[r.role] || r.role) +
+        (pl ? " · " + esc(pl) : (r.role === "YETKILI" ? " · izin yok" : "")) + (r.task ? " · " + esc(r.task) : "") + '</small></div>' +
+        (mine ? '<button class="a-link" data-redit="' + esc(r.id) + '">Düzenle</button><button class="a-link" data-rdel="' + esc(r.id) + '" aria-label="Kaldır">×</button>' : '') + '</li>';
+    }
+    el.innerHTML = '<div class="p-h"><h1>Yetkiler</h1><p class="muted">' + (gk ? "Yetkililer Google hesabıyla giriş yapar. Rol ve departman e-posta adresine atanır. <b>Departman yetkilisi</b> yalnızca kendi departmanında, işaretlediğin bölümleri görür."
+        : "<b>" + esc(myDept) + "</b> departmanına yetkili ekleyebilirsin. Yetkili, Google hesabıyla girer ve yalnızca işaretlediğin bölümleri görür.") + '</p></div>' +
       '<form id="y-form" class="p-form p-keep"><label>Google e-postası<input type="email" id="y-email" required placeholder="ad@gmail.com"></label>' +
-      '<label>Rol<select id="y-role">' + Object.keys(ROLE_NAMES).map(function (k) { return '<option value="' + k + '">' + esc(ROLE_NAMES[k]) + '</option>'; }).join("") + '</select></label>' +
-      '<label>Departman<select id="y-dept">' + DEPTS.map(function (d) { return '<option>' + esc(d) + '</option>'; }).join("") + '</select></label>' +
-      '<label>Ad Soyad<input id="y-name"></label><label class="full">Görev notu (dijital kimlikte görünür)<input id="y-task" placeholder="Ör. Ana kapı · 09:00–13:00"></label><button class="btn">Yetki ver / güncelle</button></form>' +
-      '<h2 class="p-sub">Yetkililer</h2><ul class="p-team">' + supers.map(function (e) { return '<li><span class="a-av">★</span><div><b>' + esc(e) + '</b><small>Genel Koordinasyon · sabit (kurallarda tanımlı)</small></div></li>'; }).join("") +
-      D.roles.sort(function (a, b) { return a.role < b.role ? -1 : 1; }).map(function (r) {
-        return '<li><span class="a-av">' + esc(initials(r.name || r.id)) + '</span><div><b>' + esc(r.name || r.id) + '</b><small>' + esc(r.id) + ' · ' + esc(ROLE_NAMES[r.role] || r.role) + (r.dept ? " · " + esc(r.dept) : "") + (r.task ? " · " + esc(r.task) : "") + '</small></div><button class="a-link" data-redit="' + esc(r.id) + '">Düzenle</button><button class="a-link" data-rdel="' + esc(r.id) + '" aria-label="Kaldır">×</button></li>';
-      }).join("") + '</ul>';
+      '<label>Rol<select id="y-role"' + (gk ? "" : " disabled") + '>' + roleKeys.map(function (k) { return '<option value="' + k + '">' + esc(ROLE_NAMES[k]) + '</option>'; }).join("") + '</select></label>' +
+      '<label>Departman<select id="y-dept"' + (gk ? "" : " disabled") + '>' + deptList.map(function (d) { return '<option>' + esc(d) + '</option>'; }).join("") + '</select></label>' +
+      '<label>Ad Soyad<input id="y-name"></label>' +
+      '<fieldset class="full y-perms" id="y-perms"><legend>Departman yetkilisinin görebileceği bölümler</legend><div id="y-perm-list"></div></fieldset>' +
+      '<label class="full">Görev notu (dijital kimlikte görünür)<input id="y-task" placeholder="Ör. Ana kapı · 09:00–13:00"></label><button class="btn">Yetki ver / güncelle</button></form>' +
+      '<h2 class="p-sub">Yetkililer</h2>' +
+      (supers.length ? '<ul class="p-team">' + supers.map(function (e) { return '<li><span class="a-av">★</span><div><b>' + esc(e) + '</b><small>Genel Koordinasyon · sabit (kurallarda tanımlı)</small></div></li>'; }).join("") + '</ul>' : '') +
+      (order.length ? order.map(function (d) {
+        var rs = groups[d].sort(function (a, b) { return (rank[a.role] || 9) - (rank[b.role] || 9) || String(a.name || a.id).localeCompare(String(b.name || b.id), "tr"); });
+        return '<h3 class="y-dept">' + esc(d) + ' <small>' + rs.length + '</small></h3><ul class="p-team">' + rs.map(li).join("") + '</ul>';
+      }).join("") : '<p class="muted">Henüz yetkili yok.</p>');
+    var roleSel = $("#y-role", el), deptSel = $("#y-dept", el);
+    function allowed() { return gk ? Object.keys(PN) : deptPerms(myDept); }
+    function drawPerms(checked) {
+      var isY = roleSel.value === "YETKILI";
+      $("#y-perms", el).hidden = !isY; if (!isY) return;
+      var def = checked || deptPerms(deptSel.value).filter(function (p) { return p !== "katilimci"; });
+      $("#y-perm-list", el).innerHTML = allowed().map(function (p) {
+        return '<label class="y-chk"><input type="checkbox" value="' + p + '"' + (def.indexOf(p) > -1 ? " checked" : "") + '> ' + esc(PN[p] || p) + '</label>';
+      }).join("");
+    }
+    roleSel.onchange = function () { drawPerms(); }; deptSel.onchange = function () { drawPerms(); };
+    drawPerms();
     $("#y-form", el).onsubmit = function (e) {
       e.preventDefault(); var em = lower($("#y-email").value.trim());
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) { toast("Geçerli bir e-posta gir.", "err"); return; }
-      DB.set("roles", em, { role: $("#y-role").value, dept: $("#y-dept").value, name: $("#y-name").value.trim(), task: $("#y-task").value.trim(), by: me.email, updatedAt: DB.now() }, false)
-        .then(function () { toast("Yetki kaydedildi: " + em); e.target.reset(); }).catch(fail);
+      if (!gk && em === lower(me.email)) { toast("Kendi yetkini değiştiremezsin.", "err"); return; }
+      var ex = D.roles.filter(function (x) { return x.id === em; })[0];
+      if (!gk && ex && !(ex.role === "YETKILI" && ex.dept === myDept)) { toast("Bu kişinin başka bir yetkisi var; Genel Koordinasyon değiştirebilir.", "err"); return; }
+      var data = { role: roleSel.value, dept: deptSel.value, name: $("#y-name").value.trim(), task: $("#y-task").value.trim(), by: me.email, updatedAt: DB.now() };
+      data.perms = data.role === "YETKILI" ? $$("#y-perm-list input:checked", el).map(function (c) { return c.value; }) : [];
+      if (data.role === "YETKILI" && !data.perms.length) { toast("En az bir bölüm işaretle.", "err"); return; }
+      DB.set("roles", em, data, false).then(function () { toast("Yetki kaydedildi: " + em); e.target.reset(); roleSel.value = roleKeys[0]; drawPerms(); }).catch(fail);
     };
-    $$("[data-redit]", el).forEach(function (b) { b.onclick = function () { var r = D.roles.filter(function (x) { return x.id === b.getAttribute("data-redit"); })[0]; $("#y-email").value = r.id; $("#y-role").value = r.role; $("#y-dept").value = r.dept || DEPTS[0]; $("#y-name").value = r.name || ""; $("#y-task").value = r.task || ""; $("#y-email").focus(); }; });
+    $$("[data-redit]", el).forEach(function (b) { b.onclick = function () {
+      var r = D.roles.filter(function (x) { return x.id === b.getAttribute("data-redit"); })[0];
+      $("#y-email").value = r.id; roleSel.value = r.role; deptSel.value = r.dept || deptList[0]; $("#y-name").value = r.name || ""; $("#y-task").value = r.task || "";
+      drawPerms(r.perms || []); $("#y-email").focus();
+    }; });
     $$("[data-rdel]", el).forEach(function (b) { b.onclick = function () { if (window.confirm && !confirm("Yetki kaldırılsın mı?")) return; DB.del("roles", b.getAttribute("data-rdel")).catch(fail); }; });
   };
 
@@ -667,7 +711,11 @@
     if (demo) {
       DB = YYPanelDB.demo(window.YYPanelSeed);
       settings = YYmerge(C.defaults || {}, {});
-      start({ email: "onizleme@ornek.com", displayName: "Önizleme GK", uid: "demo-gk" }, { role: "GK", dept: "Genel Koordinasyon", name: "Önizleme GK" });
+      var as = new URLSearchParams(location.search).get("as");
+      (as ? DB.get("roles", as) : Promise.resolve(null)).then(function (r) {
+        if (r) start({ email: as, displayName: r.name || as, uid: "demo-" + as }, r);
+        else start({ email: "onizleme@ornek.com", displayName: "Önizleme GK", uid: "demo-gk" }, { role: "GK", dept: "Genel Koordinasyon", name: "Önizleme GK" });
+      });
       return;
     }
     loading("Oturum kontrol ediliyor…");

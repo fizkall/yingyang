@@ -59,7 +59,7 @@
 
   /* ---------------- Önizleme (localStorage) ---------------- */
   function DemoDB(seed) {
-    var KEY = "yy-panel-demo-v2", data = null, subs = [];
+    var KEY = "yy-panel-demo-v3", data = null, subs = [];
     try { data = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) {}
     if (!data) { data = seed(); save(); }
     function save() { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {} }

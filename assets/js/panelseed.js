@@ -31,6 +31,8 @@ window.YYPanelSeed = function () {
   team.forEach(function (x, i) { var bd = x[4]; if (i === 1 || i === 6) { var t = new Date(now + (i === 1 ? 3 : 20) * 864e5); bd = String(t.getMonth() + 1).padStart(2, "0") + "-" + String(t.getDate()).padStart(2, "0"); } d.team["t" + i] = { name: x[0], title: x[1], dept: x[2], head: x[3], birthday: bd, at: now }; });
   d.roles["guvenlik@ornek.com"] = { role: "GUVENLIK", dept: "Saha & Güvenlik", name: "Harun Pek", task: "Ana kapı · 09:00–13:00" };
   d.roles["ikram@ornek.com"] = { role: "IKRAM", dept: "İkram", name: "Irmak Su", task: "Su standı" };
+  d.roles["kapi2@ornek.com"] = { role: "YETKILI", dept: "Saha & Güvenlik", name: "Selin Kaya", perms: ["giris", "telsiz"], task: "Yan kapı" };
+  d.roles["it.destek@ornek.com"] = { role: "YETKILI", dept: "IT", name: "Mert Ak", perms: ["basvuru"] };
   d.roles["akademi@ornek.com"] = { role: "KAPTAN", dept: "Akademi", name: "Barış Tunç" };
   d.incidents.i1 = { title: "Ana kapıda yoğunluk", location: "Ana kapı", severity: "Yüksek", dept: "Saha & Güvenlik", desc: "Giriş sırası uzadı, ikinci okuyucu lazım.", status: "Açık", by: "guvenlik@ornek.com", byName: "Harun Pek", at: now - 12 * 60000, log: [] };
   d.incidents.i2 = { title: "B salonunda projeksiyon çalışmıyor", location: "B salonu", severity: "Orta", dept: "Organizasyon", desc: "", status: "İnceleniyor", by: "akademi@ornek.com", byName: "Barış Tunç", at: now - 50 * 60000, log: [{ s: "İnceleniyor", by: "Ada Yalçın", at: now - 40 * 60000 }] };

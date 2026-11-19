@@ -820,3 +820,12 @@ input[type=number]{color-scheme:dark}
 .promo-x{flex:none;width:38px;height:38px;border-radius:50%;border:1px solid rgba(243,230,200,.3);background:transparent;color:var(--cream,#f3e6c8);font-size:1.4rem;line-height:1;cursor:pointer}
 .promo-x:hover{border-color:var(--red,#d91b14)}
 @media (prefers-reduced-motion:reduce){.promo{transition:opacity .2s}}
+
+/* Yetkiler: departman yetkilisi izinleri */
+.y-perms{border:1px solid var(--line-2,rgba(243,230,200,.2));border-radius:14px;padding:12px 14px;margin:0}
+.y-perms legend{padding:0 6px;font-size:.8rem;color:var(--mist)}
+.y-perms>div{display:flex;flex-wrap:wrap;gap:8px 16px}
+.y-chk{display:inline-flex!important;flex-direction:row!important;align-items:center;gap:8px;font-size:.9rem;cursor:pointer}
+.y-chk input{width:18px;height:18px;accent-color:var(--red,#d91b14)}
+.y-dept{margin:22px 0 8px;font-size:1rem;letter-spacing:.04em;color:var(--cream,#f3e6c8)}
+.y-dept small{color:var(--mist);font-weight:400;margin-left:6px}

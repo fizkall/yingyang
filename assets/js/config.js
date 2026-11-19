@@ -70,7 +70,17 @@ window.YY = {
     GK: "Genel Koordinasyon",
     KAPTAN: "Departman Kaptanı",
     GUVENLIK: "Güvenlik",
-    IKRAM: "İkram Personeli"
+    IKRAM: "İkram Personeli",
+    YETKILI: "Departman Yetkilisi"
+  },
+  /* Departman yetkilisinin açabileceği paneller ve departmana göre varsayılanlar.
+     Kaptan, kendi departmanına yalnızca kendi departmanının varsayılanları + "katilimci" iznini verebilir.
+     (firestore.rules içindeki deptPerms() ile aynı tutun.) */
+  permissions: { basvuru: "Başvurular", katilimci: "Katılımcı listesi", giris: "Giriş / kod okutma", telsiz: "Telsiz", ikram: "Su & yemek", foto: "Fotoğraflar" },
+  deptPerms: {
+    "Akademi": ["basvuru"], "Delegasyon": ["basvuru"], "Organizasyon": ["basvuru"], "Halkla İlişkiler (PR)": ["basvuru"],
+    "Finans": ["basvuru"], "İnsan Kaynakları": ["basvuru"], "IT": ["basvuru"],
+    "Saha & Güvenlik": ["basvuru", "giris", "telsiz"], "İkram": ["ikram"], "Press": ["basvuru", "foto"]
   },
   departments: ["Genel Koordinasyon", "Akademi", "Delegasyon", "Organizasyon", "Saha & Güvenlik", "İkram", "Halkla İlişkiler (PR)", "Press", "Finans", "İnsan Kaynakları", "IT"],
 
