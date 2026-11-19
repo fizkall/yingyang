@@ -44,7 +44,7 @@
   <button class="nav-toggle" aria-expanded="false" aria-controls="site-nav">Menü</button>
   <nav class="nav" id="site-nav" aria-label="Ana menü">
     <a href="index.html#tema">Tema</a>
-    <a href="index.html#komiteler">Komiteler</a>
+    <a href="komiteler.html">Komiteler</a>
     <a href="index.html#basvuru">Başvurular</a>
     <a href="ekip.html">Ekip</a>
     <a href="fotograflar.html">Fotoğraflar</a>
@@ -73,7 +73,8 @@
  if(p.get("demo"))document.getElementById("demo-note").hidden=false;
  var o=document.getElementById("other"); if(t==="akas"){o.href="moderator.html";o.textContent="Moderatörlüğe de başvur";}
  if(t==="moderator")document.getElementById("thanks-text").textContent="Moderatör başvurunu aldık. Komite sorularına verdiğin yanıtlar kurulumuz tarafından okunacak; sonuçları e-posta adresine göndereceğiz.";
- if(t==="delege"){document.getElementById("thanks-text").textContent="Delege başvurunu aldık. Komite yerleşimin ve sonraki adımlar e-posta adresine gönderilecek.";o.href="index.html#komiteler";o.textContent="Komiteleri incele";}
+ if(t==="ekip"){document.getElementById("thanks-text").textContent="Ekip başvurunu aldık. Departman başkanı başvurunu okuyacak; kısa bir tanışma görüşmesi için e-posta adresine dönüş yapılacak.";o.href="ekip.html";o.textContent="Ekibi tanı";}
+ if(t==="delege"){document.getElementById("thanks-text").textContent="Delege başvurunu aldık. Komite yerleşimin ve sonraki adımlar e-posta adresine gönderilecek.";o.href="komiteler.html";o.textContent="Komiteleri incele";}
  var k=p.get("kod"); if(k&&window.YYCode&&YYCode.isValid(k)){var b=document.getElementById("thanks-code");b.hidden=false;b.querySelector(".tc-svg").innerHTML=YYCode.svg(k,{size:180})+'<div class="tc-num">'+YYCode.format(k)+'</div>';}
 })();
 </script>
@@ -84,10 +85,10 @@
       <p>Her karanlıkta bir nokta ışık, her ışıkta bir nokta karanlık.</p>
     </div>
     <nav aria-label="Keşfet"><h3>Keşfet</h3>
-      <a href="index.html#tema">Tema</a><a href="index.html#komiteler">Komiteler</a><a href="ekip.html">Ekip & Takvim</a><a href="fotograflar.html">Fotoğraflar</a><a href="#" class="soon-open">Oyun</a><a href="index.html#sss">SSS</a><a href="index.html#iletisim">İletişim</a>
+      <a href="index.html#tema">Tema</a><a href="komiteler.html">Komiteler</a><a href="ekip.html">Ekip & Takvim</a><a href="fotograflar.html">Fotoğraflar</a><a href="#" class="soon-open">Oyun</a><a href="index.html#sss">SSS</a><a href="index.html#iletisim">İletişim</a>
     </nav>
     <nav aria-label="Başvurular"><h3>Başvurular</h3>
-      <a href="moderator.html">Moderatör</a><a href="akas.html">AKAS</a><a href="delege.html" data-app-link="delege">Delege</a><a href="kimlik.html">Dijital kimliğim</a>
+      <a href="moderator.html">Moderatör</a><a href="akas.html">AKAS</a><a href="ekip-basvuru.html" data-app-link="ekip">Ekip (organizasyon)</a><a href="delege.html" data-app-link="delege">Delege</a><a href="kimlik.html">Dijital kimliğim</a>
     </nav>
     <nav aria-label="Yasal"><h3>Yasal</h3>
       <a href="gizlilik.html">Gizlilik Politikası & KVKK</a><a href="kosullar.html">Kullanım Koşulları</a><a href="#" onclick="YYresetCookies();return false;">Çerez Ayarları</a>

@@ -96,3 +96,11 @@ Site bir PWA (`site.webmanifest` + `sw.js`). Menüde ve altbilgide "📲 Uygulam
 | 18 | Analytics | GA4 `G-6SW3XQZGFG` (çerez onayıyla); form adımları ve gönderim olay olarak izlenir |
 | 19 | Gerçek iletişim adresi | `config.js` → `contact.venue` (mekân + adres → harita otomatik), `contact.people` (telefon + WhatsApp), `eventDate` |
 | 20 | HTTPS + kendi domain | Vercel + `yvycal.online` (otomatik HTTPS) |
+
+
+## Ekip alımı ve komiteler (Kasım 2026)
+- **Departmanlar:** Genel Koordinasyon, Akademi, Delegasyon, Organizasyon, Saha & Güvenlik, İkram, Halkla İlişkiler (PR), Press, Finans, İnsan Kaynakları, IT (`config.js → departments`).
+- **Ekip başvurusu:** `ekip-basvuru.html` — alım yapılan departmanlar ve departmana özel sorular `config.js → teamDepartments` içinde. `?departman=it` gibi bir parametre ilgili departmanı seçili açar. Panelde *Ayarlar → Başvurular → Ekip* ile açılıp kapatılır.
+- **Panel:** Ekip başvuruları her departman için ayrı bölümde görünür; departman kaptanları sadece kendi departmanlarının başvurularını görür.
+- **Komiteler:** artık ayrı bir sayfada (`komiteler.html`); her kartın bir bağlantısı var (`komiteler.html#hannibal`). Formlarda komite seçerken çıkan "Detaylar ↗" linki ilgili karta götürür.
+- **BumperMedia bildirimi:** Sitede 7. saniyede gelir, 10 saniye görünür; oturum başına bir kez gösterilir (panelde gösterilmez).

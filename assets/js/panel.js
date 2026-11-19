@@ -29,7 +29,7 @@
   function initials(n) { return String(n || "?").trim().split(/\s+/).slice(0, 2).map(function (w) { return w.charAt(0).toLocaleUpperCase("tr-TR"); }).join(""); }
   function lower(s) { return String(s || "").toLocaleLowerCase("tr-TR"); }
   function phoneDigits(p) { var d = String(p || "").replace(/\D/g, ""); if (d.indexOf("0") === 0) d = "9" + d; if (d.length === 10) d = "90" + d; return d; }
-  function typeLabel(t) { return { moderator: "Moderatör", akas: "AKAS", delege: "Delege" }[t] || t; }
+  function typeLabel(t) { return { moderator: "Moderatör", akas: "AKAS", delege: "Delege", ekip: "Ekip" }[t] || t; }
   function toast(msg, kind) {
     var t = document.createElement("div"); t.className = "p-toast " + (kind || ""); t.setAttribute("role", kind === "err" ? "alert" : "status"); t.textContent = msg;
     document.body.appendChild(t); setTimeout(function () { t.classList.add("out"); }, 2600); setTimeout(function () { t.remove(); }, 3100);
@@ -40,10 +40,10 @@
   function R() { return role || {}; }
   function isGK() { return R().role === "GK"; }
   function isKaptan() { return R().role === "KAPTAN"; }
-  function isSecurity() { return isGK() || R().role === "GUVENLIK" || (isKaptan() && R().dept === "Güvenlik"); }
+  function isSecurity() { return isGK() || R().role === "GUVENLIK" || (isKaptan() && R().dept === "Saha & Güvenlik"); }
   function isCatering() { return isGK() || R().role === "IKRAM" || (isKaptan() && R().dept === "İkram"); }
-  function isMedia() { return isGK() || (isKaptan() && R().dept === "Medya"); }
-  function canApps() { return isGK() || (isKaptan() && (R().dept === "Akademi" || R().dept === "Delegasyon")); }
+  function isMedia() { return isGK() || (isKaptan() && R().dept === "Press"); }
+  function canApps() { return isGK() || (isKaptan() && R().dept && R().dept !== "Genel Koordinasyon"); }
 
   var TABS = [
     { id: "ozet", label: "Özet", ok: function () { return isGK() || isKaptan(); } },
@@ -284,7 +284,7 @@
     }
     if (box) {
       $$("[data-out]", box).forEach(function (b) { b.onclick = function () { checkOut(byUid[b.getAttribute("data-out")] || p); }; });
-      $$("[data-inc]", box).forEach(function (b) { b.onclick = function () { open("bildirim"); var t = $("#i-title"); if (t) { t.value = "Mükerrer giriş denemesi: " + p.name + " (" + YYCode.format(p.code) + ")"; $("#i-sev").value = "Yüksek"; $("#i-dept").value = "Güvenlik"; } }; });
+      $$("[data-inc]", box).forEach(function (b) { b.onclick = function () { open("bildirim"); var t = $("#i-title"); if (t) { t.value = "Mükerrer giriş denemesi: " + p.name + " (" + YYCode.format(p.code) + ")"; $("#i-sev").value = "Yüksek"; $("#i-dept").value = "Saha & Güvenlik"; } }; });
       box.scrollIntoView({ block: "nearest" });
     }
     if (scanMode.giris && tab === "giris") setTimeout(function () { if (!$(".scan-wrap")) scanFor("giris"); }, 1800);
@@ -413,7 +413,7 @@
     }).sort(function (a, b) { return lower(a.name) < lower(b.name) ? -1 : 1; });
     el.innerHTML = '<div class="p-h"><h1>Katılımcılar</h1><p class="muted">' + D.participants.length + ' kayıtlı · ' + insideList().length + ' içeride</p></div>' +
       '<div class="a-tools p-keep"><input type="search" id="pp-q" placeholder="İsim, kod, e-posta, komite" value="' + esc(pf.q) + '" aria-label="Ara">' +
-      '<select id="pp-type" aria-label="Tür"><option value="">Tüm türler</option><option value="delege">Delege</option><option value="moderator">Moderatör</option><option value="akas">AKAS</option></select>' +
+      '<select id="pp-type" aria-label="Tür"><option value="">Tüm türler</option><option value="delege">Delege</option><option value="moderator">Moderatör</option><option value="akas">AKAS</option><option value="ekip">Ekip</option></select>' +
       '<select id="pp-where" aria-label="Durum"><option value="">Herkes</option><option value="in">İçeride</option><option value="never">Hiç gelmedi</option></select>' +
       '<button class="btn sm ghost" id="pp-csv">CSV</button></div>' +
       '<ul class="p-pick">' + list.slice(0, 300).map(function (p) { return '<li><button type="button" data-uid="' + esc(p.uid || p.id) + '">' + pCard(p) + '</button></li>'; }).join("") + '</ul>' +
@@ -606,7 +606,7 @@
     var lines = function (arr, f) { return (arr || []).map(f).join("\n"); };
     el.innerHTML = '<div class="p-h"><h1>Ayarlar</h1><p class="muted">Bu ayarlar sitede ve tüm cihazlarda anında geçerli olur.</p></div>' +
       '<form id="s-form" class="p-form p-keep">' +
-      '<fieldset class="full"><legend>Başvurular</legend>' + [["moderator", "Moderatör"], ["akas", "AKAS"], ["delege", "Delege"]].map(function (a) { return '<label class="p-toggle"><input type="checkbox" data-app="' + a[0] + '"' + (apps[a[0]] !== false && (a[0] !== "delege" || apps.delege) ? " checked" : "") + '> ' + a[1] + ' başvuruları açık</label>'; }).join("") +
+      '<fieldset class="full"><legend>Başvurular</legend>' + [["moderator", "Moderatör"], ["akas", "AKAS"], ["ekip", "Ekip (organizasyon)"], ["delege", "Delege"]].map(function (a) { return '<label class="p-toggle"><input type="checkbox" data-app="' + a[0] + '"' + (apps[a[0]] !== false && (a[0] !== "delege" || apps.delege) ? " checked" : "") + '> ' + a[1] + ' başvuruları açık</label>'; }).join("") +
       '<label class="p-toggle"><input type="checkbox" id="s-com"' + (s.showCommittees !== false ? " checked" : "") + '> Komite listesini göster (delege açıkken her zaman görünür)</label></fieldset>' +
       '<label>Kişi başı su kotası<input type="number" min="0" id="s-qsu" value="' + (+((s.quota || {}).su) || 0) + '"></label><label>Kişi başı yemek kotası<input type="number" min="0" id="s-qye" value="' + (+((s.quota || {}).yemek) || 0) + '"></label>' +
       '<label>Toplam su stoğu (0 = takip yok)<input type="number" min="0" id="s-ssu" value="' + (+((s.stock || {}).su) || 0) + '"></label><label>Toplam yemek stoğu<input type="number" min="0" id="s-sye" value="' + (+((s.stock || {}).yemek) || 0) + '"></label>' +

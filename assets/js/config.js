@@ -72,13 +72,78 @@ window.YY = {
     GUVENLIK: "Güvenlik",
     IKRAM: "İkram Personeli"
   },
-  departments: ["Genel Koordinasyon", "Akademi", "Delegasyon", "Güvenlik", "İkram", "Organizasyon", "Medya", "Lojistik"],
+  departments: ["Genel Koordinasyon", "Akademi", "Delegasyon", "Organizasyon", "Saha & Güvenlik", "İkram", "Halkla İlişkiler (PR)", "Press", "Finans", "İnsan Kaynakları", "IT"],
+
+  /* ---- EKİP ALIMI: başvurulabilen departmanlar ----
+     Aday ekip-basvuru.html'de departman seçer; o departmana özel sorular açılır.
+     Başvurular ilgili departmanın kaptanına (KAPTAN · aynı departman) ve GK'ya düşer.
+     İsim değiştirirsen firestore.rules → applications → ekip departman listesini de güncelle. */
+  teamDepartments: [
+    {
+      id: "organizasyon", name: "Organizasyon", tag: "Mekân · program · lojistik",
+      desc: "Mekân, program akışı, lojistik ve etkinlik günü koordinasyonu.",
+      questions: [
+        { id: "o1", type: "textarea", min: 200, max: 1500, label: "Açılış töreninden 30 dakika önce konuşmacılardan biri gelemeyeceğini bildirdi. Ne yaparsın?" },
+        { id: "o2", type: "textarea", min: 150, max: 1200, label: "İki günlük bir çalıştayın lojistik kontrol listesinde olmazsa olmaz 5 madde nedir? Kısaca nedenleriyle yaz." }
+      ]
+    },
+    {
+      id: "saha-guvenlik", name: "Saha & Güvenlik", tag: "Giriş · alan düzeni · güvenlik",
+      desc: "Etkinlik günü giriş kontrolü, alan düzeni, katılımcı güvenliği ve saha iletişimi.",
+      questions: [
+        { id: "g1", type: "textarea", min: 200, max: 1500, label: "Girişte 200 kişilik bir kuyruk oluştu ve kod okuyuculardan biri çalışmıyor. İlk 10 dakikada ne yaparsın?" },
+        { id: "g2", type: "textarea", min: 150, max: 1200, label: "Gergin ya da kurallara uymak istemeyen bir katılımcıyla nasıl iletişim kurarsın?" }
+      ]
+    },
+    {
+      id: "pr", name: "Halkla İlişkiler (PR)", tag: "Sponsor · kurum · iletişim",
+      desc: "Sponsorlar, okullar ve kurumlarla iletişim; çalıştayın dışarıya dönük yüzü.",
+      questions: [
+        { id: "r1", type: "textarea", min: 200, max: 1500, label: "Çalıştay için bir sponsora ilk e-postayı yazacak olsan nasıl yazardın? Kısa bir taslak paylaş." },
+        { id: "r2", type: "textarea", min: 120, max: 1200, label: "Bir okul ya da kurum işbirliği teklifimizi reddetti. Sonraki adımın ne olur?" }
+      ]
+    },
+    {
+      id: "press", name: "Press", tag: "Fotoğraf · video · sosyal medya",
+      desc: "Fotoğraf, video, sosyal medya içerikleri ve tasarım.",
+      questions: [
+        { id: "p1", type: "textarea", min: 150, max: 1500, label: "Çalıştayın Instagram hesabı için bir içerik fikri öner (Reels, gönderi ya da hikâye). Neyi, nasıl anlatırdın?" },
+        { id: "p2", type: "text", label: "Hangi alanlarda üretiyorsun?", help: "Ör. fotoğraf, video kurgu, grafik tasarım, metin yazarlığı" },
+        { id: "p3", type: "url", required: false, label: "Portfolyo / Instagram / Drive bağlantısı", help: "İsteğe bağlı ama çok faydalı." }
+      ]
+    },
+    {
+      id: "finans", name: "Finans", tag: "Bütçe · sponsorluk · harcama",
+      desc: "Bütçe planlama, sponsorluk gelirleri ve harcama takibi.",
+      questions: [
+        { id: "f1", type: "textarea", min: 200, max: 1500, label: "Sınırlı bir bütçeyle (ör. 20.000 TL) çalıştayın hangi kalemlerine öncelik verirsin? Neden?" },
+        { id: "f2", type: "textarea", min: 120, max: 1200, label: "Harcamaları şeffaf takip etmek için nasıl bir düzen kurarsın? Hangi araçları kullanırsın?" }
+      ]
+    },
+    {
+      id: "ik", name: "İnsan Kaynakları", tag: "Ekip · görev · motivasyon",
+      desc: "Ekip alımları, görev dağılımı, ekip içi iletişim ve motivasyon.",
+      questions: [
+        { id: "i1", type: "textarea", min: 200, max: 1500, label: "İki ekip üyesi arasında görev paylaşımı yüzünden tartışma çıktı. Nasıl çözersin?" },
+        { id: "i2", type: "textarea", min: 150, max: 1200, label: "Gönüllülerden oluşan bir ekibin motivasyonunu etkinliğe kadar nasıl canlı tutarsın?" }
+      ]
+    },
+    {
+      id: "it", name: "IT", tag: "Web · uygulama · teknik destek",
+      desc: "Web sitesi, başvuru sistemi, saha uygulaması ve etkinlik günü teknik destek.",
+      questions: [
+        { id: "t1", type: "textarea", min: 150, max: 1500, label: "Etkinlik günü saha uygulamasında internet kesildi. Girişlerin aksamaması için ne yaparsın?" },
+        { id: "t2", type: "textarea", min: 80, max: 1200, label: "Hangi teknolojilerle çalıştın? Yaptığın bir projeyi kısaca anlat." },
+        { id: "t3", type: "url", required: false, label: "GitHub / portfolyo bağlantısı", help: "İsteğe bağlı." }
+      ]
+    }
+  ],
 
   /* ---- Varsayılan etkinlik ayarları ----
      Canlıdaki değerler Firestore'da settings/event belgesindedir ve GK tarafından
      panelden (Ayarlar sekmesi) değiştirilir. Belge yoksa bu değerler kullanılır. */
   defaults: {
-    apps: { moderator: true, akas: true, delege: false },   // başvuru türlerini aç / kapat
+    apps: { moderator: true, akas: true, ekip: true, delege: false },   // başvuru türlerini aç / kapat
     showCommittees: true,                                    // komite bölümü (delege açıkken her zaman görünür)
     quota: { su: 3, yemek: 2 },                              // kişi başı kota
     stock: { su: 0, yemek: 0 },                              // toplam stok (0 = takip etme)

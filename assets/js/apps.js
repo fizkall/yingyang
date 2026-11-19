@@ -11,7 +11,7 @@
   var ST_CLASS = { "Yeni": "s-new", "İnceleniyor": "s-rev", "Kısa liste": "s-short", "Kabul": "s-ok", "Ret": "s-no" };
   var L = { name: "Ad Soyad", email: "E-posta", phone: "Telefon", school: "Okul / Üniversite", grade: "Sınıf", city: "Şehir", ig: "Instagram kullanıcı adı", birth: "Doğum tarihi",
     neden: "Neden moderatör olmak istiyorsun?", motiv: "Motivasyon mektubu", alt: "Alternatif tercih", modCount: "Daha önce kaç kez moderatörlük / komite başkanlığı yaptın?",
-    events: "Kaç çalıştay / konferansa katıldın?", interview: "Mülakat tercihin", dNeden: "Neden bu komite?", d2: "İkinci tercih", dExp: "Daha önce kaç çalıştay / konferansa katıldın?", prefs: "Çalışmak istediğin komiteler", akasExp: "Daha önce AKAS, raportör ya da benzeri bir akademik görevde bulundun mu?", report: "Rapor örneği bağlantısı" };
+    events: "Kaç çalıştay / konferansa katıldın?", interview: "Mülakat tercihin", dNeden: "Neden bu komite?", d2: "İkinci tercih", eNeden: "Neden bu departman?", eTime: "Hazırlık sürecinde haftada ne kadar zaman ayırabilirsin?", eExp: "Daha önce bir etkinlik / organizasyon ekibinde görev aldın mı?", dExp: "Daha önce kaç çalıştay / konferansa katıldın?", prefs: "Çalışmak istediğin komiteler", akasExp: "Daha önce AKAS, raportör ya da benzeri bir akademik görevde bulundun mu?", report: "Rapor örneği bağlantısı" };
   var HIDE = ["KVKK onayı", "Koşullar onayı", "katilim"];
 
   var A = C.auth || {}, demo = !window.YYfbReady, state = { items: [], section: null, status: "all", q: "", sort: "new", sheetUrl: "" }, F = null, ctx = {};
@@ -27,7 +27,7 @@
       var out = [];
       qs.forEach(function (d) {
         var x = d.data(), ts = x.createdAt && x.createdAt.toDate ? x.createdAt.toDate() : new Date();
-        out.push({ id: d.id, ts: ts.getTime(), code: x.code || "", ref: x.ref || d.id, type: x.type, committee: x.committee || "", when: fmtDate(ts), status: x.status || "Yeni", score: x.score || "", note: x.note || "",
+        out.push({ id: d.id, ts: ts.getTime(), code: x.code || "", dept: x.dept || "", ref: x.ref || d.id, type: x.type, committee: x.committee || "", when: fmtDate(ts), status: x.status || "Yeni", score: x.score || "", note: x.note || "",
           provider: x.provider || "", fields: (x.rows || []).map(function (r) { return [r.q, r.a]; }).filter(function (r) { return r[1] !== ""; }) });
       });
       out.sort(function (a, b) { return b.ts - a.ts; });
@@ -41,7 +41,7 @@
     return fs.updateDoc(fs.doc(F.db, "applications", it.id), data);
   }
   function demoLoad() {
-    var saved = null; try { saved = JSON.parse(localStorage.getItem("yy-admin-demo-v2") || "null"); } catch (e) {}
+    var saved = null; try { saved = JSON.parse(localStorage.getItem("yy-admin-demo-v3") || "null"); } catch (e) {}
     var items = saved || sampleItems();
     try { // önizlemede gönderilen gerçek demo başvuruları da ekle
       JSON.parse(localStorage.getItem("yy-demo-submissions") || "[]").forEach(function (p) {
@@ -51,7 +51,7 @@
     } catch (e) {}
     return items;
   }
-  function demoSave() { try { localStorage.setItem("yy-admin-demo-v2", JSON.stringify(state.items)); } catch (e) {} }
+  function demoSave() { try { localStorage.setItem("yy-admin-demo-v3", JSON.stringify(state.items)); } catch (e) {} }
 
   /* ---------------- Yardımcılar ---------------- */
   function fmtDate(d) { var p = function (n) { return String(n).padStart(2, "0"); }; return p(d.getDate()) + "." + p(d.getMonth() + 1) + "." + d.getFullYear() + " " + p(d.getHours()) + ":" + p(d.getMinutes()) + ":00"; }
@@ -62,10 +62,11 @@
   function initials(n) { return String(n || "?").trim().split(/\s+/).slice(0, 2).map(function (w) { return w.charAt(0).toLocaleUpperCase("tr-TR"); }).join(""); }
   function linkify(t) { return esc(t).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>'); }
   function phoneDigits(p) { var d = String(p || "").replace(/\D/g, ""); if (d.indexOf("0") === 0) d = "9" + d; if (d.length === 10) d = "90" + d; return d; }
-  function sectionKey(it) { return it.type === "akas" ? "akas" : (it.type === "delege" ? "d:" : "m:") + it.committee; }
+  function sectionKey(it) { return it.type === "akas" ? "akas" : it.type === "ekip" ? "e:" + it.dept : (it.type === "delege" ? "d:" : "m:") + it.committee; }
   function sections() {
     var aka = !ctx.dept || ctx.dept === "Akademi", del = !ctx.dept || ctx.dept === "Delegasyon";
-    var list = [{ key: "all", title: "Tüm başvurular", sub: aka && del ? "Akademi + Delegasyon" : (aka ? "Moderatör + AKAS" : "Delegeler"), group: "" }];
+    var teams = (C.teamDepartments || []).map(function (d) { return d.name; }).filter(function (n) { return !ctx.dept || ctx.dept === n; });
+    var list = [{ key: "all", title: "Tüm başvurular", sub: !ctx.dept ? "Akademi · Ekip · Delegasyon" : (aka ? "Moderatör + AKAS" : del ? "Delegeler" : ctx.dept + " ekibi"), group: "" }];
     var seen = {};
     if (aka) {
       list.push({ key: "akas", title: "AKAS", sub: "Akademik asistan", group: "Akademi" });
@@ -75,10 +76,14 @@
       list.push({ key: "type:delege", title: "Tüm delegeler", sub: "Delegasyon", group: "Delegasyon" });
       C.committees.forEach(function (c) { seen["d:" + c.name] = 1; list.push({ key: "d:" + c.name, title: c.name, sub: (c.crisis ? "Kriz · delege · " : "Delege · ") + c.duality.join(" · "), group: "Delegasyon" }); });
     }
-    state.items.forEach(function (i) { var k = sectionKey(i); if (i.type !== "akas" && !seen[k]) { seen[k] = 1; list.push({ key: k, title: i.committee || "Komitesiz", sub: i.type === "delege" ? "Delege" : "Moderatör", group: i.type === "delege" ? "Delegasyon" : "Akademi" }); } });
+    if (teams.length) {
+      if (!ctx.dept) list.push({ key: "type:ekip", title: "Tüm ekip başvuruları", sub: "Organizasyon ekibi", group: "Ekip" });
+      teams.forEach(function (n) { var d = (C.teamDepartments || []).filter(function (x) { return x.name === n; })[0]; seen["e:" + n] = 1; list.push({ key: "e:" + n, title: n, sub: "Ekip · " + (d ? d.tag : ""), group: "Ekip" }); });
+    }
+    state.items.forEach(function (i) { var k = sectionKey(i); if (i.type === "ekip" && !seen[k]) { seen[k] = 1; list.push({ key: k, title: i.dept || "Departmansız", sub: "Ekip", group: "Ekip" }); } if (i.type !== "akas" && i.type !== "ekip" && !seen[k]) { seen[k] = 1; list.push({ key: k, title: i.committee || "Komitesiz", sub: i.type === "delege" ? "Delege" : "Moderatör", group: i.type === "delege" ? "Delegasyon" : "Akademi" }); } });
     return list;
   }
-  function inSection(it, key) { return key === "all" || (key === "type:delege" ? it.type === "delege" : sectionKey(it) === key); }
+  function inSection(it, key) { return key === "all" || (key === "type:delege" ? it.type === "delege" : key === "type:ekip" ? it.type === "ekip" : sectionKey(it) === key); }
   function counts(items) { var c = { all: items.length }; STATUSES.forEach(function (s) { c[s] = 0; }); items.forEach(function (i) { c[i.status] = (c[i.status] || 0) + 1; }); return c; }
 
   /* ---------------- Ekranlar ---------------- */
@@ -119,7 +124,7 @@
     sections().forEach(function (s, idx) {
       var its = state.items.filter(function (i) { return inSection(i, s.key); }), c = counts(its);
       if (s.group && s.group !== lastGroup) { html += '<h3 class="a-group">' + esc(s.group) + '</h3>'; lastGroup = s.group; }
-      html += '<button class="a-sec' + (idx === 0 || s.key === "akas" || s.key === "type:delege" ? " big" : "") + '" data-key="' + esc(s.key) + '"><span class="a-sec-sub">' + esc(s.sub) + '</span><b>' + esc(s.title) + '</b>' +
+      html += '<button class="a-sec' + (idx === 0 || s.key === "akas" || s.key === "type:delege" || s.key === "type:ekip" ? " big" : "") + '" data-key="' + esc(s.key) + '"><span class="a-sec-sub">' + esc(s.sub) + '</span><b>' + esc(s.title) + '</b>' +
         '<span class="a-sec-n">' + c.all + '<small> başvuru</small></span>' + bar(c) +
         '<span class="a-sec-meta">' + (c["Yeni"] ? c["Yeni"] + " yeni" : "Yeni yok") + (c["Kabul"] ? " · " + c["Kabul"] + " kabul" : "") + '</span></button>';
     });
@@ -128,10 +133,15 @@
     $$(".a-sec").forEach(function (b) { b.onclick = function () { go(b.getAttribute("data-key")); }; });
   }
 
-  function summaryText(it) { var t = it.type === "akas" ? f(it, L.motiv) : it.type === "delege" ? f(it, L.dNeden) : f(it, L.neden); return t.length > 220 ? t.slice(0, 220).trim() + "…" : t; }
+  function summaryText(it) { var t = it.type === "akas" ? f(it, L.motiv) : it.type === "delege" ? f(it, L.dNeden) : it.type === "ekip" ? f(it, L.eNeden) : f(it, L.neden); return t.length > 220 ? t.slice(0, 220).trim() + "…" : t; }
   function chips(it) {
     var c = [];
-    if (it.type === "delege") {
+    if (it.type === "ekip") {
+      c.push(["Ekip", "on"]); if (it.dept) c.push([it.dept, "on"]);
+      if (f(it, L.d2)) c.push(["2. tercih: " + f(it, L.d2)]);
+      if (f(it, L.eTime)) c.push(["Haftada " + f(it, L.eTime)]);
+      if (f(it, L.eExp)) c.push([f(it, L.eExp)]);
+    } else if (it.type === "delege") {
       c.push(["Delege", "on"]); if (it.committee) c.push([it.committee, "on"]);
       if (f(it, L.d2)) c.push(["2. tercih: " + f(it, L.d2)]);
       if (f(it, L.dExp)) c.push(["Deneyim: " + f(it, L.dExp)]);
@@ -263,6 +273,13 @@
       items.push({ ref: "YY27-A-ORN" + (n + 10), type: "akas", committee: "", when: fmtDate(new Date(now - n * 4.1e6)), status: st[(n + 3) % st.length], score: "", note: "", fields: fields });
       n++;
     }
+    (C.teamDepartments || []).forEach(function (dp, di) {
+      var fl2 = base(n).concat([["Birinci tercih departman", dp.name], [L.eExp, ["Hayır, ilk deneyimim olacak", "1–2 kez", "3 ve üzeri"][di % 3]], [L.eTime, ["2–5 saat", "5–10 saat"][di % 2]],
+        [L.eNeden, "Örnek yanıt: " + dp.name + " ekibinde " + dp.desc.toLocaleLowerCase("tr-TR") + " Bu alanda kendimi geliştirmek ve çalıştaya katkı vermek istiyorum."]]);
+      dp.questions.forEach(function (q) { fl2.push([q.label, "Örnek yanıt — " + dp.name + " departmanına özel soru."]); });
+      items.push({ ref: "YY27-E-ORN" + (n + 10), type: "ekip", dept: dp.name, committee: "", code: YYCode.generate(), when: fmtDate(new Date(now - n * 2.9e6)), status: st[(n + 2) % st.length], score: "", note: "", fields: fl2 });
+      n++;
+    });
     for (var dd = 0; dd < 9; dd++) {
       var cm = C.committees[dd % C.committees.length];
       var fl = base(n).concat([["Birinci tercih komite", cm.name], [L.d2, C.committees[(dd + 3) % C.committees.length].name], [L.dExp, ["İlk deneyimim olacak", "1–2", "3–5"][dd % 3]],

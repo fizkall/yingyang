@@ -798,3 +798,25 @@ input[type=number]{color-scheme:dark}
 .ek-date b{font-family:var(--serif);font-size:1.8rem;font-weight:600;line-height:1}
 .ek-date span{font-size:.75rem;color:var(--red);text-transform:uppercase;letter-spacing:.1em}
 .ek-heads li{border-color:rgba(217,27,20,.35)}
+
+/* Komite detay linki (formlarda) & komiteler sayfası */
+.choice-more{display:inline-block;margin-top:6px;font-size:.74rem;letter-spacing:.04em;color:var(--red,#d91b14);text-decoration:none;border-bottom:1px dotted currentColor}
+.choice-more:hover{color:var(--cream,#f3e6c8)}
+.page-kom .kom-page{padding-top:clamp(110px,14vh,150px)}
+.page-kom .kom-page h1{font-size:clamp(2.2rem,5vw,3.6rem);margin:.2em 0 .3em}
+.card{scroll-margin-top:110px}
+.card .apply+.apply{margin-left:14px}
+.card.target{outline:2px solid var(--red,#d91b14);outline-offset:4px;box-shadow:0 0 0 8px rgba(217,27,20,.12)}
+
+/* BumperMedia tanıtım bildirimi */
+.promo{position:fixed;z-index:60;top:calc(var(--header-h,64px) + 10px);left:50%;width:min(560px,calc(100% - 24px));display:flex;align-items:center;gap:14px;padding:12px 12px 12px 14px;
+  background:rgba(8,8,8,.94);border:1px solid rgba(243,230,200,.28);border-radius:22px;box-shadow:0 18px 50px rgba(0,0,0,.55);backdrop-filter:blur(10px);
+  transform:translate(-50%,-140%);opacity:0;transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .45s}
+.promo.on{transform:translate(-50%,0);opacity:1}
+.promo img{width:44px;height:44px;border-radius:12px;background:#000;flex:none}
+.promo-txt{flex:1;min-width:0;text-decoration:none;color:var(--cream,#f3e6c8);line-height:1.3}
+.promo-txt b{display:block;font-weight:600;font-size:.98rem}
+.promo-txt span{display:block;color:var(--red,#d91b14);font-weight:600;font-size:.86rem}
+.promo-x{flex:none;width:38px;height:38px;border-radius:50%;border:1px solid rgba(243,230,200,.3);background:transparent;color:var(--cream,#f3e6c8);font-size:1.4rem;line-height:1;cursor:pointer}
+.promo-x:hover{border-color:var(--red,#d91b14)}
+@media (prefers-reduced-motion:reduce){.promo{transition:opacity .2s}}

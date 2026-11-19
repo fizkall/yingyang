@@ -25,9 +25,10 @@ service cloud.firestore {
     function isGK() { return isSuper() || role() == 'GK'; }
     function isKaptan() { return role() == 'KAPTAN'; }
     function isStaff() { return isGK() || role() in ['KAPTAN', 'GUVENLIK', 'IKRAM']; }
-    function isSecurity() { return isGK() || role() == 'GUVENLIK' || (isKaptan() && dept() == 'Güvenlik'); }
+    function isSecurity() { return isGK() || role() == 'GUVENLIK' || (isKaptan() && dept() == 'Saha & Güvenlik'); }
     function isCatering() { return isGK() || role() == 'IKRAM' || (isKaptan() && dept() == 'İkram'); }
-    function isMedia() { return isGK() || (isKaptan() && dept() == 'Medya'); }
+    function isMedia() { return isGK() || (isKaptan() && dept() == 'Press'); }
+    function teamDepts() { return ['Organizasyon', 'Saha & Güvenlik', 'Halkla İlişkiler (PR)', 'Press', 'Finans', 'İnsan Kaynakları', 'IT']; }
 
     // ---------- Ayarlar ----------
     function settingsPath() { return /databases/$(database)/documents/settings/event; }
@@ -52,16 +53,18 @@ service cloud.firestore {
 
     // ---------- Başvurular ----------
     match /applications/{appId} {
-      function ownId() { return signedIn() && appId in ['moderator_' + request.auth.uid, 'akas_' + request.auth.uid, 'delege_' + request.auth.uid]; }
+      function ownId() { return signedIn() && appId in ['moderator_' + request.auth.uid, 'akas_' + request.auth.uid, 'delege_' + request.auth.uid, 'ekip_' + request.auth.uid]; }
       function myDeptApp() { return isKaptan() && resource.data.dept == dept(); }
       allow get: if ownId() || isGK() || myDeptApp();
       allow list: if isGK() || myDeptApp();
       allow create: if verified()
         && appId == request.resource.data.type + '_' + request.auth.uid
         && onlyKeys(['ref','type','dept','committee','name','email','phone','uid','provider','code','rows','status','score','note','createdAt'])
-        && request.resource.data.type in ['moderator', 'akas', 'delege']
+        && request.resource.data.type in ['moderator', 'akas', 'delege', 'ekip']
         && appOpen(request.resource.data.type)
-        && request.resource.data.dept == (request.resource.data.type == 'delege' ? 'Delegasyon' : 'Akademi')
+        && (request.resource.data.type == 'ekip'
+              ? request.resource.data.dept in teamDepts()
+              : request.resource.data.dept == (request.resource.data.type == 'delege' ? 'Delegasyon' : 'Akademi'))
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.email == request.auth.token.email
         && request.resource.data.status == 'Yeni' && request.resource.data.score == '' && request.resource.data.note == ''

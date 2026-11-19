@@ -6,7 +6,7 @@
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var ST = { "Yeni": "Değerlendiriliyor", "İnceleniyor": "Değerlendiriliyor", "Kısa liste": "Kısa listede", "Kabul": "Kabul edildi", "Ret": "Olumsuz" };
-  var TYPE = { moderator: "Moderatör", akas: "AKAS", delege: "Delege" };
+  var TYPE = { moderator: "Moderatör", akas: "AKAS", delege: "Delege", ekip: "Ekip" };
   var box, P = null, S = {}, live = { apps: {}, presence: null, usage: null, checks: null, prizes: [], role: null }, unsub = [];
 
   function hhmm(ms) { return ms ? new Date(ms).toLocaleString("tr-TR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : ""; }

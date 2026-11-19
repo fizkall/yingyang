@@ -61,7 +61,7 @@ def header(root="", active=""):
   <button class="nav-toggle" aria-expanded="false" aria-controls="site-nav">Menü</button>
   <nav class="nav" id="site-nav" aria-label="Ana menü">
     {a("index.html#tema", "Tema", "tema")}
-    {a("index.html#komiteler", "Komiteler", "komiteler")}
+    {a("komiteler.html", "Komiteler", "komiteler")}
     {a("index.html#basvuru", "Başvurular", "akademi")}
     {a("ekip.html", "Ekip", "ekip")}
     {a("fotograflar.html", "Fotoğraflar", "foto")}
@@ -80,10 +80,10 @@ def footer(root=""):
       <p>Her karanlıkta bir nokta ışık, her ışıkta bir nokta karanlık.</p>
     </div>
     <nav aria-label="Keşfet"><h3>Keşfet</h3>
-      <a href="{root}index.html#tema">Tema</a><a href="{root}index.html#komiteler">Komiteler</a><a href="{root}ekip.html">Ekip & Takvim</a><a href="{root}fotograflar.html">Fotoğraflar</a><a href="#" class="soon-open">Oyun</a><a href="{root}index.html#sss">SSS</a><a href="{root}index.html#iletisim">İletişim</a>
+      <a href="{root}index.html#tema">Tema</a><a href="{root}komiteler.html">Komiteler</a><a href="{root}ekip.html">Ekip & Takvim</a><a href="{root}fotograflar.html">Fotoğraflar</a><a href="#" class="soon-open">Oyun</a><a href="{root}index.html#sss">SSS</a><a href="{root}index.html#iletisim">İletişim</a>
     </nav>
     <nav aria-label="Başvurular"><h3>Başvurular</h3>
-      <a href="{root}moderator.html">Moderatör</a><a href="{root}akas.html">AKAS</a><a href="{root}delege.html" data-app-link="delege">Delege</a><a href="{root}kimlik.html">Dijital kimliğim</a>
+      <a href="{root}moderator.html">Moderatör</a><a href="{root}akas.html">AKAS</a><a href="{root}ekip-basvuru.html" data-app-link="ekip">Ekip (organizasyon)</a><a href="{root}delege.html" data-app-link="delege">Delege</a><a href="{root}kimlik.html">Dijital kimliğim</a>
     </nav>
     <nav aria-label="Yasal"><h3>Yasal</h3>
       <a href="{root}gizlilik.html">Gizlilik Politikası & KVKK</a><a href="{root}kosullar.html">Kullanım Koşulları</a><a href="#" onclick="YYresetCookies();return false;">Çerez Ayarları</a>
@@ -134,24 +134,16 @@ index_body = f"""<main id="main">
       <p class="eyebrow">Tema</p>
       <h2 id="tema-title" data-script="yin">Her karanlıkta bir nokta ışık, her ışıkta bir nokta karanlık.</h2>
       <p class="intro">Yin ve Yang; birbirine karşıt görünen iki gücün aslında birbirini var ettiği, dengenin durağan değil sürekli hareket hâlinde olduğu fikridir. Çalıştayımızda her komite kendi alanındaki büyük ikiliğe bakıyor: suç ile adalet, iman ile akıl, hafıza ile unutuş… Kriz komitelerinde ise Odysseus'un dönüşü ve Hannibal'in Roma'ya yürüyüşü canlı olarak yeniden yazılıyor.</p>
+      <p style="margin:18px 0 0"><a class="btn sm ghost" href="komiteler.html" data-track="tema_komiteler">7 komiteyi incele <span class="arrow">→</span></a></p>
       <div class="duo"><div><b>Yin</b><span>sorgulayan, içe dönen, gölgeye bakan</span></div><div><b>Yang</b><span>savunan, harekete geçen, ışığa çıkan</span></div></div>
     </div>
     <div class="reveal"><img class="logo-disc" src="assets/img/logo-400.webp" alt="Yin ve Yang Çalıştayı 2027 logosu: mürekkep dairesi içinde birbirine dolanan siyah ve beyaz iki balık, altında YVYÇAL'27 yazısı" width="400" height="400" loading="lazy"></div>
   </div>
 </section>
 
-<section class="section dark" id="komiteler" aria-labelledby="kom-title" data-show="committees">
-  <div class="wrap">
-    <p class="eyebrow reveal">Komiteler</p>
-    <h2 id="kom-title" class="reveal" data-script="denge"><span data-committee-count>7</span> komite, <span data-committee-count>7</span> ikilik</h2>
-    <p class="intro reveal">5 genel komite ve 2 kriz komitesi. Moderatör başvurusunda seçtiğin komiteye göre sorular değişir: kriminolojide bir dava yorumlarsın, tarihte iki çelişkili kaynağı karşılaştırırsın, kriz komitesinde ilk güncellemelerini yazarsın.</p>
-    <div class="grid" id="committee-grid"></div>
-  </div>
-</section>
-
 <section class="section dark" id="basvuru" aria-labelledby="bas-title">
   <div class="wrap">
-    <p class="eyebrow reveal">Akademi</p>
+    <p class="eyebrow reveal">Akademi · Ekip</p>
     <h2 id="bas-title" class="reveal" data-script="yang">Başvurular</h2>
     <div class="tracks">
       <article class="track light reveal" data-app="moderator">
@@ -167,6 +159,13 @@ index_body = f"""<main id="main">
         <p class="muted">Moderatörlerin yanında araştırma yapar, oturum raporlarını ve tutanakları hazırlar.</p>
         <ul><li>İletişim bilgileri</li><li>Motivasyon mektubu</li><li>Komite tercihleri</li><li>Deneyimliysen bir rapor örneği</li></ul>
         <a class="btn ghost" href="akas.html" data-track="track_akas">AKAS başvurusu <span class="arrow">→</span></a>
+      </article>
+      <article class="track reveal" data-app="ekip">
+        <p class="eyebrow">Perde arkası</p>
+        <h3>Ekip</h3>
+        <p class="muted">Organizasyon, Saha & Güvenlik, PR, Press, Finans, İnsan Kaynakları ve IT departmanlarında çalıştayı birlikte kuralım.</p>
+        <ul><li>İletişim bilgileri</li><li>Departman tercihi (1. ve 2.)</li><li>Departmana özel 2–3 soru</li><li>Haftalık zaman ve deneyim</li></ul>
+        <a class="btn ghost" href="ekip-basvuru.html" data-track="track_ekip">Ekip başvurusu <span class="arrow">→</span></a>
       </article>
       <article class="track reveal" data-app="delege" hidden>
         <p class="eyebrow">Masadaki ses</p>
@@ -219,6 +218,15 @@ page("index.html", f"{NAME} · Akademi Başvuruları",
      index_body, cls="page-home", scripts_extra=index_extra_js,
      head_extra=f'<script type="application/ld+json">{json.dumps(JSONLD, ensure_ascii=False)}</script>')
 
+KOMSEC = """<section class="section dark" id="komiteler" aria-labelledby="kom-title" data-show="committees">
+  <div class="wrap">
+    <p class="eyebrow reveal">Komiteler</p>
+    <h2 id="kom-title" class="reveal" data-script="denge"><span data-committee-count>7</span> komite, <span data-committee-count>7</span> ikilik</h2>
+    <p class="intro reveal">5 genel komite ve 2 kriz komitesi. Her komitenin kendi ikiliği var; moderatör başvurusunda sorular seçtiğin komiteye göre değişir: kriminolojide bir dava yorumlarsın, tarihte iki çelişkili kaynağı karşılaştırırsın, kriz komitesinde ilk güncellemelerini yazarsın.</p>
+    <div class="grid" id="committee-grid"></div>
+  </div>
+</section>
+"""
 # ---------------- formlar ----------------
 def form_page(path, kind, title, h1, lead, desc, eyebrow="Akademi Başvurusu · 2027"):
     body = f"""<main id="main" class="form-shell">
@@ -247,6 +255,21 @@ form_page("delege.html", "delege", f"Delege Başvurusu · {NAME}", "Delege <em s
           "Yin ve Yang Çalıştayı 2027 delege başvuru formu: Kriminoloji, Psikoloji, Teoloji, Sanat ve Edebiyat, Tarih ve Odyssey, Hannibal kriz komiteleri.",
           eyebrow="Delege Başvurusu · 2027")
 
+form_page("ekip-basvuru.html", "ekip", f"Ekip Başvurusu · {NAME}", "Ekip <em style='font-weight:400'>Başvurusu</em>",
+          "Organizasyon ekibine katıl: departmanını seç, ona özel soruları yanıtla. Yaklaşık 15 dakika; yazdıkların otomatik taslak kaydedilir.",
+          "Yin ve Yang Çalıştayı 2027 ekip alımı: Organizasyon, Saha & Güvenlik, Halkla İlişkiler (PR), Press, Finans, İnsan Kaynakları ve IT departmanları.",
+          eyebrow="Ekip Başvurusu · 2027")
+
+# ---------------- komiteler ----------------
+kom_body = """<main id="main">
+""" + KOMSEC.replace('<section class="section dark" id="komiteler"', '<section class="section dark kom-page" id="komiteler"').replace('<h2 id="kom-title"', '<h1 id="kom-title"').replace('</span> ikilik</h2>', '</span> ikilik</h1>') + """
+<section class="section dark" aria-label="Başvuru"><div class="wrap" style="text-align:center">
+  <p class="intro reveal" style="margin:0 auto 18px">Komiteni seçtin mi? Başvuru formunda komite tercihini yaparken buraya dönüp detaylara bakabilirsin.</p>
+  <div class="cta-row" style="justify-content:center"><a class="btn" href="moderator.html" data-app="moderator">Moderatör başvurusu <span class="arrow">→</span></a><a class="btn ghost" href="akas.html" data-app="akas">AKAS başvurusu</a><a class="btn ghost" href="delege.html" data-app="delege" hidden>Delege başvurusu</a></div>
+</div></section>
+</main>"""
+page("komiteler.html", f"Komiteler · {NAME}", "Yin ve Yang Çalıştayı 2027 komiteleri: Kriminoloji, Psikoloji, Teoloji, Sanat ve Edebiyat, Tarih ve Odyssey, Hannibal kriz komiteleri.", kom_body, cls="page-home page-kom", active="komiteler")
+
 # ---------------- teşekkürler ----------------
 thanks = """<main id="main" class="center-page">
   <div>
@@ -266,7 +289,8 @@ thanks = """<main id="main" class="center-page">
  if(p.get("demo"))document.getElementById("demo-note").hidden=false;
  var o=document.getElementById("other"); if(t==="akas"){o.href="moderator.html";o.textContent="Moderatörlüğe de başvur";}
  if(t==="moderator")document.getElementById("thanks-text").textContent="Moderatör başvurunu aldık. Komite sorularına verdiğin yanıtlar kurulumuz tarafından okunacak; sonuçları e-posta adresine göndereceğiz.";
- if(t==="delege"){document.getElementById("thanks-text").textContent="Delege başvurunu aldık. Komite yerleşimin ve sonraki adımlar e-posta adresine gönderilecek.";o.href="index.html#komiteler";o.textContent="Komiteleri incele";}
+ if(t==="ekip"){document.getElementById("thanks-text").textContent="Ekip başvurunu aldık. Departman başkanı başvurunu okuyacak; kısa bir tanışma görüşmesi için e-posta adresine dönüş yapılacak.";o.href="ekip.html";o.textContent="Ekibi tanı";}
+ if(t==="delege"){document.getElementById("thanks-text").textContent="Delege başvurunu aldık. Komite yerleşimin ve sonraki adımlar e-posta adresine gönderilecek.";o.href="komiteler.html";o.textContent="Komiteleri incele";}
  var k=p.get("kod"); if(k&&window.YYCode&&YYCode.isValid(k)){var b=document.getElementById("thanks-code");b.hidden=false;b.querySelector(".tc-svg").innerHTML=YYCode.svg(k,{size:180})+'<div class="tc-num">'+YYCode.format(k)+'</div>';}
 })();
 </script>"""
@@ -389,7 +413,7 @@ page("ekip.html", f"Ekip & Takvim · {NAME}", "Yin ve Yang Çalıştayı 2027 or
 
 # ---------------- robots, sitemap, manifest ----------------
 (ROOT / "robots.txt").write_text(f"User-agent: *\nAllow: /\nDisallow: /tesekkurler.html\nDisallow: /404.html\nDisallow: /admin.html\nDisallow: /panel.html\nDisallow: /kimlik.html\n\nSitemap: {SITE}/sitemap.xml\n", encoding="utf-8")
-urls = [("", "1.0", "weekly"), ("moderator.html", "0.9", "weekly"), ("akas.html", "0.9", "weekly"), ("delege.html", "0.9", "weekly"), ("ekip.html", "0.6", "weekly"), ("fotograflar.html", "0.5", "weekly"), ("gizlilik.html", "0.3", "yearly"), ("kosullar.html", "0.3", "yearly")]
+urls = [("", "1.0", "weekly"), ("moderator.html", "0.9", "weekly"), ("akas.html", "0.9", "weekly"), ("delege.html", "0.9", "weekly"), ("komiteler.html", "0.9", "weekly"), ("ekip-basvuru.html", "0.8", "weekly"), ("ekip.html", "0.6", "weekly"), ("fotograflar.html", "0.5", "weekly"), ("gizlilik.html", "0.3", "yearly"), ("kosullar.html", "0.3", "yearly")]
 sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(
     f"  <url><loc>{SITE}/{u}</loc><lastmod>{TODAY}</lastmod><changefreq>{f}</changefreq><priority>{p}</priority></url>\n" for u, p, f in urls) + "</urlset>\n"
 (ROOT / "sitemap.xml").write_text(sm, encoding="utf-8")

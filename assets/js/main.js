@@ -141,9 +141,10 @@
   function committees() {
     var g = $("#committee-grid"); if (!g || !C.committees) return;
     var card = function (c, i, label) {
-      return '<article class="card reveal' + (c.crisis ? " crisis" : "") + '"><div class="num">' + label + ' ' + String(i + 1).padStart(2, "0") + '</div>' +
+      return '<article class="card reveal' + (c.crisis ? " crisis" : "") + '" id="' + esc(c.id) + '" tabindex="-1"><div class="num">' + label + ' ' + String(i + 1).padStart(2, "0") + '</div>' +
         '<h3>' + esc(c.name) + '</h3><div class="pair"><span>' + esc(c.duality[0]) + '</span><span>' + esc(c.duality[1]) + '</span></div>' +
-        '<p>' + esc(c.desc) + '</p><a class="apply" href="moderator.html?komite=' + encodeURIComponent(c.id) + '" aria-label="' + esc(c.name) + ' komitesine moderatör olarak başvur">Bu komiteye başvur <span aria-hidden="true">→</span></a></article>';
+        '<p>' + esc(c.desc) + '</p><a class="apply" href="moderator.html?komite=' + encodeURIComponent(c.id) + '" aria-label="' + esc(c.name) + ' komitesine moderatör olarak başvur">Moderatör ol <span aria-hidden="true">→</span></a>' +
+        '<a class="apply" data-app-link="delege" href="delege.html?komite=' + encodeURIComponent(c.id) + '">Delege ol <span aria-hidden="true">→</span></a></article>';
     };
     var reg = C.committees.filter(function (c) { return !c.crisis; }), cri = C.committees.filter(function (c) { return c.crisis; });
     g.innerHTML = reg.map(function (c, i) { return card(c, i, "KOMİTE"); }).join("");
@@ -155,6 +156,13 @@
       g.parentNode.insertBefore(wrap, g.nextSibling);
     }
     $$("[data-committee-count]").forEach(function (el) { el.textContent = C.committees.length; });
+    var focusHash = function () {
+      var id = decodeURIComponent(location.hash.slice(1)), el = id && document.getElementById(id);
+      if (!el || !el.classList.contains("card")) return;
+      $$(".card.target").forEach(function (x) { x.classList.remove("target"); });
+      el.classList.add("in", "target"); setTimeout(function () { el.scrollIntoView({ block: "center" }); el.focus({ preventScroll: true }); }, 60);
+    };
+    focusHash(); window.addEventListener("hashchange", focusHash);
   }
   function timeline() {
     var t = $("#timeline"); if (!t || !C.timeline) return;
@@ -278,12 +286,30 @@
       $$("[data-app-link]").forEach(function (el) { el.hidden = !apps[el.getAttribute("data-app-link")]; });
       var showC = st.showCommittees !== false || !!apps.delege;
       $$('[data-show="committees"]').forEach(function (el) { el.hidden = !showC; });
-      $$('a[href$="#komiteler"]').forEach(function (a) { a.hidden = !showC; });
+      $$('a[href$="komiteler.html"]').forEach(function (a) { a.hidden = !showC; });
       var anyOpen = apps.moderator !== false || apps.akas !== false || !!apps.delege;
       $$(".status-pill").forEach(function (p) { p.innerHTML = anyOpen ? "<i></i> " + (apps.delege ? "Delege başvuruları açık" : "Akademi başvuruları açık") : "<i style='animation:none;opacity:.4'></i> Başvurular şu an kapalı"; });
     });
   }
   /* ---------- "Çok yakında" (Oyun) ---------- */
+  /* ---------- BumperMedia tanıtım bildirimi: 7. sn gelir, 10 sn kalır ---------- */
+  function promo() {
+    if (document.body.classList.contains("page-panel")) return;
+    try { if (sessionStorage.getItem("yy-promo")) return; } catch (e) {}
+    setTimeout(function () {
+      var el = document.createElement("aside");
+      el.className = "promo"; el.setAttribute("role", "status");
+      el.innerHTML = '<img src="' + (document.documentElement.getAttribute("data-root") || "") + 'assets/img/bumpermedia.png" alt="" width="44" height="44">' +
+        '<a class="promo-txt" href="https://www.bumperapi.online/" target="_blank" rel="noopener" data-track="promo_bumper"><b>Etkinliğin için site mi lazım?</b><span>BumperMedia\'ya yaz · bumperapi.online ↗</span></a>' +
+        '<button type="button" class="promo-x" aria-label="Kapat">×</button>';
+      document.body.appendChild(el);
+      try { sessionStorage.setItem("yy-promo", "1"); } catch (e) {}
+      requestAnimationFrame(function () { el.classList.add("on"); });
+      var close = function () { el.classList.remove("on"); setTimeout(function () { el.remove(); }, 450); };
+      var t = setTimeout(close, 10000);
+      el.querySelector(".promo-x").onclick = function () { clearTimeout(t); close(); };
+    }, 7000);
+  }
   function soon() {
     var old = $(".soon"); if (old) old.remove();
     var t = document.createElement("div"); t.className = "soon"; t.setAttribute("role", "status");
@@ -294,7 +320,7 @@
 
   document.addEventListener("DOMContentLoaded", function () {
     showInstallEntries(); maybeToast(); applySettings();
-    buildBackground(); header(); richContact(); contact(); committees(); timeline(); countdown(); reveal(); mobileCta(); cookies();
+    buildBackground(); header(); richContact(); contact(); committees(); timeline(); countdown(); reveal(); mobileCta(); cookies(); promo();
     $$("[data-track]").forEach(function (a) { a.addEventListener("click", function () { YYtrack("cta_click", { cta: a.getAttribute("data-track") }); }); });
   });
 })();
