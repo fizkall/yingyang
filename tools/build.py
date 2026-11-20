@@ -30,7 +30,7 @@ def head(path, title, desc, root="", noindex=False, extra=""):
 <meta property="og:image" content="{SITE}/og-image.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Yin ve Yang Çalıştayı 2027 logosu ve mürekkep girdabı">
+<meta property="og:image:alt" content="Yin ve Yang Çalıştayı 2027 logosu: girdabın ortasında YİNG ve kırmızı Yang yazısı">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{title}">
 <meta name="twitter:description" content="{desc}">
@@ -137,7 +137,7 @@ index_body = f"""<main id="main">
       <p style="margin:18px 0 0"><a class="btn sm ghost" href="komiteler.html" data-track="tema_komiteler">7 komiteyi incele <span class="arrow">→</span></a></p>
       <div class="duo"><div><b>Yin</b><span>sorgulayan, içe dönen, gölgeye bakan</span></div><div><b>Yang</b><span>savunan, harekete geçen, ışığa çıkan</span></div></div>
     </div>
-    <div class="reveal"><img class="logo-disc" src="assets/img/logo-400.webp" alt="Yin ve Yang Çalıştayı 2027 logosu: mürekkep dairesi içinde birbirine dolanan siyah ve beyaz iki balık, altında YVYÇAL'27 yazısı" width="400" height="400" loading="lazy"></div>
+    <div class="reveal"><img class="logo-disc" src="assets/img/logo-400.webp" alt="Yin ve Yang Çalıştayı 2027 logosu: siyah mürekkep girdabının ortasında krem renkli YİNG yazısı ve üzerine kırmızı el yazısıyla Yang" width="400" height="400" loading="lazy"></div>
   </div>
 </section>
 
