@@ -86,7 +86,7 @@ def footer(root=""):
       <a href="{root}moderator.html">Moderatör</a><a href="{root}akas.html">AKAS</a><a href="{root}ekip-basvuru.html" data-app-link="ekip">Ekip (organizasyon)</a><a href="{root}delege.html" data-app-link="delege">Delege</a><a href="{root}kimlik.html">Dijital kimliğim</a>
     </nav>
     <nav aria-label="Yasal"><h3>Yasal</h3>
-      <a href="{root}gizlilik.html">Gizlilik Politikası & KVKK</a><a href="{root}kosullar.html">Kullanım Koşulları</a><a href="#" onclick="YYresetCookies();return false;">Çerez Ayarları</a>
+      <a href="{root}gizlilik.html">Gizlilik Politikası & KVKK</a><a href="{root}kosullar.html">Kullanım Koşulları</a><a href="{root}sorumluluk.html">Bumper Media Sorumluluk Sınırı</a><a href="#" onclick="YYresetCookies();return false;">Çerez Ayarları</a>
     </nav>
   </div>
   <div class="wrap foot-bar">
@@ -315,6 +315,7 @@ priv = """<main id="main" class="prose"><div class="panel">
 <p>Bu metin, 6698 sayılı Kişisel Verilerin Korunması Kanunu (“KVKK”) uyarınca, <b data-yy="organizer"></b> (“Düzenleme Kurulu”) tarafından Yin ve Yang Çalıştayı 2027 Akademi başvuruları kapsamında işlenen kişisel verilere ilişkin olarak seni bilgilendirmek amacıyla hazırlanmıştır.</p>
 <h2>1. Veri sorumlusu</h2>
 <p><span data-yy="organizer"></span><span data-yy-box> · <span data-yy="address"></span></span><br>E-posta: <a data-yy="email" href="#"></a></p>
+<p class="muted">Sitenin alan adı ve teknik altyapısı Bumper Media tarafından sağlanır; Bumper Media veri sorumlusu değildir. Ayrıntılar: <a href="sorumluluk.html">Bumper Media Sorumluluk Sınırı</a>.</p>
 <h2>2. İşlenen kişisel veriler</h2>
 <ul><li><b>Kimlik ve iletişim:</b> ad soyad, doğum tarihi, e-posta, telefon, şehir, Instagram kullanıcı adı (isteğe bağlı).</li>
 <li><b>Eğitim:</b> okul / üniversite ve sınıf bilgisi.</li>
@@ -339,6 +340,42 @@ priv = """<main id="main" class="prose"><div class="panel">
 <p><a href="#" onclick="YYresetCookies();return false;">Çerez tercihlerini değiştir</a></p>
 </div></main>"""
 page("gizlilik.html", f"Gizlilik Politikası & KVKK · {NAME}", "Yin ve Yang Çalıştayı 2027 Akademi başvurularında kişisel verilerin nasıl işlendiğine dair KVKK aydınlatma metni ve çerez politikası.", priv)
+
+# ---------------- Bumper Media sorumluluk sınırı ----------------
+resp = """<main id="main" class="prose"><div class="panel">
+<p class="eyebrow">Yasal</p>
+<h1>Kişisel Verilerin Korunması ve Sorumluluk Sınırı Hakkında Aydınlatma Metni</h1>
+<p class="muted">Son güncelleme: """ + TODAY + """</p>
+<h2>1. Tarafların konumu ve veri sorumlusu ayrımı</h2>
+<p>İşbu web sitesinin (yvycal.online) alan adı (domain) ve teknik altyapı/geliştirme süreçleri <b>Bumper Media</b> bünyesinde yürütülmektedir. Ancak Yin ve Yang Çalıştayı 2027 (“Çalıştay”) adı altında yürütülen tüm faaliyetler, başvuru ve ekip alım süreçleri, form/başvuru toplama işlemleri, katılımcı ve saha (giriş, ikram, fotoğraf) süreçleri, içerik üretimi ve harici iletişim gruplarının yönetimi; Çalıştay düzenleme kurulu ve yönetim ekibi (“Yönetim Tarafı / Veri Sorumlusu”) tarafından bağımsız olarak yürütülmektedir.</p>
+<p>Bumper Media; yalnızca teknik altyapı ve geliştirme desteği sağlamakta olup, Yönetim Tarafı'nın karar alma, başvuru değerlendirme, katılımcı/ekip üyesi ekleme, yetki verme, grup açma/yönetme, veri toplama ve çalıştay içi iletişim süreçlerinde herhangi bir idari, hukuki veya operasyonel yetkiye, kontrol gücüne veya “Veri Sorumlusu” sıfatına sahip değildir.</p>
+<h2>2. İşlenen kişisel veriler</h2>
+<p>Yönetim Tarafı'nca yürütülen süreçler ve web sitesi kullanımı kapsamında aşağıdaki kişisel veriler işlenebilmektedir:</p>
+<ul><li><b>Kimlik bilgileri:</b> Ad, soyad, yaş/doğum tarihi bilgisi.</li>
+<li><b>İletişim bilgileri:</b> E-posta adresi, telefon numarası, sosyal medya veya mesajlaşma platformu kullanıcı adları.</li>
+<li><b>Eğitim / çalıştay bilgileri:</b> Okul/kurum bilgisi, komite ve departman tercihleri, başvuru formlarında beyan edilen yetkinlik, deneyim ve ilgi alanı bilgileri.</li>
+<li><b>Etkinlik bilgileri:</b> Katılımcı kodu, giriş/çıkış kayıtları, ikram kullanım kayıtları, etkinlik fotoğrafları.</li>
+<li><b>İşlem güvenliği ve teknik veriler:</b> Web sitesi erişim kayıtları (log), IP adresi, cihaz ve tarayıcı bilgileri.</li></ul>
+<h2>3. Kişisel verilerin işlenme amaçları</h2>
+<p>Toplanan kişisel veriler; 6698 sayılı Kişisel Verilerin Korunması Kanunu (“KVKK”) kapsamında aşağıdaki amaçlarla işlenmektedir:</p>
+<ul><li>Yin ve Yang Çalıştayı moderatör, AKAS, delege ve ekip başvurularının değerlendirilmesi ve yürütülmesi,</li>
+<li>Çalıştay günlerinde giriş, ikram ve güvenlik süreçlerinin yürütülmesi,</li>
+<li>Katılımcılarla iletişim kurulması, duyuru ve bilgilendirmelerin iletilmesi,</li>
+<li>Web sitesinin teknik güvenliğinin sağlanması, sistem hatalarının giderilmesi ve bilgi güvenliği süreçlerinin yürütülmesi,</li>
+<li>Yetkili kamu kurum ve kuruluşlarının hukuka uygun taleplerinin karşılanması.</li></ul>
+<h2>4. Harici mesajlaşma grupları ve 18 yaş altı katılımcılara ilişkin sorumluluk sınırı</h2>
+<p>Yönetim Tarafı veya üçüncü kişiler tarafından oluşturulan WhatsApp, Discord, Telegram ve benzeri harici mesajlaşma gruplarında yapılan paylaşımlar; grup üyelerinin telefon numaralarının, kimlik bilgilerinin veya mesaj içeriklerinin üçüncü kişilerce görüntülenmesi, kopyalanması, ifşa edilmesi ya da açık veriye dönüştürülmesi tamamen ilgili grubu kuran ve yöneten Yönetim Tarafı'nın sorumluluğundadır.</p>
+<p>Alan adının veya teknik altyapının Bumper Media tarafından sağlanmış olması; site dışı platformlarda gerçekleşen hiçbir iletişim, veri sızıntısı, kişisel anlaşmazlık veya hukuka aykırı eylemden dolayı Bumper Media'nın muhatap veya sorumlu tutulabileceği anlamına gelmez.</p>
+<p>Süreçlere dahil olan veya başvuru formu dolduran kişilerin 18 yaşından küçük olması hâlinde; ilgili mevzuat kapsamında veli/vasi onaylarının alınması ve bu kişilere ait kişisel verilerin korunması münhasıran Yönetim Tarafı'nın yükümlülüğündedir.</p>
+<h2>5. Kişisel verilerin toplanma yöntemi ve hukuki sebebi</h2>
+<p>Kişisel veriler; yvycal.online üzerindeki formlar ve paneller, Yönetim Tarafı'na ait harici başvuru formları ve elektronik iletişim kanalları aracılığıyla otomatik veya kısmen otomatik yollarla toplanmaktadır. Bu veriler; KVKK'nın 5. maddesinde yer alan “ilgili kişinin temel hak ve özgürlüklerine zarar vermemek kaydıyla veri sorumlusunun meşru menfaatleri için veri işlenmesinin zorunlu olması”, “bir hakkın tesisi, kullanılması veya korunması için veri işlemenin zorunlu olması” ve gerekli hâllerde “ilgili kişinin (veya 18 yaş altı kişilerde veli/vasisinin) açık rızası” hukuki sebeplerine dayanılarak işlenmektedir.</p>
+<h2>6. Kişisel verilerin aktarılması, yayını durdurma ve rücu hakkı</h2>
+<p>Kişisel veriler, kural olarak açık rıza olmaksızın üçüncü kişilere aktarılmaz; ancak yasal zorunluluk hâllerinde yetkili kamu kurum ve kuruluşları ile paylaşılabilir. Bumper Media, KVKK'ya veya yürürlükteki mevzuata aykırı bir veri işleme, grup/üye ihlali ya da güvenlik riski tespit etmesi hâlinde, hukuki güvenliği korumak amacıyla yvycal.online yayınını durdurma, içeriği kaldırma veya teknik erişimi kısıtlama hakkını saklı tutar. Yönetim Tarafı'nın eylem veya ihmalleri nedeniyle Bumper Media'ya yöneltilebilecek her türlü idari yaptırım, şikâyet, dava ve masraftan dolayı Yönetim Tarafı'na rücu etme hakkı saklıdır.</p>
+<h2>7. İlgili kişinin KVKK'nın 11. maddesi kapsamındaki hakları</h2>
+<p>KVKK'nın 11. maddesi uyarınca veri sahipleri; kişisel verilerinin işlenip işlenmediğini öğrenme, işlenmişse bilgi talep etme, işlenme amacını öğrenme, aktarıldığı üçüncü kişileri bilme, eksik/yanlış işlenmişse düzeltilmesini isteme, silinmesini veya yok edilmesini isteme, kanuna aykırı işleme nedeniyle zararın giderilmesini talep etme gibi haklara sahiptir. Bu kapsamdaki başvurular, Veri Sorumlusu sıfatını haiz Yin ve Yang Çalıştayı yönetim ekibinin resmi iletişim kanalları (<a data-yy="email" href="#"></a>) üzerinden yazılı olarak iletilebilir.</p>
+<p class="muted">Bkz. <a href="gizlilik.html">Gizlilik Politikası & KVKK</a> · <a href="kosullar.html">Kullanım Koşulları</a></p>
+</div></main>"""
+page("sorumluluk.html", f"Bumper Media Sorumluluk Sınırı · {NAME}", "Yin ve Yang Çalıştayı 2027 web sitesinde Bumper Media'nın teknik altyapı sağlayıcı rolü, veri sorumlusu ayrımı ve sorumluluk sınırı hakkında aydınlatma metni.", resp)
 
 terms = """<main id="main" class="prose"><div class="panel">
 <p class="eyebrow">Yasal</p>
@@ -413,7 +450,7 @@ page("ekip.html", f"Ekip & Takvim · {NAME}", "Yin ve Yang Çalıştayı 2027 or
 
 # ---------------- robots, sitemap, manifest ----------------
 (ROOT / "robots.txt").write_text(f"User-agent: *\nAllow: /\nDisallow: /tesekkurler.html\nDisallow: /404.html\nDisallow: /admin.html\nDisallow: /panel.html\nDisallow: /kimlik.html\n\nSitemap: {SITE}/sitemap.xml\n", encoding="utf-8")
-urls = [("", "1.0", "weekly"), ("moderator.html", "0.9", "weekly"), ("akas.html", "0.9", "weekly"), ("delege.html", "0.9", "weekly"), ("komiteler.html", "0.9", "weekly"), ("ekip-basvuru.html", "0.8", "weekly"), ("ekip.html", "0.6", "weekly"), ("fotograflar.html", "0.5", "weekly"), ("gizlilik.html", "0.3", "yearly"), ("kosullar.html", "0.3", "yearly")]
+urls = [("", "1.0", "weekly"), ("moderator.html", "0.9", "weekly"), ("akas.html", "0.9", "weekly"), ("delege.html", "0.9", "weekly"), ("komiteler.html", "0.9", "weekly"), ("ekip-basvuru.html", "0.8", "weekly"), ("ekip.html", "0.6", "weekly"), ("fotograflar.html", "0.5", "weekly"), ("gizlilik.html", "0.3", "yearly"), ("kosullar.html", "0.3", "yearly"), ("sorumluluk.html", "0.3", "yearly")]
 sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(
     f"  <url><loc>{SITE}/{u}</loc><lastmod>{TODAY}</lastmod><changefreq>{f}</changefreq><priority>{p}</priority></url>\n" for u, p, f in urls) + "</urlset>\n"
 (ROOT / "sitemap.xml").write_text(sm, encoding="utf-8")
