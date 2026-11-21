@@ -111,10 +111,11 @@ window.YY = {
       ]
     },
     {
-      id: "press", name: "Press", tag: "Fotoğraf · video · sosyal medya",
-      desc: "Fotoğraf, video, sosyal medya içerikleri ve tasarım.",
+      id: "press", name: "Press", tag: "Kamera · fotoğraf · video çekimi",
+      desc: "Çalıştay boyunca fotoğraf ve video çekimi; oturumların, anların ve ekibin kayda alınması.",
       questions: [
-        { id: "q1", type: "textarea", min: 100, max: 1500, label: "Çalıştayı tanıtmak için hazırlayacağın bir Instagram içeriği fikrini anlat: format, mesaj ve görsel dil." }
+        { id: "q1", type: "textarea", min: 100, max: 1500, label: "Hangi kamera / ekipmanla çekim yapıyorsun? Kalabalık ve loş bir salonda konuşmacıyı ve salonu çekerken nelere dikkat edersin?" },
+        { id: "q2", type: "url", required: false, label: "Çektiğin fotoğraf / videolardan örnekler (portfolyo, Instagram, Drive linki)", help: "İsteğe bağlı ama çok faydalı." }
       ]
     },
     {
