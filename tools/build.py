@@ -164,7 +164,7 @@ index_body = f"""<main id="main">
         <p class="eyebrow">Perde arkası</p>
         <h3>Ekip</h3>
         <p class="muted">Organizasyon, Saha & Güvenlik, PR, Press, Finans, İnsan Kaynakları ve IT departmanlarında çalıştayı birlikte kuralım.</p>
-        <ul><li>İletişim bilgileri</li><li>Departman tercihi (1. ve 2.)</li><li>Departmana özel 2–3 soru</li><li>Haftalık zaman ve deneyim</li></ul>
+        <ul><li>İletişim bilgileri</li><li>Departman tercihi</li><li>Departmana ait deneyimlerin</li><li>Motivasyonun: seni neden ekibimize alalım?</li></ul>
         <a class="btn ghost" href="ekip-basvuru.html" data-track="track_ekip">Ekip başvurusu <span class="arrow">→</span></a>
       </article>
       <article class="track reveal" data-app="delege" hidden>
@@ -256,7 +256,7 @@ form_page("delege.html", "delege", f"Delege Başvurusu · {NAME}", "Delege <em s
           eyebrow="Delege Başvurusu · 2027")
 
 form_page("ekip-basvuru.html", "ekip", f"Ekip Başvurusu · {NAME}", "Ekip <em style='font-weight:400'>Başvurusu</em>",
-          "Organizasyon ekibine katıl: departmanını seç, ona özel soruları yanıtla. Yaklaşık 15 dakika; yazdıkların otomatik taslak kaydedilir.",
+          "Organizasyon ekibine katıl: departmanını seç, deneyimlerini ve motivasyonunu anlat. Yaklaşık 10 dakika; yazdıkların otomatik taslak kaydedilir.",
           "Yin ve Yang Çalıştayı 2027 ekip alımı: Organizasyon, Saha & Güvenlik, Halkla İlişkiler (PR), Press, Finans, İnsan Kaynakları ve IT departmanları.",
           eyebrow="Ekip Başvurusu · 2027")
 

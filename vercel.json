@@ -19,16 +19,6 @@
       "source": "/delege.html",
       "destination": "/yakinda.html?k=basvuru",
       "permanent": false
-    },
-    {
-      "source": "/ekip-basvuru.html",
-      "destination": "/yakinda.html?k=basvuru",
-      "permanent": false
-    },
-    {
-      "source": "/tesekkurler.html",
-      "destination": "/yakinda.html?k=basvuru",
-      "permanent": false
     }
   ],
   "headers": [

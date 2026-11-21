@@ -50,15 +50,12 @@
       title: "Ekip Başvurusu", code: "E",
       steps: function () {
         return [contactStep(),
-          { id: "departman", title: "Departman", short: "Departman", sub: "Hangi ekipte görev almak istiyorsun? Seçtiğin departmana göre bir sonraki adımdaki sorular değişir.", fields: [
-            { id: "departman", label: "Birinci tercih departman", type: "department", required: true },
+          { id: "departman", title: "Departman", short: "Departman", sub: "Hangi ekipte görev almak istiyorsun? Deneyimlerini ve motivasyonunu anlat; seçimde bu iki yanıt belirleyici olacak.", fields: [
+            { id: "departman", label: "Başvurduğun departman", type: "department", required: true },
             { id: "departman2", label: "İkinci tercih", type: "select", options: (C.teamDepartments || []).map(function (d) { return d.name; }), half: true, help: "İsteğe bağlı. Birinci tercihinle aynı olamaz.", check: "notSameDept" },
-            { id: "ekipDeneyim", label: "Daha önce bir etkinlik / organizasyon ekibinde görev aldın mı?", type: "select", options: ["Hayır, ilk deneyimim olacak", "1–2 kez", "3 ve üzeri"], required: true, half: true },
-            { id: "ekipDeneyimDetay", label: "Görev aldığın etkinlikler", type: "textarea", max: 1200, small: true, help: "Varsa etkinlik adı, yıl ve görevin." },
-            { id: "ekipNeden", label: "Neden bu departman?", type: "textarea", required: true, min: 150, max: 1500, help: "Bu ekipte neler yapmak istiyorsun, hangi becerilerini getiriyorsun?" },
-            { id: "ekipZaman", label: "Hazırlık sürecinde haftada ne kadar zaman ayırabilirsin?", type: "select", options: ["2 saatten az", "2–5 saat", "5–10 saat", "10 saatten fazla"], required: true, half: true }
+            { id: "ekipDeneyim", label: "Başvuracağın departmana ait deneyimlerin", type: "textarea", required: true, min: 100, max: 2000, help: "Bu alanda daha önce neler yaptın? Görev aldığın etkinlikler, ekipler, projeler, becerilerin… İlk deneyiminse bunu ve kendini nasıl hazırladığını yaz." },
+            { id: "ekipNeden", label: "Ekibimize katılmak için motivasyonun nedir? Seni neden ekibimize alalım?", type: "textarea", required: true, min: 150, max: 2000, help: "Bu ekipte neler yapmak istiyorsun, ekibe ne katarsın?" }
           ] },
-          { id: "sorular", title: "Departman Soruları", short: "Sorular", sub: "Bu sorular seçtiğin departmana özel. Kısa ve net yanıtlar yeterli.", dynamic: "department" },
           finalStep()
         ];
       }

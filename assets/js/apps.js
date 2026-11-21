@@ -11,7 +11,7 @@
   var ST_CLASS = { "Yeni": "s-new", "İnceleniyor": "s-rev", "Kısa liste": "s-short", "Kabul": "s-ok", "Ret": "s-no" };
   var L = { name: "Ad Soyad", email: "E-posta", phone: "Telefon", school: "Okul / Üniversite", grade: "Sınıf", city: "Şehir", ig: "Instagram kullanıcı adı", birth: "Doğum tarihi",
     neden: "Neden moderatör olmak istiyorsun?", motiv: "Motivasyon mektubu", alt: "Alternatif tercih", modCount: "Daha önce kaç kez moderatörlük / komite başkanlığı yaptın?",
-    events: "Kaç çalıştay / konferansa katıldın?", interview: "Mülakat tercihin", dNeden: "Neden bu komite?", d2: "İkinci tercih", eNeden: "Neden bu departman?", eTime: "Hazırlık sürecinde haftada ne kadar zaman ayırabilirsin?", eExp: "Daha önce bir etkinlik / organizasyon ekibinde görev aldın mı?", dExp: "Daha önce kaç çalıştay / konferansa katıldın?", prefs: "Çalışmak istediğin komiteler", akasExp: "Daha önce AKAS, raportör ya da benzeri bir akademik görevde bulundun mu?", report: "Rapor örneği bağlantısı" };
+    events: "Kaç çalıştay / konferansa katıldın?", interview: "Mülakat tercihin", dNeden: "Neden bu komite?", d2: "İkinci tercih", eNeden: "Ekibimize katılmak için motivasyonun nedir? Seni neden ekibimize alalım?", eTime: "Hazırlık sürecinde haftada ne kadar zaman ayırabilirsin?", eExp: "Başvuracağın departmana ait deneyimlerin", dExp: "Daha önce kaç çalıştay / konferansa katıldın?", prefs: "Çalışmak istediğin komiteler", akasExp: "Daha önce AKAS, raportör ya da benzeri bir akademik görevde bulundun mu?", report: "Rapor örneği bağlantısı" };
   var HIDE = ["KVKK onayı", "Koşullar onayı", "katilim"];
 
   var A = C.auth || {}, demo = !window.YYfbReady, state = { items: [], section: null, status: "all", q: "", sort: "new", sheetUrl: "" }, F = null, ctx = {};
@@ -140,7 +140,6 @@
       c.push(["Ekip", "on"]); if (it.dept) c.push([it.dept, "on"]);
       if (f(it, L.d2)) c.push(["2. tercih: " + f(it, L.d2)]);
       if (f(it, L.eTime)) c.push(["Haftada " + f(it, L.eTime)]);
-      if (f(it, L.eExp)) c.push([f(it, L.eExp)]);
     } else if (it.type === "delege") {
       c.push(["Delege", "on"]); if (it.committee) c.push([it.committee, "on"]);
       if (f(it, L.d2)) c.push(["2. tercih: " + f(it, L.d2)]);
@@ -274,7 +273,7 @@
       n++;
     }
     (C.teamDepartments || []).forEach(function (dp, di) {
-      var fl2 = base(n).concat([["Birinci tercih departman", dp.name], [L.eExp, ["Hayır, ilk deneyimim olacak", "1–2 kez", "3 ve üzeri"][di % 3]], [L.eTime, ["2–5 saat", "5–10 saat"][di % 2]],
+      var fl2 = base(n).concat([["Birinci tercih departman", dp.name], [L.eExp, "Örnek yanıt: Okulumuzun bilim şenliğinde " + dp.name.toLocaleLowerCase("tr-TR") + " ekibinde görev aldım."],
         [L.eNeden, "Örnek yanıt: " + dp.name + " ekibinde " + dp.desc.toLocaleLowerCase("tr-TR") + " Bu alanda kendimi geliştirmek ve çalıştaya katkı vermek istiyorum."]]);
       dp.questions.forEach(function (q) { fl2.push([q.label, "Örnek yanıt — " + dp.name + " departmanına özel soru."]); });
       items.push({ ref: "YY27-E-ORN" + (n + 10), type: "ekip", dept: dp.name, committee: "", code: YYCode.generate(), when: fmtDate(new Date(now - n * 2.9e6)), status: st[(n + 2) % st.length], score: "", note: "", fields: fl2 });

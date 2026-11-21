@@ -100,7 +100,7 @@ Site bir PWA (`site.webmanifest` + `sw.js`). Menüde ve altbilgide "📲 Uygulam
 
 ## Ekip alımı ve komiteler (Kasım 2026)
 - **Departmanlar:** Genel Koordinasyon, Akademi, Delegasyon, Organizasyon, Saha & Güvenlik, İkram, Halkla İlişkiler (PR), Press, Finans, İnsan Kaynakları, IT (`config.js → departments`).
-- **Ekip başvurusu:** `ekip-basvuru.html` — alım yapılan departmanlar ve departmana özel sorular `config.js → teamDepartments` içinde. `?departman=it` gibi bir parametre ilgili departmanı seçili açar. Panelde *Ayarlar → Başvurular → Ekip* ile açılıp kapatılır.
+- **Ekip başvurusu:** `ekip-basvuru.html` — alım yapılan departmanlar `config.js → teamDepartments` içinde. Tüm departmanlarda aynı iki soru sorulur: departmana ait deneyimler ve motivasyon ("Seni neden ekibimize alalım?"). Bir departmana özel soru gerekirse `questions` dizisine eklenip formda "sorular" adımı geri açılabilir. `?departman=it` gibi bir parametre ilgili departmanı seçili açar. Panelde *Ayarlar → Başvurular → Ekip* ile açılıp kapatılır.
 - **Panel:** Ekip başvuruları her departman için ayrı bölümde görünür; departman kaptanları sadece kendi departmanlarının başvurularını görür.
 - **Komiteler:** artık ayrı bir sayfada (`komiteler.html`); her kartın bir bağlantısı var (`komiteler.html#hannibal`). Formlarda komite seçerken çıkan "Detaylar ↗" linki ilgili karta götürür.
 - **BumperMedia bildirimi:** Sitede 7. saniyede gelir, 10 saniye görünür; oturum başına bir kez gösterilir (panelde gösterilmez).
@@ -108,5 +108,5 @@ Site bir PWA (`site.webmanifest` + `sw.js`). Menüde ve altbilgide "📲 Uygulam
 - **Uygulama olarak ekle:** Sitenin en altında her sayfada sabit bir "Uygulama olarak ekle" çubuğu durur; site uygulama olarak açılmışsa ve panelde gösterilmez. Logo/ikon dosyaları önbellek yüzünden eski logo görünmesin diye `-v2` adıyla tutuluyor.
 
 ## ⏸ GEÇİCİ: Komiteler ve başvurular "Çok yakında" (21 Kasım 2026)
-Sadece **komiteler ve başvuru sayfaları** (komiteler, moderator, akas, delege, ekip-basvuru, tesekkurler) `vercel.json` içindeki geçici (307) yönlendirmelerle `yakinda.html`'e gidiyor; sitenin geri kalanı açık, site kodu değişmedi.
+Sadece **komiteler ve Akademi/delege başvuruları** (komiteler, moderator, akas, delege) — ekip başvurusu 22 Kasım'da açıldı — `vercel.json` içindeki geçici (307) yönlendirmelerle `yakinda.html`'e gidiyor; sitenin geri kalanı açık, site kodu değişmedi.
 **Açmak için:** `yakinda.html` ve `vercel.json` dosyalarını sil, push et.
