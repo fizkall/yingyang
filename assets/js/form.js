@@ -52,7 +52,6 @@
         return [contactStep(),
           { id: "departman", title: "Departman", short: "Departman", sub: "Hangi ekipte görev almak istiyorsun? Deneyimlerini ve motivasyonunu anlat; seçimde bu iki yanıt belirleyici olacak.", fields: [
             { id: "departman", label: "Başvurduğun departman", type: "department", required: true },
-            { id: "departman2", label: "İkinci tercih", type: "select", options: (C.teamDepartments || []).map(function (d) { return d.name; }), half: true, help: "İsteğe bağlı. Birinci tercihinle aynı olamaz.", check: "notSameDept" },
             { id: "ekipDeneyim", label: "Başvuracağın departmana ait deneyimlerin", type: "textarea", required: true, min: 100, max: 2000, help: "Bu alanda daha önce neler yaptın? Görev aldığın etkinlikler, ekipler, projeler, becerilerin… İlk deneyiminse bunu ve kendini nasıl hazırladığını yaz." },
             { id: "ekipNeden", label: "Ekibimize katılmak için motivasyonun nedir? Seni neden ekibimize alalım?", type: "textarea", required: true, min: 150, max: 2000, help: "Bu ekipte neler yapmak istiyorsun, ekibe ne katarsın?" }
           ] },
@@ -284,7 +283,7 @@
     var groups = [[0, [["Ad Soyad", val("adSoyad")], ["E-posta", val("eposta")], ["Telefon", val("telefon")], ["Okul", val("okul") + (val("sinif") ? " · " + val("sinif") : "")]]]];
     if (kind === "ekip") {
       var dd = deptById(val("departman"));
-      groups.push([1, [["Birinci tercih", dd ? dd.name : "—"], ["İkinci tercih", val("departman2") || "—"], ["Haftalık zaman", val("ekipZaman") || "—"]]]);
+      groups.push([1, [["Departman", dd ? dd.name : "—"]]]);
       var dq = steps[2].fields || [];
       groups.push([2, [["Departman soruları", dq.filter(function (f) { return val(f.id); }).length + " / " + dq.length + " yanıtlandı"]]]);
     } else if (kind === "delege") {

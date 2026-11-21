@@ -164,7 +164,7 @@ index_body = f"""<main id="main">
         <p class="eyebrow">Perde arkası</p>
         <h3>Ekip</h3>
         <p class="muted">Organizasyon, Saha & Güvenlik, PR, Press, Finans, İnsan Kaynakları ve IT departmanlarında çalıştayı birlikte kuralım.</p>
-        <ul><li>İletişim bilgileri</li><li>Departman tercihi</li><li>Departmana ait deneyimlerin</li><li>Motivasyonun: seni neden ekibimize alalım?</li></ul>
+        <ul><li>İletişim bilgileri</li><li>Departman seçimi</li><li>Departmana ait deneyimlerin</li><li>Motivasyonun: seni neden ekibimize alalım?</li></ul>
         <a class="btn ghost" href="ekip-basvuru.html" data-track="track_ekip">Ekip başvurusu <span class="arrow">→</span></a>
       </article>
       <article class="track reveal" data-app="delege" hidden>
