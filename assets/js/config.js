@@ -92,37 +92,51 @@ window.YY = {
     {
       id: "organizasyon", name: "Organizasyon", tag: "Mekân · program · lojistik",
       desc: "Mekân, program akışı, lojistik ve etkinlik günü koordinasyonu.",
-      questions: []
+      questions: [
+        { id: "q1", type: "textarea", min: 100, max: 1500, label: "Etkinlik günü program 30 dakika gecikti ve bir salon kullanılamaz hâle geldi. Akışı nasıl yeniden düzenlersin, kimlere nasıl haber verirsin?" }
+      ]
     },
     {
       id: "saha-guvenlik", name: "Saha & Güvenlik", tag: "Giriş · alan düzeni · güvenlik",
       desc: "Etkinlik günü giriş kontrolü, alan düzeni, katılımcı güvenliği ve saha iletişimi.",
-      questions: []
+      questions: [
+        { id: "q1", type: "textarea", min: 100, max: 1500, label: "Girişte kodu okunmayan ve listede adı görünmeyen bir katılımcı içeri girmek için ısrar ediyor. Nasıl davranırsın?" }
+      ]
     },
     {
       id: "pr", name: "Halkla İlişkiler (PR)", tag: "Sponsor · kurum · iletişim",
       desc: "Sponsorlar, okullar ve kurumlarla iletişim; çalıştayın dışarıya dönük yüzü.",
-      questions: []
+      questions: [
+        { id: "q1", type: "textarea", min: 100, max: 1500, label: "Çalıştaya sponsor ya da iş birliği için bir kuruma ilk mesajını nasıl yazarsın? Kısa bir örnek yaz." }
+      ]
     },
     {
       id: "press", name: "Press", tag: "Fotoğraf · video · sosyal medya",
       desc: "Fotoğraf, video, sosyal medya içerikleri ve tasarım.",
-      questions: []
+      questions: [
+        { id: "q1", type: "textarea", min: 100, max: 1500, label: "Çalıştayı tanıtmak için hazırlayacağın bir Instagram içeriği fikrini anlat: format, mesaj ve görsel dil." }
+      ]
     },
     {
       id: "finans", name: "Finans", tag: "Bütçe · sponsorluk · harcama",
       desc: "Bütçe planlama, sponsorluk gelirleri ve harcama takibi.",
-      questions: []
+      questions: [
+        { id: "q1", type: "textarea", min: 100, max: 1500, label: "Sınırlı bir bütçeyle ikram, basılı materyal ve dekor arasında nasıl önceliklendirme yaparsın? Harcamaları nasıl takip edersin?" }
+      ]
     },
     {
       id: "ik", name: "İnsan Kaynakları", tag: "Ekip · görev · motivasyon",
       desc: "Ekip alımları, görev dağılımı, ekip içi iletişim ve motivasyon.",
-      questions: []
+      questions: [
+        { id: "q1", type: "textarea", min: 100, max: 1500, label: "Ekipte görevini aksatan ve diğer üyelerle sürtüşme yaşayan bir arkadaşla nasıl bir görüşme yaparsın?" }
+      ]
     },
     {
       id: "it", name: "IT", tag: "Web · uygulama · teknik destek",
       desc: "Web sitesi, başvuru sistemi, saha uygulaması ve etkinlik günü teknik destek.",
-      questions: []
+      questions: [
+        { id: "q1", type: "textarea", min: 100, max: 1500, label: "Etkinlik günü site yavaşladı ve kod okutma sistemi çalışmıyor. İlk 10 dakikada neler yaparsın?" }
+      ]
     }
   ],
 

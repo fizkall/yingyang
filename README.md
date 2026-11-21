@@ -100,7 +100,7 @@ Site bir PWA (`site.webmanifest` + `sw.js`). Menüde ve altbilgide "📲 Uygulam
 
 ## Ekip alımı ve komiteler (Kasım 2026)
 - **Departmanlar:** Genel Koordinasyon, Akademi, Delegasyon, Organizasyon, Saha & Güvenlik, İkram, Halkla İlişkiler (PR), Press, Finans, İnsan Kaynakları, IT (`config.js → departments`).
-- **Ekip başvurusu:** `ekip-basvuru.html` — alım yapılan departmanlar `config.js → teamDepartments` içinde. Tüm departmanlarda aynı iki soru sorulur: departmana ait deneyimler ve motivasyon ("Seni neden ekibimize alalım?"). Bir departmana özel soru gerekirse `questions` dizisine eklenip formda "sorular" adımı geri açılabilir. `?departman=it` gibi bir parametre ilgili departmanı seçili açar. Panelde *Ayarlar → Başvurular → Ekip* ile açılıp kapatılır.
+- **Ekip başvurusu:** `ekip-basvuru.html` — alım yapılan departmanlar `config.js → teamDepartments` içinde. Tüm departmanlarda ortak iki soru (departmana ait deneyimler, motivasyon: "Seni neden ekibimize alalım?") + her departmanın `questions` dizisindeki kendine özel 1 sorusu sorulur. İkinci departman tercihi yok. `?departman=it` gibi bir parametre ilgili departmanı seçili açar. Panelde *Ayarlar → Başvurular → Ekip* ile açılıp kapatılır.
 - **Panel:** Ekip başvuruları her departman için ayrı bölümde görünür; departman kaptanları sadece kendi departmanlarının başvurularını görür.
 - **Komiteler:** artık ayrı bir sayfada (`komiteler.html`); her kartın bir bağlantısı var (`komiteler.html#hannibal`). Formlarda komite seçerken çıkan "Detaylar ↗" linki ilgili karta götürür.
 - **BumperMedia bildirimi:** Sitede 7. saniyede gelir, 10 saniye görünür; oturum başına bir kez gösterilir (panelde gösterilmez).

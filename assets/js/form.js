@@ -55,6 +55,7 @@
             { id: "ekipDeneyim", label: "Başvuracağın departmana ait deneyimlerin", type: "textarea", required: true, min: 100, max: 2000, help: "Bu alanda daha önce neler yaptın? Görev aldığın etkinlikler, ekipler, projeler, becerilerin… İlk deneyiminse bunu ve kendini nasıl hazırladığını yaz." },
             { id: "ekipNeden", label: "Ekibimize katılmak için motivasyonun nedir? Seni neden ekibimize alalım?", type: "textarea", required: true, min: 150, max: 2000, help: "Bu ekipte neler yapmak istiyorsun, ekibe ne katarsın?" }
           ] },
+          { id: "sorular", title: "Departman Sorusu", short: "Soru", sub: "Seçtiğin departmana özel bir soru. Kısa ve net yanıtlar yeterli.", dynamic: "department" },
           finalStep()
         ];
       }
