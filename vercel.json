@@ -1,68 +1,33 @@
 {
   "redirects": [
     {
-      "source": "/",
-      "destination": "/yakinda.html",
-      "permanent": false
-    },
-    {
-      "source": "/index.html",
-      "destination": "/yakinda.html",
+      "source": "/komiteler.html",
+      "destination": "/yakinda.html?k=komiteler",
       "permanent": false
     },
     {
       "source": "/moderator.html",
-      "destination": "/yakinda.html",
+      "destination": "/yakinda.html?k=basvuru",
       "permanent": false
     },
     {
       "source": "/akas.html",
-      "destination": "/yakinda.html",
+      "destination": "/yakinda.html?k=basvuru",
       "permanent": false
     },
     {
       "source": "/delege.html",
-      "destination": "/yakinda.html",
+      "destination": "/yakinda.html?k=basvuru",
       "permanent": false
     },
     {
       "source": "/ekip-basvuru.html",
-      "destination": "/yakinda.html",
-      "permanent": false
-    },
-    {
-      "source": "/komiteler.html",
-      "destination": "/yakinda.html",
+      "destination": "/yakinda.html?k=basvuru",
       "permanent": false
     },
     {
       "source": "/tesekkurler.html",
-      "destination": "/yakinda.html",
-      "permanent": false
-    },
-    {
-      "source": "/gizlilik.html",
-      "destination": "/yakinda.html",
-      "permanent": false
-    },
-    {
-      "source": "/kosullar.html",
-      "destination": "/yakinda.html",
-      "permanent": false
-    },
-    {
-      "source": "/ekip.html",
-      "destination": "/yakinda.html",
-      "permanent": false
-    },
-    {
-      "source": "/kimlik.html",
-      "destination": "/yakinda.html",
-      "permanent": false
-    },
-    {
-      "source": "/fotograflar.html",
-      "destination": "/yakinda.html",
+      "destination": "/yakinda.html?k=basvuru",
       "permanent": false
     }
   ],

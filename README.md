@@ -107,6 +107,6 @@ Site bir PWA (`site.webmanifest` + `sw.js`). Menüde ve altbilgide "📲 Uygulam
 - **Departman yetkilisi (YETKILI):** Yetkiler sekmesinde rol olarak "Departman Yetkilisi" seçilir; departman + görebileceği bölümler (Başvurular, Katılımcı listesi, Giriş, Telsiz, Su & yemek, Fotoğraflar) işaretlenir. Departman kaptanları da Yetkiler sekmesini görür ve **yalnızca kendi departmanlarına**, kendi departmanlarının izinleriyle yetkili ekleyip çıkarabilir (kurallarda zorunlu). Önizlemede `panel.html?as=kapi2@ornek.com` ile başka bir rol gibi bakılabilir.
 - **Uygulama olarak ekle:** Sitenin en altında her sayfada sabit bir "Uygulama olarak ekle" çubuğu durur; site uygulama olarak açılmışsa ve panelde gösterilmez. Logo/ikon dosyaları önbellek yüzünden eski logo görünmesin diye `-v2` adıyla tutuluyor.
 
-## ⏸ GEÇİCİ: "Çok yakında" modu (21 Kasım 2026)
-Halka açık sayfalar `vercel.json` içindeki geçici (307) yönlendirmelerle `yakinda.html`'e gidiyor; site kodu değişmedi. `panel.html` (ve `admin.html`) ekip için açık.
+## ⏸ GEÇİCİ: Komiteler ve başvurular "Çok yakında" (21 Kasım 2026)
+Sadece **komiteler ve başvuru sayfaları** (komiteler, moderator, akas, delege, ekip-basvuru, tesekkurler) `vercel.json` içindeki geçici (307) yönlendirmelerle `yakinda.html`'e gidiyor; sitenin geri kalanı açık, site kodu değişmedi.
 **Açmak için:** `yakinda.html` ve `vercel.json` dosyalarını sil, push et.

@@ -15,7 +15,7 @@
 <link rel="icon" href="/favicon.ico?v=2">
 <link rel="apple-touch-icon" href="/apple-touch-icon-v2.png">
 <link rel="stylesheet" href="/assets/css/fonts.css">
-<!-- GEÇİCİ "ÇOK YAKINDA" SAYFASI — site açılınca bu dosya ve vercel.json silinir. -->
+<!-- GEÇİCİ "ÇOK YAKINDA" SAYFASI — komiteler ve başvurular açılınca bu dosya ve vercel.json silinir. -->
 <style>
   *{box-sizing:border-box}
   html,body{height:100%}
@@ -36,6 +36,9 @@
   p.lead{margin:0;color:rgba(243,230,200,.78);font-size:1rem;line-height:1.6;max-width:30em}
   .ig{display:inline-flex;align-items:center;gap:10px;margin-top:6px;padding:13px 24px;border-radius:999px;background:#d91b14;color:#fff;text-decoration:none;font-weight:600;font-size:.95rem}
   .ig:hover,.ig:focus-visible{background:#b9140e;outline:none}
+  .row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:center}
+  .home{display:inline-flex;align-items:center;margin-top:6px;padding:12px 22px;border-radius:999px;border:1px solid rgba(243,230,200,.35);color:#f3e6c8;text-decoration:none;font-weight:600;font-size:.95rem}
+  .home:hover,.home:focus-visible{background:rgba(243,230,200,.08);outline:none}
   footer{font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:rgba(243,230,200,.55);display:flex;flex-wrap:wrap;gap:8px 14px;justify-content:center;align-items:center}
   footer a{color:#f3e6c8;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
   footer img{width:16px;height:16px;border-radius:3px}
@@ -51,13 +54,18 @@
   <img class="logo" src="/assets/img/logo-400-v2.webp" alt="Yin ve Yang Çalıştayı 2027 logosu" width="140" height="140">
   <p class="eyebrow">Yin ve Yang Çalıştayı · 2027</p>
   <h1>Çok<span class="script">yakında</span></h1>
-  <p class="lead">Sitemiz hazırlanıyor. Başvurular ve duyurular için bizi Instagram'dan takip et.</p>
-  <a class="ig" href="https://www.instagram.com/yvycal/" target="_blank" rel="noopener">Instagram · @yvycal ↗</a>
+  <p class="lead" id="lead">Komiteler ve başvurular çok yakında açılıyor. Duyurular için bizi Instagram'dan takip et.</p>
+  <div class="row"><a class="ig" href="https://www.instagram.com/yvycal/" target="_blank" rel="noopener">Instagram · @yvycal ↗</a><a class="home" href="/">← Ana sayfaya dön</a></div>
 </main>
 <footer>
   <span>© 2027 YVYÇAL'27</span>
   <a href="mailto:yycal27@gmail.com" style="text-transform:none;letter-spacing:.04em">yycal27@gmail.com</a>
   <a href="https://www.bumperapi.online/" target="_blank" rel="noopener"><img src="/assets/img/bumpermedia.png" alt=""> <b>BumperMedia</b> ↗</a>
 </footer>
+<script>
+  var k = new URLSearchParams(location.search).get("k");
+  var T = { komiteler: "Komiteler çok yakında açıklanıyor. Duyurular için bizi Instagram'dan takip et.", basvuru: "Başvurular çok yakında açılıyor. Duyurular için bizi Instagram'dan takip et." };
+  if (T[k]) document.getElementById("lead").textContent = T[k];
+</script>
 </body>
 </html>
