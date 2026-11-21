@@ -24,14 +24,15 @@
     font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased}
   .bg{position:fixed;inset:0;z-index:0;pointer-events:none}
   .bg .swirl{position:absolute;left:50%;top:50%;width:min(150vmax,1600px);aspect-ratio:1;transform:translate(-50%,-50%);background:url(/assets/img/hero-swirl.webp) center/contain no-repeat;opacity:.35}
-  .bg .c1{position:absolute;top:-6vmin;left:-10vmin;width:58vmin;aspect-ratio:1.6;background:url(/assets/img/cloud-a.webp) center/contain no-repeat;opacity:.8}
-  .bg .c2{position:absolute;bottom:-8vmin;right:-12vmin;width:64vmin;aspect-ratio:1.6;background:url(/assets/img/cloud-b.webp) center/contain no-repeat;opacity:.8}
+  .bg .c1,.bg .c2{position:absolute;aspect-ratio:1.6;opacity:.75;-webkit-mask-image:radial-gradient(closest-side,#000 55%,transparent);mask-image:radial-gradient(closest-side,#000 55%,transparent)}
+  .bg .c1{top:-10vmin;left:-22vmin;width:80vmin;background:url(/assets/img/cloud-a.webp) center/cover no-repeat}
+  .bg .c2{bottom:-12vmin;right:-24vmin;width:86vmin;background:url(/assets/img/cloud-b.webp) center/cover no-repeat}
   main,footer{position:relative;z-index:1}
   main{display:flex;flex-direction:column;align-items:center;gap:16px;max-width:640px}
   .logo{width:140px;height:140px;border-radius:50%;box-shadow:0 0 0 1px rgba(243,230,200,.25),0 18px 60px rgba(0,0,0,.6)}
   .eyebrow{margin:0;letter-spacing:.3em;font-size:.74rem;text-transform:uppercase;color:rgba(243,230,200,.75)}
   h1{margin:0;position:relative;font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;line-height:.95;font-size:clamp(3.4rem,15vw,7.5rem);letter-spacing:.01em}
-  h1 .script{display:block;font-family:"Mrs Saint Delafield",cursive;font-weight:400;color:#d91b14;font-size:.82em;line-height:.9;margin-top:-.05em}
+  h1 .script{display:block;font-family:"Mrs Saint Delafield",cursive;font-weight:400;color:#d91b14;font-size:1.15em;line-height:.8;margin-top:-.12em}
   p.lead{margin:0;color:rgba(243,230,200,.78);font-size:1rem;line-height:1.6;max-width:30em}
   .ig{display:inline-flex;align-items:center;gap:10px;margin-top:6px;padding:13px 24px;border-radius:999px;background:#d91b14;color:#fff;text-decoration:none;font-weight:600;font-size:.95rem}
   .ig:hover,.ig:focus-visible{background:#b9140e;outline:none}
@@ -55,7 +56,7 @@
 </main>
 <footer>
   <span>© 2027 YVYÇAL'27</span>
-  <a href="mailto:yycal27@gmail.com">yycal27@gmail.com</a>
+  <a href="mailto:yycal27@gmail.com" style="text-transform:none;letter-spacing:.04em">yycal27@gmail.com</a>
   <a href="https://www.bumperapi.online/" target="_blank" rel="noopener"><img src="/assets/img/bumpermedia.png" alt=""> <b>BumperMedia</b> ↗</a>
 </footer>
 </body>
