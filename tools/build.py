@@ -27,18 +27,18 @@ def head(path, title, desc, root="", noindex=False, extra=""):
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{desc}">
 <meta property="og:url" content="{url}">
-<meta property="og:image" content="{SITE}/og-image.jpg">
+<meta property="og:image" content="{SITE}/og-image.jpg?v=2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Yin ve Yang Çalıştayı 2027 logosu: girdabın ortasında YİNG ve kırmızı Yang yazısı">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{title}">
 <meta name="twitter:description" content="{desc}">
-<meta name="twitter:image" content="{SITE}/og-image.jpg">
-<link rel="icon" href="{root}favicon.ico" sizes="48x48">
-<link rel="icon" type="image/png" sizes="32x32" href="{root}favicon-32.png">
-<link rel="icon" type="image/png" sizes="16x16" href="{root}favicon-16.png">
-<link rel="apple-touch-icon" href="{root}apple-touch-icon.png">
+<meta name="twitter:image" content="{SITE}/og-image.jpg?v=2">
+<link rel="icon" href="{root}favicon.ico?v=2" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="{root}favicon-32-v2.png">
+<link rel="icon" type="image/png" sizes="16x16" href="{root}favicon-16-v2.png">
+<link rel="apple-touch-icon" href="{root}apple-touch-icon-v2.png">
 <link rel="manifest" href="{root}site.webmanifest">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -57,7 +57,7 @@ def header(root="", active=""):
     return f"""<a class="skip" href="#main">İçeriğe geç</a>
 <div class="loader" aria-hidden="true"><div><div class="loader-mark"></div><p>yükleniyor</p></div></div>
 <header class="top">
-  <a class="brand" href="{root}index.html" aria-label="{NAME} ana sayfa"><img src="{root}assets/img/logo-400.webp" alt="" width="34" height="34">yvyçal'27</a>
+  <a class="brand" href="{root}index.html" aria-label="{NAME} ana sayfa"><img src="{root}assets/img/logo-400-v2.webp" alt="" width="34" height="34">yvyçal'27</a>
   <button class="nav-toggle" aria-expanded="false" aria-controls="site-nav">Menü</button>
   <nav class="nav" id="site-nav" aria-label="Ana menü">
     {a("index.html#tema", "Tema", "tema")}
@@ -76,7 +76,7 @@ def footer(root=""):
     return f"""<footer class="foot">
   <div class="wrap foot-grid">
     <div class="foot-brand">
-      <a class="brand" href="{root}index.html"><img src="{root}assets/img/logo-400.webp" alt="" width="46" height="46" loading="lazy"><span>Yin ve Yang<br><em>Çalıştayı'27</em></span></a>
+      <a class="brand" href="{root}index.html"><img src="{root}assets/img/logo-400-v2.webp" alt="" width="46" height="46" loading="lazy"><span>Yin ve Yang<br><em>Çalıştayı'27</em></span></a>
       <p>Her karanlıkta bir nokta ışık, her ışıkta bir nokta karanlık.</p>
     </div>
     <nav aria-label="Keşfet"><h3>Keşfet</h3>
@@ -137,7 +137,7 @@ index_body = f"""<main id="main">
       <p style="margin:18px 0 0"><a class="btn sm ghost" href="komiteler.html" data-track="tema_komiteler">7 komiteyi incele <span class="arrow">→</span></a></p>
       <div class="duo"><div><b>Yin</b><span>sorgulayan, içe dönen, gölgeye bakan</span></div><div><b>Yang</b><span>savunan, harekete geçen, ışığa çıkan</span></div></div>
     </div>
-    <div class="reveal"><img class="logo-disc" src="assets/img/logo-400.webp" alt="Yin ve Yang Çalıştayı 2027 logosu: siyah mürekkep girdabının ortasında krem renkli YİNG yazısı ve üzerine kırmızı el yazısıyla Yang" width="400" height="400" loading="lazy"></div>
+    <div class="reveal"><img class="logo-disc" src="assets/img/logo-400-v2.webp" alt="Yin ve Yang Çalıştayı 2027 logosu: siyah mürekkep girdabının ortasında krem renkli YİNG yazısı ve üzerine kırmızı el yazısıyla Yang" width="400" height="400" loading="lazy"></div>
   </div>
 </section>
 
@@ -273,7 +273,7 @@ page("komiteler.html", f"Komiteler · {NAME}", "Yin ve Yang Çalıştayı 2027 k
 # ---------------- teşekkürler ----------------
 thanks = """<main id="main" class="center-page">
   <div>
-    <img src="assets/img/logo-400.webp" alt="" width="120" height="120" style="margin:0 auto 10px;border-radius:50%;width:120px">
+    <img src="assets/img/logo-400-v2.webp" alt="" width="120" height="120" style="margin:0 auto 10px;border-radius:50%;width:120px">
     <p class="eyebrow">Başvurun alındı</p>
     <h1>Teşekkürler.</h1>
     <p id="thanks-text">Başvurunu aldık. Akademi kurulu tüm başvuruları dikkatle okuyacak; sonuçları e-posta adresine göndereceğiz.</p>
@@ -423,13 +423,13 @@ sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps
   "start_url": "/?source=app", "scope": "/", "display": "standalone", "display_override": ["standalone", "minimal-ui"],
   "background_color": "#050505", "theme_color": "#050505", "lang": "tr", "dir": "ltr", "categories": ["education", "events"],
   "icons": [
-    {"src": "/assets/img/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
-    {"src": "/assets/img/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
-    {"src": "/assets/img/icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable"},
-    {"src": "/assets/img/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}],
+    {"src": "/assets/img/icon-192-v2.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "/assets/img/icon-512-v2.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "/assets/img/icon-maskable-192-v2.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable"},
+    {"src": "/assets/img/icon-maskable-512-v2.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}],
   "shortcuts": [
-    {"name": "Moderatör Başvurusu", "short_name": "Moderatör", "url": "/moderator.html?source=app", "icons": [{"src": "/assets/img/icon-192.png", "sizes": "192x192"}]},
-    {"name": "Dijital Kimliğim", "short_name": "Kimliğim", "url": "/kimlik.html?source=app", "icons": [{"src": "/assets/img/icon-192.png", "sizes": "192x192"}]},
-    {"name": "Yetkili Paneli", "short_name": "Panel", "url": "/panel.html?source=app", "icons": [{"src": "/assets/img/icon-192.png", "sizes": "192x192"}]}]
+    {"name": "Moderatör Başvurusu", "short_name": "Moderatör", "url": "/moderator.html?source=app", "icons": [{"src": "/assets/img/icon-192-v2.png", "sizes": "192x192"}]},
+    {"name": "Dijital Kimliğim", "short_name": "Kimliğim", "url": "/kimlik.html?source=app", "icons": [{"src": "/assets/img/icon-192-v2.png", "sizes": "192x192"}]},
+    {"name": "Yetkili Paneli", "short_name": "Panel", "url": "/panel.html?source=app", "icons": [{"src": "/assets/img/icon-192-v2.png", "sizes": "192x192"}]}]
 }, ensure_ascii=False, indent=2), encoding="utf-8")
 print("built")

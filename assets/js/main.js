@@ -131,7 +131,7 @@
         '<a class="btn sm open" href="https://www.google.com/maps/search/?api=1&query=' + u + '" target="_blank" rel="noopener">Haritalar\'da aç ↗</a>';
     } else {
       map.classList.add("empty");
-      map.innerHTML = '<div><img src="assets/img/logo-400.webp" alt="" loading="lazy"><p>Mekân sisin ardında.</p><small>Adres yakında burada olacak.</small></div>';
+      map.innerHTML = '<div><img src="assets/img/logo-400-v2.webp" alt="" loading="lazy"><p>Mekân sisin ardında.</p><small>Adres yakında burada olacak.</small></div>';
     }
   }
 
@@ -240,7 +240,7 @@
     window.addEventListener("load", function () { navigator.serviceWorker.register("/sw.js").catch(function () {}); });
   }
   window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); deferredPrompt = e; showInstallEntries(); maybeToast(); });
-  window.addEventListener("appinstalled", function () { deferredPrompt = null; $$(".install-open").forEach(function (b) { b.hidden = true; }); var t = $(".install-toast"); if (t) t.remove(); YYtrack("app_installed"); });
+  window.addEventListener("appinstalled", function () { deferredPrompt = null; $$(".install-open").forEach(function (b) { b.hidden = true; }); var t = $(".install-bar"); if (t) t.remove(); document.body.classList.remove("has-install-bar"); YYtrack("app_installed"); });
   function canOffer() { return !standalone && (deferredPrompt || isIOS || isInApp); }
   function showInstallEntries() { if (!canOffer()) return; $$(".install-open").forEach(function (b) { b.hidden = false; }); }
   function installSheet() {
@@ -250,7 +250,7 @@
     else steps = ["Tarayıcı menüsünü aç (<b>⋮</b>).", "<b>Uygulamayı yükle</b> ya da <b>Ana ekrana ekle</b>yi seç."];
     var o = document.createElement("div");
     o.className = "sheet-wrap"; o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true"); o.setAttribute("aria-labelledby", "sheet-t");
-    o.innerHTML = '<div class="sheet"><img src="/assets/img/icon-192.png" alt="" width="64" height="64"><h2 id="sheet-t">Ana ekrana ekle</h2><p class="muted">Siteyi uygulama gibi tek dokunuşla, tam ekran aç.</p><ol>' +
+    o.innerHTML = '<div class="sheet"><img src="/assets/img/icon-192-v2.png" alt="" width="64" height="64"><h2 id="sheet-t">Ana ekrana ekle</h2><p class="muted">Siteyi uygulama gibi tek dokunuşla, tam ekran aç.</p><ol>' +
       steps.map(function (x) { return "<li>" + x + "</li>"; }).join("") + '</ol><button class="btn" type="button">Tamam</button></div>';
     document.body.appendChild(o);
     var close = function () { o.remove(); document.removeEventListener("keydown", onKey); };
@@ -263,17 +263,14 @@
     if (deferredPrompt) { deferredPrompt.prompt(); deferredPrompt.userChoice.finally(function () { deferredPrompt = null; }); var t = $(".install-toast"); if (t) t.remove(); return; }
     installSheet();
   }
-  function maybeToast() {
-    if (!canOffer() || $(".install-toast") || store.get("yy-install-dismissed") || !document.body.classList.contains("page-home")) return;
-    setTimeout(function () {
-      if (!canOffer() || $(".install-toast") || $(".cookie")) return;
-      var t = document.createElement("div"); t.className = "install-toast"; t.setAttribute("role", "status");
-      t.innerHTML = '<img src="/assets/img/icon-192.png" alt="" width="40" height="40"><div><b>YVYÇAL\'27 uygulaması</b><span>Ana ekrana ekle, tek dokunuşla aç.</span></div><button class="btn sm" type="button">Yükle</button><button class="x" type="button" aria-label="Kapat">×</button>';
-      document.body.appendChild(t);
-      $(".btn", t).onclick = function () { t.remove(); doInstall(); };
-      $(".x", t).onclick = function () { t.remove(); store.set("yy-install-dismissed", "1"); };
-    }, 6000);
+  /* Sayfanın en altında hep duran "Uygulama olarak ekle" çubuğu (yüklüyse ve panelde gösterilmez) */
+  function installBar() {
+    if (standalone || $(".install-bar") || document.body.classList.contains("page-panel")) return;
+    var t = document.createElement("div"); t.className = "install-bar"; t.setAttribute("role", "region"); t.setAttribute("aria-label", "Uygulama olarak ekle");
+    t.innerHTML = '<img src="/assets/img/icon-192-v2.png" alt="" width="36" height="36"><div class="ib-t"><b>YVYÇAL\'27 uygulaması</b><span>Ana ekrana ekle, tek dokunuşla aç.</span></div><button class="btn sm install-open" type="button">Uygulama olarak ekle</button>';
+    document.body.appendChild(t); document.body.classList.add("has-install-bar");
   }
+  function maybeToast() {}
   document.addEventListener("click", function (e) { if (e.target.closest && e.target.closest(".install-open")) { e.preventDefault(); doInstall(); } });
   if (standalone) document.documentElement.classList.add("is-app");
 
@@ -320,7 +317,7 @@
 
   document.addEventListener("DOMContentLoaded", function () {
     showInstallEntries(); maybeToast(); applySettings();
-    buildBackground(); header(); richContact(); contact(); committees(); timeline(); countdown(); reveal(); mobileCta(); cookies(); promo();
+    buildBackground(); header(); richContact(); contact(); committees(); timeline(); countdown(); reveal(); mobileCta(); cookies(); promo(); installBar();
     $$("[data-track]").forEach(function (a) { a.addEventListener("click", function () { YYtrack("cta_click", { cta: a.getAttribute("data-track") }); }); });
   });
 })();

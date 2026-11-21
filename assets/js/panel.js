@@ -101,7 +101,7 @@
   function shell() {
     var tabs = TABS.filter(function (t) { return t.ok(); });
     root.innerHTML =
-      '<header class="p-head"><a class="brand" href="index.html"><img src="assets/img/logo-400.webp" alt="" width="34" height="34"><span>Yetkili<em class="script">panel</em></span></a>' +
+      '<header class="p-head"><a class="brand" href="index.html"><img src="assets/img/logo-400-v2.webp" alt="" width="34" height="34"><span>Yetkili<em class="script">panel</em></span></a>' +
       '<div class="p-head-r"><span class="p-net" id="p-net" role="status"></span>' +
       '<span class="p-me"><b>' + esc(me.name || me.email) + '</b><small>' + esc(ROLE_NAMES[R().role] || R().role) + (R().dept && R().role !== "GK" ? " · " + esc(R().dept) : "") + '</small></span>' +
       '<button class="a-link" id="p-out">Çıkış</button></div></header>' +
@@ -687,7 +687,7 @@
 
   /* ======================= GİRİŞ ======================= */
   function loginScreen(msg) {
-    root.innerHTML = '<div class="a-login panel"><img src="assets/img/logo-400.webp" alt="" width="84" height="84"><p class="eyebrow">Yin ve Yang Çalıştayı</p><h1>Yetkili paneli</h1>' +
+    root.innerHTML = '<div class="a-login panel"><img src="assets/img/logo-400-v2.webp" alt="" width="84" height="84"><p class="eyebrow">Yin ve Yang Çalıştayı</p><h1>Yetkili paneli</h1>' +
       '<p class="muted">Genel Koordinasyon, departman kaptanları, güvenlik ve ikram ekibi için. Yetkin olan Google hesabınla giriş yap.</p>' +
       (msg ? '<div class="alert show" role="alert">' + esc(msg) + '</div>' : '') +
       '<button class="btn auth-google" id="pg">Google ile giriş yap</button><a class="muted a-back" href="index.html">← Siteye dön</a></div>';

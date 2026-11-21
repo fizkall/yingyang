@@ -20,25 +20,25 @@
   ],
   "icons": [
     {
-      "src": "/assets/img/icon-192.png",
+      "src": "/assets/img/icon-192-v2.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/assets/img/icon-512.png",
+      "src": "/assets/img/icon-512-v2.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/assets/img/icon-maskable-192.png",
+      "src": "/assets/img/icon-maskable-192-v2.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "maskable"
     },
     {
-      "src": "/assets/img/icon-maskable-512.png",
+      "src": "/assets/img/icon-maskable-512-v2.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
@@ -51,7 +51,7 @@
       "url": "/moderator.html?source=app",
       "icons": [
         {
-          "src": "/assets/img/icon-192.png",
+          "src": "/assets/img/icon-192-v2.png",
           "sizes": "192x192"
         }
       ]
@@ -62,7 +62,7 @@
       "url": "/kimlik.html?source=app",
       "icons": [
         {
-          "src": "/assets/img/icon-192.png",
+          "src": "/assets/img/icon-192-v2.png",
           "sizes": "192x192"
         }
       ]
@@ -73,7 +73,7 @@
       "url": "/panel.html?source=app",
       "icons": [
         {
-          "src": "/assets/img/icon-192.png",
+          "src": "/assets/img/icon-192-v2.png",
           "sizes": "192x192"
         }
       ]

@@ -1,7 +1,7 @@
 /* Yin ve Yang Çalıştayı — service worker
    Strateji: aynı alan adındaki her şey için önce ağ, ağ yoksa önbellek.
    Firebase / Google istekleri hiç önbelleğe alınmaz. */
-const CACHE = "yvycal27-v4";
+const CACHE = "yvycal27-v5";
 // Uygulama kabuğu: internet yokken de açılabilmesi gereken sayfalar ve dosyalar
 const CORE = ["/", "/index.html", "/moderator.html", "/akas.html", "/delege.html", "/komiteler.html", "/ekip-basvuru.html", "/kimlik.html", "/panel.html", "/ekip.html", "/404.html",
   "/assets/css/style.css", "/assets/css/fonts.css",
@@ -10,7 +10,7 @@ const CORE = ["/", "/index.html", "/moderator.html", "/akas.html", "/delege.html
   "/assets/fonts/cormorant-garamond-latin-600-normal.woff2", "/assets/fonts/cormorant-garamond-latin-ext-600-normal.woff2",
   "/assets/fonts/ibm-plex-sans-latin-400-normal.woff2", "/assets/fonts/ibm-plex-sans-latin-ext-400-normal.woff2",
   "/assets/fonts/mrs-saint-delafield-latin-400-normal.woff2", "/assets/fonts/mrs-saint-delafield-latin-ext-400-normal.woff2",
-  "/assets/img/logo-400.webp", "/assets/img/hero-swirl.webp", "/assets/img/hero-swirl-sm.webp", "/assets/img/cloud-a.webp", "/assets/img/cloud-b.webp", "/favicon-32.png"];
+  "/assets/img/logo-400-v2.webp", "/assets/img/hero-swirl.webp", "/assets/img/hero-swirl-sm.webp", "/assets/img/cloud-a.webp", "/assets/img/cloud-b.webp", "/favicon-32-v2.png"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).catch(() => {}).then(() => self.skipWaiting()));

@@ -25,7 +25,7 @@
     var suL = Math.max(0, (q.su || 0) - (+u.su || 0)), yeL = Math.max(0, (q.yemek || 0) - (+u.yemek || 0));
     box.innerHTML =
       '<article class="idcard" aria-label="Dijital kimlik kartı">' +
-      '<div class="id-top"><img src="assets/img/logo-400.webp" alt="" width="38" height="38"><span>Yin ve Yang Çalıştayı<em class="script">2027</em></span></div>' +
+      '<div class="id-top"><img src="assets/img/logo-400-v2.webp" alt="" width="38" height="38"><span>Yin ve Yang Çalıştayı<em class="script">2027</em></span></div>' +
       '<div class="id-code">' + YYCode.svg(P.code, { size: 240 }) + '<div class="id-num" aria-label="Kod">' + esc(YYCode.format(P.code)) + '</div></div>' +
       '<h2 class="id-name">' + esc(P.name) + '</h2><p class="id-meta">' + esc(types) + (P.committee ? ' · ' + esc(P.committee) : '') + '</p>' +
       '<div class="id-state ' + (pr.inside ? "in" : "") + '">' + (pr.inside ? "Alandasın · giriş " + esc(hhmm(ms(pr.lastIn))) : pr.firstIn ? "Alandan çıkış yapıldı · " + esc(hhmm(ms(pr.lastOut))) : "Henüz alana giriş yapılmadı") + '</div>' +
