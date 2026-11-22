@@ -62,7 +62,7 @@ def header(root="", active=""):
   <nav class="nav" id="site-nav" aria-label="Ana menü">
     {a("index.html#tema", "Tema", "tema")}
     {a("komiteler.html", "Komiteler", "komiteler")}
-    {a("index.html#basvuru", "Başvurular", "akademi")}
+    {a("index.html#basvuru", "Ekibe katıl", "akademi")}
     {a("ekip.html", "Ekip", "ekip")}
     {a("fotograflar.html", "Fotoğraflar", "foto")}
     <button type="button" class="nav-soon soon-open">Oyun</button>
@@ -83,7 +83,7 @@ def footer(root=""):
       <a href="{root}index.html#tema">Tema</a><a href="{root}komiteler.html">Komiteler</a><a href="{root}ekip.html">Ekip & Takvim</a><a href="{root}fotograflar.html">Fotoğraflar</a><a href="#" class="soon-open">Oyun</a><a href="{root}index.html#sss">SSS</a><a href="{root}index.html#iletisim">İletişim</a>
     </nav>
     <nav aria-label="Başvurular"><h3>Başvurular</h3>
-      <a href="{root}moderator.html">Moderatör</a><a href="{root}akas.html">AKAS</a><a href="{root}ekip-basvuru.html" data-app-link="ekip">Ekip (organizasyon)</a><a href="{root}delege.html" data-app-link="delege">Delege</a><a href="{root}kimlik.html">Dijital kimliğim</a>
+      <a href="{root}index.html#basvuru">Ekip başvuruları</a><a href="{root}delege.html" data-app-link="delege">Delege</a><a href="{root}kimlik.html">Dijital kimliğim</a>
     </nav>
     <nav aria-label="Yasal"><h3>Yasal</h3>
       <a href="{root}gizlilik.html">Gizlilik Politikası & KVKK</a><a href="{root}kosullar.html">Kullanım Koşulları</a><a href="{root}sorumluluk.html">Bumper Media Sorumluluk Sınırı</a><a href="#" onclick="YYresetCookies();return false;">Çerez Ayarları</a>
@@ -106,7 +106,7 @@ def page(path, title, desc, body, cls="", root="", noindex=False, active="", scr
 # ---------------- index ----------------
 JSONLD = {
   "@context": "https://schema.org", "@type": "Event", "name": NAME,
-  "description": "Yin ve Yang temalı akademik çalıştay. Akademi kadrosu için moderatör ve AKAS başvuruları.",
+  "description": "Yin ve Yang temalı çalıştay. Ekip başvuruları açık: Akademi (moderatör, AKAS), Organizasyon, Saha & Güvenlik, PR, Press, Finans, İnsan Kaynakları ve IT.",
   "eventStatus": "https://schema.org/EventScheduled", "image": [SITE + "/og-image.jpg"],
   "organizer": {"@type": "Organization", "name": "Yin ve Yang Çalıştayı", "url": SITE},
   "startDate": "2027"
@@ -115,14 +115,13 @@ index_body = f"""<main id="main">
 <section class="hero" aria-labelledby="hero-title">
   <div>
     <div class="hero-art"><picture><source media="(max-width:700px)" srcset="assets/img/hero-swirl-sm.webp"><img src="assets/img/hero-swirl.webp" alt="Işık huzmesi altında siyah ve beyaz mürekkebin iç içe döndüğü yin-yang girdabı" width="1400" height="925" fetchpriority="high"></picture></div>
-    <div class="status-pill"><i></i> Akademi başvuruları açık</div>
-    <p class="eyebrow">Akademi · 2027</p>
+    <div class="status-pill"><i></i> Ekip başvuruları açık</div>
+    <p class="eyebrow">Ekip başvuruları · 2027</p>
     <h1 id="hero-title">Yin ve <span class="w">Yang<span class="script" aria-hidden="true">Yang</span></span> <em>Çalıştayı</em></h1>
-    <p class="lead">Karşıtların birbirini tamamladığı yerde düşünmeye davetlisin. Komiteleri yönetecek moderatörlerimizi ve akademik asistanlarımızı arıyoruz.</p>
+    <p class="lead">Karşıtların birbirini tamamladığı yerde düşünmeye davetlisin. Çalıştayı birlikte kuracağımız ekibi arıyoruz: Akademi'den sahaya, kameradan sahne arkasına.</p>
     <div class="cta-row">
       <a class="btn" href="delege.html" data-track="hero_delege" data-app="delege" hidden>Delege ol <span class="arrow">→</span></a>
-      <a class="btn" href="moderator.html" data-track="hero_moderator" data-app="moderator">Moderatör ol <span class="arrow">→</span></a>
-      <a class="btn ghost" href="akas.html" data-track="hero_akas" data-app="akas">AKAS başvurusu</a>
+      <a class="btn" href="#basvuru" data-track="hero_ekip">Ekibe katıl <span class="arrow">→</span></a>
     </div>
     <div class="countdown" id="countdown" aria-live="polite"></div>
   </div>
@@ -134,47 +133,21 @@ index_body = f"""<main id="main">
       <p class="eyebrow">Tema</p>
       <h2 id="tema-title" data-script="yin">Her karanlıkta bir nokta ışık, her ışıkta bir nokta karanlık.</h2>
       <p class="intro">Yin ve Yang; birbirine karşıt görünen iki gücün aslında birbirini var ettiği, dengenin durağan değil sürekli hareket hâlinde olduğu fikridir. Çalıştayımızda her komite kendi alanındaki büyük ikiliğe bakıyor: suç ile adalet, iman ile akıl, hafıza ile unutuş… Kriz komitelerinde ise Odysseus'un dönüşü ve Hannibal'in Roma'ya yürüyüşü canlı olarak yeniden yazılıyor.</p>
-      <p style="margin:18px 0 0"><a class="btn sm ghost" href="komiteler.html" data-track="tema_komiteler">7 komiteyi incele <span class="arrow">→</span></a></p>
       <div class="duo"><div><b>Yin</b><span>sorgulayan, içe dönen, gölgeye bakan</span></div><div><b>Yang</b><span>savunan, harekete geçen, ışığa çıkan</span></div></div>
     </div>
     <div class="reveal"><img class="logo-disc" src="assets/img/logo-400-v2.webp" alt="Yin ve Yang Çalıştayı 2027 logosu: siyah mürekkep girdabının ortasında krem renkli YİNG yazısı ve üzerine kırmızı el yazısıyla Yang" width="400" height="400" loading="lazy"></div>
   </div>
 </section>
 
-<section class="section dark" id="basvuru" aria-labelledby="bas-title">
+<section class="section dark recruit" id="basvuru" aria-labelledby="bas-title">
   <div class="wrap">
-    <p class="eyebrow reveal">Akademi · Ekip</p>
-    <h2 id="bas-title" class="reveal" data-script="yang">Başvurular</h2>
-    <div class="tracks">
-      <article class="track light reveal" data-app="moderator">
-        <p class="eyebrow" style="color:#555">Komiteyi yöneten</p>
-        <h3>Moderatör</h3>
-        <p class="muted">Komitenin gündemini kurar, oturumları yönetir, delegeler arasında dengeyi sağlar.</p>
-        <ul><li>İletişim bilgileri</li><li>Komite tercihi ve deneyim</li><li>Seçtiğin komiteye özel 3 soru (vaka / dava yorumu)</li><li>Temayla bağlantılı gündem önerisi</li></ul>
-        <a class="btn" href="moderator.html" data-track="track_moderator">Moderatör başvurusu <span class="arrow">→</span></a>
-      </article>
-      <article class="track reveal" data-app="akas">
-        <p class="eyebrow">Akademik asistan</p>
-        <h3>AKAS</h3>
-        <p class="muted">Moderatörlerin yanında araştırma yapar, oturum raporlarını ve tutanakları hazırlar.</p>
-        <ul><li>İletişim bilgileri</li><li>Motivasyon mektubu</li><li>Komite tercihleri</li><li>Deneyimliysen bir rapor örneği</li></ul>
-        <a class="btn ghost" href="akas.html" data-track="track_akas">AKAS başvurusu <span class="arrow">→</span></a>
-      </article>
-      <article class="track reveal" data-app="ekip">
-        <p class="eyebrow">Perde arkası</p>
-        <h3>Ekip</h3>
-        <p class="muted">Organizasyon, Saha & Güvenlik, PR, Press, Finans, İnsan Kaynakları ve IT departmanlarında çalıştayı birlikte kuralım.</p>
-        <ul><li>İletişim bilgileri</li><li>Departman seçimi</li><li>Departmana ait deneyimlerin</li><li>Motivasyonun: seni neden ekibimize alalım?</li><li>Departmana özel 1 soru</li></ul>
-        <a class="btn ghost" href="ekip-basvuru.html" data-track="track_ekip">Ekip başvurusu <span class="arrow">→</span></a>
-      </article>
-      <article class="track reveal" data-app="delege" hidden>
-        <p class="eyebrow">Masadaki ses</p>
-        <h3>Delege</h3>
-        <p class="muted">Komitende tartışır, karar taslakları yazar, kriz komitelerinde zamana karşı hamle yaparsın.</p>
-        <ul><li>İletişim bilgileri</li><li>Komite tercihleri</li><li>Kısa motivasyon</li><li>Kayıt sonunda 8 haneli Yin-Yang kodun</li></ul>
-        <a class="btn" href="delege.html" data-track="track_delege">Delege başvurusu <span class="arrow">→</span></a>
-      </article>
+    <div class="recruit-head reveal">
+      <p class="eyebrow">Ekip · 2027</p>
+      <h2 id="bas-title" class="recruit-title">Ekip başvurularımız <span class="script">açıldı</span></h2>
+      <p class="intro">Yin ve Yang Çalıştayı'nı birlikte kuralım. Departmanını seç, deneyimlerini ve motivasyonunu anlat; seçimler bu yanıtlara göre yapılacak.</p>
     </div>
+    <div class="dept-grid" id="dept-grid"></div>
+    <p class="recruit-foot reveal" data-app="delege" hidden>Delege olarak katılmak mı istiyorsun? <a href="delege.html" data-track="recruit_delege">Delege başvurusu →</a></p>
   </div>
 </section>
 
@@ -191,9 +164,9 @@ index_body = f"""<main id="main">
     <p class="eyebrow reveal">SSS</p>
     <h2 id="sss-title" class="reveal">Sık sorulanlar</h2>
     <div class="faq reveal">
-      <details><summary>Hem moderatör hem AKAS başvurusu yapabilir miyim?</summary><p>Evet. İki formu da doldurabilirsin; değerlendirme ayrı yapılır. Moderatör olarak seçilmezsen AKAS başvurun yine değerlendirilir.</p></details>
-      <details><summary>Daha önce hiç çalıştaya katılmadım, başvurabilir miyim?</summary><p>AKAS için deneyim şartı yok; motivasyon mektubun belirleyici. Moderatörlükte deneyim avantajdır ama komite sorularına verdiğin yanıtlar daha çok önem taşır.</p></details>
-      <details><summary>Komite sorularında kaynak kullanabilir miyim?</summary><p>Kullanabilirsin, hatta kaynak göstermen artı puandır. Ancak yanıtların kendi cümlelerin olmalı; kopyala-yapıştır ya da tamamen yapay zekâ ile üretilmiş metinler değerlendirme dışı kalır.</p></details>
+      <details><summary>Hangi departmanlara başvurabilirim?</summary><p>Akademi (moderatör ya da akademik asistan / AKAS), Organizasyon, Saha & Güvenlik, Halkla İlişkiler (PR), Press, Finans, İnsan Kaynakları ve IT. Her departman için ayrı başvuru yapabilirsin; değerlendirme departman bazında yapılır.</p></details>
+      <details><summary>Daha önce hiç bir ekipte görev almadım, başvurabilir miyim?</summary><p>Elbette. Deneyim avantajdır ama motivasyonun ve sorulara verdiğin yanıtlar daha çok önem taşır.</p></details>
+      <details><summary>Yanıtlarımda kaynak ya da yapay zekâ kullanabilir miyim?</summary><p>Kaynak kullanabilirsin. Ancak yanıtların kendi cümlelerin olmalı; kopyala-yapıştır ya da tamamen yapay zekâ ile üretilmiş metinler değerlendirme dışı kalır.</p></details>
       <details><summary>Formu yarıda bırakırsam ne olur?</summary><p>Yazdıkların aynı cihaz ve tarayıcıda otomatik olarak taslak olarak saklanır. Sayfaya geri döndüğünde kaldığın yerden devam edebilirsin.</p></details>
       <details><summary>Sonuçlar nasıl açıklanacak?</summary><p>Tüm adaylara başvuruda verdikleri e-posta adresinden dönüş yapılır. Gerekli görülen adaylarla kısa bir mülakat gerçekleştirilir.</p></details>
     </div>
@@ -211,10 +184,10 @@ index_body = f"""<main id="main">
   </div>
 </section>
 </main>
-<div class="mobile-cta hide"><a class="btn" href="moderator.html" data-track="sticky_moderator">Moderatör</a><a class="btn ghost" href="akas.html" data-track="sticky_akas">AKAS</a></div>"""
+<div class="mobile-cta hide"><a class="btn" href="#basvuru" data-track="sticky_ekip">Ekibe katıl →</a></div>"""
 index_extra_js = ""
-page("index.html", f"{NAME} · Akademi Başvuruları",
-     "Yin ve Yang Çalıştayı 2027 Akademi başvuruları açık: 7 komite için moderatör ve akademik asistan (AKAS) alımı. Komiteye özel sorularla hemen başvur.",
+page("index.html", f"{NAME} · Ekip Başvuruları Açıldı",
+     "Yin ve Yang Çalıştayı 2027 ekip başvuruları açıldı: Akademi (moderatör, AKAS), Organizasyon, Saha & Güvenlik, PR, Press, Finans, İnsan Kaynakları ve IT departmanları.",
      index_body, cls="page-home", scripts_extra=index_extra_js,
      head_extra=f'<script type="application/ld+json">{json.dumps(JSONLD, ensure_ascii=False)}</script>')
 
@@ -264,8 +237,8 @@ form_page("ekip-basvuru.html", "ekip", f"Ekip Başvurusu · {NAME}", "Ekip <em s
 kom_body = """<main id="main">
 """ + KOMSEC.replace('<section class="section dark" id="komiteler"', '<section class="section dark kom-page" id="komiteler"').replace('<h2 id="kom-title"', '<h1 id="kom-title"').replace('</span> ikilik</h2>', '</span> ikilik</h1>') + """
 <section class="section dark" aria-label="Başvuru"><div class="wrap" style="text-align:center">
-  <p class="intro reveal" style="margin:0 auto 18px">Komiteni seçtin mi? Başvuru formunda komite tercihini yaparken buraya dönüp detaylara bakabilirsin.</p>
-  <div class="cta-row" style="justify-content:center"><a class="btn" href="moderator.html" data-app="moderator">Moderatör başvurusu <span class="arrow">→</span></a><a class="btn ghost" href="akas.html" data-app="akas">AKAS başvurusu</a><a class="btn ghost" href="delege.html" data-app="delege" hidden>Delege başvurusu</a></div>
+  <p class="intro reveal" style="margin:0 auto 18px">Komitelerde görev almak istersen Akademi ekibine başvurabilirsin.</p>
+  <div class="cta-row" style="justify-content:center"><a class="btn" href="index.html#basvuru">Ekip başvuruları <span class="arrow">→</span></a><a class="btn ghost" href="delege.html" data-app="delege" hidden>Delege başvurusu</a></div>
 </div></section>
 </main>"""
 page("komiteler.html", f"Komiteler · {NAME}", "Yin ve Yang Çalıştayı 2027 komiteleri: Kriminoloji, Psikoloji, Teoloji, Sanat ve Edebiyat, Tarih ve Odyssey, Hannibal kriz komiteleri.", kom_body, cls="page-home page-kom", active="komiteler")

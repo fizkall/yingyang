@@ -160,8 +160,8 @@ window.YY = {
   deadline: "", // DÜZENLE: "2027-01-15T23:59:00+03:00" — boşsa geri sayım gösterilmez
 
   timeline: [
-    { title: "Başvurular", text: "Moderatör ve AKAS başvuru formları açık.", date: "Şimdi" },
-    { title: "Değerlendirme", text: "Akademi kurulu her başvuruyu komite bazında okur.", date: "Başvuru kapanışından sonra" },
+    { title: "Başvurular", text: "Ekip başvuruları açık: Akademi ve tüm departmanlar.", date: "Şimdi" },
+    { title: "Değerlendirme", text: "Her departman kendi başvurularını okur ve değerlendirir.", date: "Başvuru kapanışından sonra" },
     { title: "Mülakat", text: "Ön elemeyi geçen adaylarla kısa bir görüşme yapılır.", date: "Duyurulacak" },
     { title: "Sonuçlar", text: "Sonuçlar e-posta ile bildirilir.", date: "Duyurulacak" }
   ],

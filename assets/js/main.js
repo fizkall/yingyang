@@ -143,8 +143,7 @@
     var card = function (c, i, label) {
       return '<article class="card reveal' + (c.crisis ? " crisis" : "") + '" id="' + esc(c.id) + '" tabindex="-1"><div class="num">' + label + ' ' + String(i + 1).padStart(2, "0") + '</div>' +
         '<h3>' + esc(c.name) + '</h3><div class="pair"><span>' + esc(c.duality[0]) + '</span><span>' + esc(c.duality[1]) + '</span></div>' +
-        '<p>' + esc(c.desc) + '</p><a class="apply" href="moderator.html?komite=' + encodeURIComponent(c.id) + '" aria-label="' + esc(c.name) + ' komitesine moderatör olarak başvur">Moderatör ol <span aria-hidden="true">→</span></a>' +
-        '<a class="apply" data-app-link="delege" href="delege.html?komite=' + encodeURIComponent(c.id) + '">Delege ol <span aria-hidden="true">→</span></a></article>';
+        '<p>' + esc(c.desc) + '</p></article>';
     };
     var reg = C.committees.filter(function (c) { return !c.crisis; }), cri = C.committees.filter(function (c) { return c.crisis; });
     g.innerHTML = reg.map(function (c, i) { return card(c, i, "KOMİTE"); }).join("");
@@ -285,8 +284,36 @@
       $$('[data-show="committees"]').forEach(function (el) { el.hidden = !showC; });
       $$('a[href$="komiteler.html"]').forEach(function (a) { a.hidden = !showC; });
       var anyOpen = apps.moderator !== false || apps.akas !== false || !!apps.delege;
-      $$(".status-pill").forEach(function (p) { p.innerHTML = anyOpen ? "<i></i> " + (apps.delege ? "Delege başvuruları açık" : "Akademi başvuruları açık") : "<i style='animation:none;opacity:.4'></i> Başvurular şu an kapalı"; });
+      anyOpen = anyOpen || apps.ekip !== false;
+      $$(".status-pill").forEach(function (p) { p.innerHTML = anyOpen ? "<i></i> " + (apps.ekip !== false ? "Ekip başvuruları açık" : apps.delege ? "Delege başvuruları açık" : "Akademi başvuruları açık") : "<i style='animation:none;opacity:.4'></i> Başvurular şu an kapalı"; });
     });
+  }
+  /* ---------- Ekip başvuruları: departman kartları (Akademi = Moderatör + AKAS) ---------- */
+  function deptGrid() {
+    var g = $("#dept-grid"); if (!g) return;
+    var aka = '<article class="dept dept-aka reveal"><p class="eyebrow">Moderatör · AKAS</p><h3>Akademi</h3><p>Komiteleri yöneten moderatörler ve onlarla çalışan akademik asistanlar (AKAS).</p>' +
+      '<div class="dept-actions"><a class="btn sm" href="moderator.html" data-app="moderator" data-track="dept_moderator">Moderatör →</a><a class="btn sm ghost" href="akas.html" data-app="akas" data-track="dept_akas">AKAS →</a></div></article>';
+    g.innerHTML = aka + (C.teamDepartments || []).map(function (d) {
+      return '<a class="dept reveal" data-app="ekip" href="ekip-basvuru.html?departman=' + encodeURIComponent(d.id) + '" data-track="dept_' + esc(d.id) + '"><p class="eyebrow">' + esc(d.tag) + '</p><h3>' + esc(d.name) + '</h3><p>' + esc(d.desc) + '</p><span class="dept-go">Başvur <span aria-hidden="true">→</span></span></a>';
+    }).join("");
+  }
+  /* ---------- "Ekip başvurularımız açıldı" duyurusu: sayfa açılınca gelir, ~5,5 sn kalır ---------- */
+  function announce() {
+    if (document.body.classList.contains("page-panel") || document.body.classList.contains("page-form")) return;
+    try { if (sessionStorage.getItem("yy-ann-ekip")) return; } catch (e) {}
+    setTimeout(function () {
+      var root = document.documentElement.getAttribute("data-root") || "";
+      var el = document.createElement("aside");
+      el.className = "promo ann"; el.setAttribute("role", "status");
+      el.innerHTML = '<span class="ann-mark" aria-hidden="true">✦</span><a class="promo-txt" href="' + root + 'index.html#basvuru" data-track="ann_ekip"><b>Ekip başvurularımız açıldı!</b><span>Akademi\'den sahaya 8 departmanda yerini al →</span></a><button type="button" class="promo-x" aria-label="Kapat">×</button>';
+      document.body.appendChild(el);
+      try { sessionStorage.setItem("yy-ann-ekip", "1"); } catch (e) {}
+      requestAnimationFrame(function () { el.classList.add("on"); });
+      var close = function () { el.classList.remove("on"); setTimeout(function () { el.remove(); }, 450); };
+      var t = setTimeout(close, 5500);
+      el.querySelector(".promo-x").onclick = function () { clearTimeout(t); close(); };
+      el.querySelector(".promo-txt").addEventListener("click", function () { clearTimeout(t); close(); });
+    }, 900);
   }
   /* ---------- "Çok yakında" (Oyun) ---------- */
   /* ---------- BumperMedia tanıtım bildirimi: 7. sn gelir, 10 sn kalır ---------- */
@@ -317,7 +344,7 @@
 
   document.addEventListener("DOMContentLoaded", function () {
     showInstallEntries(); maybeToast(); applySettings();
-    buildBackground(); header(); richContact(); contact(); committees(); timeline(); countdown(); reveal(); mobileCta(); cookies(); promo(); installBar();
+    buildBackground(); header(); richContact(); contact(); committees(); deptGrid(); timeline(); countdown(); reveal(); mobileCta(); cookies(); announce(); promo(); installBar();
     $$("[data-track]").forEach(function (a) { a.addEventListener("click", function () { YYtrack("cta_click", { cta: a.getAttribute("data-track") }); }); });
   });
 })();
