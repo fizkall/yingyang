@@ -305,7 +305,7 @@
       var root = document.documentElement.getAttribute("data-root") || "";
       var el = document.createElement("aside");
       el.className = "promo ann"; el.setAttribute("role", "status");
-      el.innerHTML = '<span class="ann-mark" aria-hidden="true">✦</span><a class="promo-txt" href="' + root + 'index.html#basvuru" data-track="ann_ekip"><b>Ekip başvurularımız açıldı!</b><span>Akademi\'den sahaya 8 departmanda yerini al →</span></a><button type="button" class="promo-x" aria-label="Kapat">×</button>';
+      el.innerHTML = '<span class="ann-mark" aria-hidden="true">✦</span><a class="promo-txt" href="' + root + 'ekip-basvuru.html" data-track="ann_ekip"><b>Ekip başvurularımız açıldı!</b><span>Akademi\'den sahaya 8 departmanda yerini al →</span></a><button type="button" class="promo-x" aria-label="Kapat">×</button>';
       document.body.appendChild(el);
       try { sessionStorage.setItem("yy-ann-ekip", "1"); } catch (e) {}
       requestAnimationFrame(function () { el.classList.add("on"); });

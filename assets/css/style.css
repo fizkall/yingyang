@@ -877,3 +877,11 @@ a.dept:hover,a.dept:focus-visible{border-color:var(--red,#d91b14);transform:tran
 .ann-mark{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--red,#d91b14);color:#fff;font-size:1.3rem}
 .promo.ann .promo-txt b{font-family:var(--serif);font-size:1.25rem;font-weight:600}
 .promo.ann .promo-txt span{color:var(--cream,#f3e6c8);font-weight:500}
+
+.recruit-cta{margin-top:30px;display:flex;flex-direction:column;align-items:flex-start;gap:14px}
+.recruit-btn{font-size:1.1rem;padding:18px 34px}
+.recruit-cta .muted{margin:0;max-width:44em;font-size:.92rem}
+.choice-aka .box{border-style:solid}
+.aka-links{flex-wrap:wrap;gap:8px!important;margin-top:10px!important}
+.aka-links .btn{padding:7px 12px;font-size:.8rem;color:#fff}
+.aka-links .btn.ghost{color:var(--cream,#f3e6c8)}

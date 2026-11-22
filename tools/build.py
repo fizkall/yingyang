@@ -62,13 +62,13 @@ def header(root="", active=""):
   <nav class="nav" id="site-nav" aria-label="Ana menü">
     {a("index.html#tema", "Tema", "tema")}
     {a("komiteler.html", "Komiteler", "komiteler")}
-    {a("index.html#basvuru", "Ekibe katıl", "akademi")}
+    {a("ekip-basvuru.html", "Ekibe katıl", "akademi")}
     {a("ekip.html", "Ekip", "ekip")}
     {a("fotograflar.html", "Fotoğraflar", "foto")}
     <button type="button" class="nav-soon soon-open">Oyun</button>
     <button type="button" class="nav-install install-open" hidden>📲 Uygulamayı yükle</button>
     <a class="btn sm ghost" href="{root}kimlik.html" data-track="nav_kimlik">Kimliğim</a>
-    <a class="btn sm" href="{root}index.html#basvuru" data-track="nav_basvur">Başvur</a>
+    <a class="btn sm" href="{root}ekip-basvuru.html" data-track="nav_basvur">Başvur</a>
   </nav>
 </header>"""
 
@@ -83,7 +83,7 @@ def footer(root=""):
       <a href="{root}index.html#tema">Tema</a><a href="{root}komiteler.html">Komiteler</a><a href="{root}ekip.html">Ekip & Takvim</a><a href="{root}fotograflar.html">Fotoğraflar</a><a href="#" class="soon-open">Oyun</a><a href="{root}index.html#sss">SSS</a><a href="{root}index.html#iletisim">İletişim</a>
     </nav>
     <nav aria-label="Başvurular"><h3>Başvurular</h3>
-      <a href="{root}index.html#basvuru">Ekip başvuruları</a><a href="{root}delege.html" data-app-link="delege">Delege</a><a href="{root}kimlik.html">Dijital kimliğim</a>
+      <a href="{root}ekip-basvuru.html">Ekip başvurusu</a><a href="{root}delege.html" data-app-link="delege">Delege</a><a href="{root}kimlik.html">Dijital kimliğim</a>
     </nav>
     <nav aria-label="Yasal"><h3>Yasal</h3>
       <a href="{root}gizlilik.html">Gizlilik Politikası & KVKK</a><a href="{root}kosullar.html">Kullanım Koşulları</a><a href="{root}sorumluluk.html">Bumper Media Sorumluluk Sınırı</a><a href="#" onclick="YYresetCookies();return false;">Çerez Ayarları</a>
@@ -121,7 +121,7 @@ index_body = f"""<main id="main">
     <p class="lead">Karşıtların birbirini tamamladığı yerde düşünmeye davetlisin. Çalıştayı birlikte kuracağımız ekibi arıyoruz: Akademi'den sahaya, kameradan sahne arkasına.</p>
     <div class="cta-row">
       <a class="btn" href="delege.html" data-track="hero_delege" data-app="delege" hidden>Delege ol <span class="arrow">→</span></a>
-      <a class="btn" href="#basvuru" data-track="hero_ekip">Ekibe katıl <span class="arrow">→</span></a>
+      <a class="btn" href="ekip-basvuru.html" data-track="hero_ekip">Ekibe katıl <span class="arrow">→</span></a>
     </div>
     <div class="countdown" id="countdown" aria-live="polite"></div>
   </div>
@@ -146,7 +146,8 @@ index_body = f"""<main id="main">
       <h2 id="bas-title" class="recruit-title">Ekip başvurularımız <span class="script">açıldı</span></h2>
       <p class="intro">Yin ve Yang Çalıştayı'nı birlikte kuralım. Departmanını seç, deneyimlerini ve motivasyonunu anlat; seçimler bu yanıtlara göre yapılacak.</p>
     </div>
-    <div class="dept-grid" id="dept-grid"></div>
+    <div class="recruit-cta reveal"><a class="btn recruit-btn" href="ekip-basvuru.html" data-track="recruit_ekip">Ekip başvurusu <span class="arrow">→</span></a>
+      <p class="muted">Akademi (Moderatör · AKAS), Organizasyon, Saha & Güvenlik, PR, Press, Finans, İnsan Kaynakları, IT: departmanını formun içinde seçersin.</p></div>
     <p class="recruit-foot reveal" data-app="delege" hidden>Delege olarak katılmak mı istiyorsun? <a href="delege.html" data-track="recruit_delege">Delege başvurusu →</a></p>
   </div>
 </section>
@@ -184,7 +185,7 @@ index_body = f"""<main id="main">
   </div>
 </section>
 </main>
-<div class="mobile-cta hide"><a class="btn" href="#basvuru" data-track="sticky_ekip">Ekibe katıl →</a></div>"""
+<div class="mobile-cta hide"><a class="btn" href="ekip-basvuru.html" data-track="sticky_ekip">Ekibe katıl →</a></div>"""
 index_extra_js = ""
 page("index.html", f"{NAME} · Ekip Başvuruları Açıldı",
      "Yin ve Yang Çalıştayı 2027 ekip başvuruları açıldı: Akademi (moderatör, AKAS), Organizasyon, Saha & Güvenlik, PR, Press, Finans, İnsan Kaynakları ve IT departmanları.",
@@ -229,7 +230,7 @@ form_page("delege.html", "delege", f"Delege Başvurusu · {NAME}", "Delege <em s
           eyebrow="Delege Başvurusu · 2027")
 
 form_page("ekip-basvuru.html", "ekip", f"Ekip Başvurusu · {NAME}", "Ekip <em style='font-weight:400'>Başvurusu</em>",
-          "Organizasyon ekibine katıl: departmanını seç, deneyimlerini ve motivasyonunu anlat. Yaklaşık 10 dakika; yazdıkların otomatik taslak kaydedilir.",
+          "Ekibimize katıl: departmanını seç, deneyimlerini ve motivasyonunu anlat. Akademi (Moderatör · AKAS) de burada. Yaklaşık 10 dakika; yazdıkların otomatik taslak kaydedilir.",
           "Yin ve Yang Çalıştayı 2027 ekip alımı: Organizasyon, Saha & Güvenlik, Halkla İlişkiler (PR), Press, Finans, İnsan Kaynakları ve IT departmanları.",
           eyebrow="Ekip Başvurusu · 2027")
 
@@ -238,7 +239,7 @@ kom_body = """<main id="main">
 """ + KOMSEC.replace('<section class="section dark" id="komiteler"', '<section class="section dark kom-page" id="komiteler"').replace('<h2 id="kom-title"', '<h1 id="kom-title"').replace('</span> ikilik</h2>', '</span> ikilik</h1>') + """
 <section class="section dark" aria-label="Başvuru"><div class="wrap" style="text-align:center">
   <p class="intro reveal" style="margin:0 auto 18px">Komitelerde görev almak istersen Akademi ekibine başvurabilirsin.</p>
-  <div class="cta-row" style="justify-content:center"><a class="btn" href="index.html#basvuru">Ekip başvuruları <span class="arrow">→</span></a><a class="btn ghost" href="delege.html" data-app="delege" hidden>Delege başvurusu</a></div>
+  <div class="cta-row" style="justify-content:center"><a class="btn" href="ekip-basvuru.html">Ekip başvurusu <span class="arrow">→</span></a><a class="btn ghost" href="delege.html" data-app="delege" hidden>Delege başvurusu</a></div>
 </div></section>
 </main>"""
 page("komiteler.html", f"Komiteler · {NAME}", "Yin ve Yang Çalıştayı 2027 komiteleri: Kriminoloji, Psikoloji, Teoloji, Sanat ve Edebiyat, Tarih ve Odyssey, Hannibal kriz komiteleri.", kom_body, cls="page-home page-kom", active="komiteler")
