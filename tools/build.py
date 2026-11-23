@@ -132,7 +132,7 @@ index_body = f"""<main id="main">
     <div class="reveal">
       <p class="eyebrow">Tema</p>
       <h2 id="tema-title" data-script="yin">Her karanlıkta bir nokta ışık, her ışıkta bir nokta karanlık.</h2>
-      <p class="intro">Yin ve Yang; birbirine karşıt görünen iki gücün aslında birbirini var ettiği, dengenin durağan değil sürekli hareket hâlinde olduğu fikridir. Çalıştayımızda her komite kendi alanındaki büyük ikiliğe bakıyor: suç ile adalet, iman ile akıl, hafıza ile unutuş… Kriz komitelerinde ise Odysseus'un dönüşü ve Hannibal'in Roma'ya yürüyüşü canlı olarak yeniden yazılıyor.</p>
+      <p class="intro">Yin ve Yang; birbirine karşıt görünen iki gücün aslında birbirini var ettiği, dengenin durağan değil sürekli hareket hâlinde olduğu fikridir. Çalıştayımızda her komite kendi alanındaki büyük ikiliğe bakıyor: suç ile adalet, iman ile akıl, hafıza ile unutuş… Kriz komitelerinde ise Odysseus'un eve dönüşü ve Hannibal'in avcı ile av arasındaki karanlık oyunu canlı olarak yeniden yazılıyor.</p>
       <div class="duo"><div><b>Yin</b><span>sorgulayan, içe dönen, gölgeye bakan</span></div><div><b>Yang</b><span>savunan, harekete geçen, ışığa çıkan</span></div></div>
     </div>
     <div class="reveal"><img class="logo-disc" src="assets/img/logo-400-v2.webp" alt="Yin ve Yang Çalıştayı 2027 logosu: siyah mürekkep girdabının ortasında krem renkli YİNG yazısı ve üzerine kırmızı el yazısıyla Yang" width="400" height="400" loading="lazy"></div>

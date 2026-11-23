@@ -263,16 +263,16 @@ window.YY = {
       id: "hannibal",
       name: "Hannibal",
       crisis: true,
-      duality: ["Kartaca", "Roma"],
-      desc: "Kriz komitesi. MÖ 218: Hannibal fillerle Alpleri aşıyor; Roma Senatosu ile Kartaca Konseyi kaderlerini belirleyecek kararların eşiğinde.",
+      duality: ["Avcı", "Av"],
+      desc: "Kriz komitesi. Hannibal dizisi ve Thomas Harris romanlarının dünyası: FBI, Chesapeake Karındeşeni'nin peşinde; ama avcı ile av arasındaki çizgi her oturumda biraz daha bulanıklaşıyor.",
       case: {
-        title: "Kriz senaryosu — “Alplerin Ötesi”",
-        text: "MÖ 218. İkinci Pön Savaşı başladı. Hannibal, ordusu ve filleriyle İberya'dan yola çıkıp Alpleri aşarak İtalya'ya inmeye hazırlanıyor. Roma Senatosu saldırının denizden geleceğini düşünüyordu; Kartaca Konseyi ise Hannibal'e ne kadar destek vereceği konusunda bölünmüş. Komitede delegeler Roma ve Kartaca kabinelerinde görev alıyor."
+        title: "Kriz senaryosu — “Karındeşeni Dönüyor”",
+        text: "Baltimore. Uzun süredir sessiz olan Chesapeake Karındeşeni yeniden iz bıraktı; sahneler giderek daha törensel ve bir mesaj gibi. FBI Davranış Bilimleri Birimi baskı altında, basın kulağında, kurbanlar birbirine bağlanmıyor. Ekibin danışmanlarından biri, Dr. Hannibal Lecter, her zamanki sakinliğiyle yardım teklif ediyor. Komitede delegeler soruşturma kabinesinde görev alıyor; aldıkları her karar avcı ile av arasındaki dengeyi değiştiriyor."
       },
       questions: [
-        { id: "hn1", type: "textarea", min: 400, max: 2500, label: "Cannae Muharebesi'nden (MÖ 216) hemen sonrası için bir kriz anı kurgula: iki kabineye vereceğin ilk güncellemeleri ve beklediğin kararları yaz." },
-        { id: "hn2", type: "textarea", min: 300, max: 2000, label: "Sence Hannibal neden Roma'yı alamadı? Tarihsel nedenleri değerlendir.", help: "Lojistik, müttefikler, Kartaca'nın desteği, Fabius stratejisi…" },
-        { id: "hn3", type: "textarea", min: 200, max: 1500, label: "Delegeler tarihin gidişatını değiştirmeye çalıştığında tarihsel gerçekçilik ile komitenin serbestliği arasındaki dengeyi nasıl kurarsın?" }
+        { id: "hn1", type: "textarea", min: 400, max: 2500, label: "Karındeşeni'nin yeni bir iz bıraktığı bir kriz anı kurgula: soruşturma kabinesine vereceğin ilk güncellemeleri ve delegelerden beklediğin kararları yaz." },
+        { id: "hn2", type: "textarea", min: 300, max: 2000, label: "Will Graham ile Hannibal Lecter arasındaki ilişkiyi Yin ve Yang üzerinden yorumla: birbirlerini nasıl tamamlıyor, nasıl dönüştürüyorlar?", help: "Empati ve manipülasyon, avcı ve av, ışık ve gölge…" },
+        { id: "hn3", type: "textarea", min: 200, max: 1500, label: "Kurgusal bir evrende geçen bu komitede kaynak eserle (dizi ve romanlar) tutarlılık ile delegelerin hikâyeyi değiştirme serbestliği arasındaki dengeyi nasıl kurarsın?" }
       ]
     }
   ],
