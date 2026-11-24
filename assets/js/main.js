@@ -142,7 +142,7 @@
     var g = $("#committee-grid"); if (!g || !C.committees) return;
     var card = function (c, i, label) {
       return '<article class="card reveal' + (c.crisis ? " crisis" : "") + '" id="' + esc(c.id) + '" tabindex="-1"><div class="num">' + label + ' ' + String(i + 1).padStart(2, "0") + '</div>' +
-        '<h3>' + esc(c.name) + '</h3><div class="pair"><span>' + esc(c.duality[0]) + '</span><span>' + esc(c.duality[1]) + '</span></div>' +
+        '<h3>' + esc(c.name) + '</h3>' +
         '<p>' + esc(c.desc) + '</p></article>';
     };
     var reg = C.committees.filter(function (c) { return !c.crisis; }), cri = C.committees.filter(function (c) { return c.crisis; });
@@ -294,7 +294,7 @@
     var aka = '<article class="dept dept-aka reveal"><p class="eyebrow">Moderatör · AKAS</p><h3>Akademi</h3><p>Komiteleri yöneten moderatörler ve onlarla çalışan akademik asistanlar (AKAS).</p>' +
       '<div class="dept-actions"><a class="btn sm" href="moderator.html" data-app="moderator" data-track="dept_moderator">Moderatör →</a><a class="btn sm ghost" href="akas.html" data-app="akas" data-track="dept_akas">AKAS →</a></div></article>';
     g.innerHTML = aka + (C.teamDepartments || []).map(function (d) {
-      return '<a class="dept reveal" data-app="ekip" href="ekip-basvuru.html?departman=' + encodeURIComponent(d.id) + '" data-track="dept_' + esc(d.id) + '"><p class="eyebrow">' + esc(d.tag) + '</p><h3>' + esc(d.name) + '</h3><p>' + esc(d.desc) + '</p><span class="dept-go">Başvur <span aria-hidden="true">→</span></span></a>';
+      return '<a class="dept reveal" data-app="ekip" href="ekip-basvuru.html?departman=' + encodeURIComponent(d.id) + '" data-track="dept_' + esc(d.id) + '"><h3>' + esc(d.name) + '</h3><p>' + esc(d.desc) + '</p><span class="dept-go">Başvur <span aria-hidden="true">→</span></span></a>';
     }).join("");
   }
   /* ---------- "Ekip başvurularımız açıldı" duyurusu: sayfa açılınca gelir, ~5,5 sn kalır ---------- */

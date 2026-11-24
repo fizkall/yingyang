@@ -113,8 +113,8 @@
       return '<div class="' + cls + '" data-field="' + f.id + '"' + showIf + '><label class="check"><input type="checkbox"' + common + ' value="Evet"><span>' + (f.html || esc(f.label)) + '</span></label><div class="err" id="' + f.id + '-err" role="alert"></div></div>';
     }
     if (f.type === "committee" || f.type === "department" || f.type === "radio" || f.type === "multi") {
-      var opts = f.type === "committee" ? C.committees.map(function (c) { return { v: c.id, b: c.name, s: (c.crisis ? "Kriz · " : "") + c.duality.join(" · "), more: "komiteler.html#" + c.id }; })
-        : f.type === "department" ? (C.teamDepartments || []).map(function (d) { return { v: d.id, b: d.name, s: d.tag }; })
+      var opts = f.type === "committee" ? C.committees.map(function (c) { return { v: c.id, b: c.name, s: c.crisis ? "Kriz komitesi" : "", more: "komiteler.html#" + c.id }; })
+        : f.type === "department" ? (C.teamDepartments || []).map(function (d) { return { v: d.id, b: d.name }; })
         : f.options.map(function (o) { return { v: o, b: o }; });
       var t = f.type === "multi" ? "checkbox" : "radio";
       var akaCard = f.type === "department" ? '<div class="choice choice-aka"><span class="box"><b>Akademi</b><small>Komiteleri yöneten ekip. Rolünü seç:</small><span class="aka-links"><a class="btn sm" href="moderator.html">Moderatör →</a><a class="btn sm ghost" href="akas.html">AKAS →</a></span></span></div>' : "";
@@ -187,7 +187,7 @@
     var keep = {}; (s.fields || []).forEach(function (f) { keep[f.id] = val(f.id); });
     if (!d0) { s.fields = []; $(".dyn", s.el).innerHTML = '<p class="muted">Önce bir departman seçmelisin.</p>'; return; }
     s.fields = d0.questions.map(function (q) { var o = {}; for (var k in q) o[k] = q[k]; o.id = "d_" + d0.id + "_" + q.id; o.required = q.required !== false; o.half = false; return o; });
-    $(".dyn", s.el).innerHTML = '<div class="committee-tag"><span>Ekip</span><span>' + esc(d0.tag) + '</span></div>' +
+    $(".dyn", s.el).innerHTML = '' +
       '<h3 style="font-family:var(--serif);font-weight:500;font-size:1.6rem;margin:0 0 6px">' + esc(d0.name) + '</h3><p class="muted" style="margin:0 0 16px">' + esc(d0.desc) + '</p>' +
       '<div class="fields">' + s.fields.map(fieldHtml).join("") + '</div>';
     var dr = loadDraft();
@@ -204,7 +204,7 @@
     s.fields = c.questions.map(function (q) { var o = {}; for (var k in q) o[k] = q[k]; o.id = c.id + "_" + q.id; o.required = q.required !== false; o.half = false; return o; });
     var cq = {}; for (var k in C.committeeCommonQuestion) cq[k] = C.committeeCommonQuestion[k]; cq.required = true; s.fields.push(cq);
     $(".dyn", s.el).innerHTML =
-      '<div class="committee-tag"><span>' + esc(c.duality[0]) + '</span><span>' + esc(c.duality[1]) + '</span></div>' +
+      
       '<h3 style="font-family:var(--serif);font-weight:500;font-size:1.6rem;margin:0 0 14px">' + esc(c.name) + (c.crisis ? ' Kriz Komitesi' : ' Komitesi') + '</h3>' +
       (c.case ? '<div class="case"><b>' + esc(c.case.title) + '</b><p>' + esc(c.case.text) + '</p></div>' : '') +
       '<div class="fields">' + s.fields.map(fieldHtml).join("") + '</div>';
