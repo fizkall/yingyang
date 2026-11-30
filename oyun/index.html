@@ -15,8 +15,9 @@ canvas{width:100%;height:100%;display:block}
 #pad button{position:absolute;pointer-events:auto;width:9%;aspect-ratio:1;padding:0;border-radius:50%;font-size:min(3vw,22px);background:rgba(10,18,24,.28);border-color:rgba(240,230,210,.3);touch-action:none}
 #kD{overflow:hidden}#kD i{position:absolute;left:0;bottom:0;width:100%;height:0;background:rgba(150,205,198,.35);pointer-events:none}
 #pad button.on{background:rgba(233,223,199,.28)}
+#menuBtn{right:1.2%;top:1.8%;width:auto;background:rgba(8,18,20,.55);color:#f1ece0;border:1px solid rgba(240,230,210,.35);border-radius:8px;font:min(2.6vw,18px) Georgia,serif;padding:4px 12px;cursor:pointer}
 #help{position:absolute;left:0;right:0;bottom:1.2%;text-align:center;font-size:min(1.6vw,13px);color:rgba(233,223,199,.45);pointer-events:none}
-#promo{position:absolute;inset:0;overflow-y:auto;background:#05080d;touch-action:pan-y;-webkit-overflow-scrolling:touch;display:none}
+#promo{position:fixed;inset:0;z-index:4;overflow-y:auto;background:#05080d;touch-action:pan-y;-webkit-overflow-scrolling:touch;display:none}
 #promo .in{max-width:760px;margin:0 auto;padding:0 18px 40px}
 #promo canvas{width:100%;height:auto;aspect-ratio:16/9;border-radius:10px;display:block}
 #promo h1{font-weight:400;letter-spacing:.35em;font-size:clamp(30px,6vw,52px);text-align:center;margin:22px 0 4px}
@@ -34,12 +35,16 @@ canvas{width:100%;height:100%;display:block}
 #promo .roster canvas{aspect-ratio:3/4;background:#0a1118}
 #promo .mech{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;font-size:14px}
 #promo .mech div{border-left:2px solid #a8352a;padding:2px 0 2px 12px;opacity:.8;line-height:1.5}
-#promo .cta{display:flex;flex-direction:column;align-items:center;gap:10px;margin:0 0 8px}#promo .cta button{background:#e9dfc7;color:#0b1020;border:0;border-radius:10px;padding:14px 40px;font:19px Georgia,serif;cursor:pointer;letter-spacing:.04em}#promo .cta span{font-size:13px;opacity:.5}
+#promo .cta{display:flex;flex-direction:column;align-items:center;gap:10px;margin:0 0 8px}#promo .cta button{background:#e9dfc7;color:#0b1020;border:0;border-radius:10px;padding:14px 40px;font:19px Georgia,serif;cursor:pointer;letter-spacing:.04em}#promo .cta #contBtn{background:#a8352a;color:#f3e6cf}#promo .cta #playNow.alt{background:transparent;color:#e9dfc7;border:1px solid rgba(233,223,199,.4);padding:10px 28px;font-size:16px}#promo .cta a{color:rgba(233,223,199,.45);font-size:12px}
+#promo .about{font-size:15.5px;line-height:1.7;opacity:.85;max-width:62ch}
+#promo .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:16px}#promo .facts div{background:rgba(233,223,199,.04);border:1px solid rgba(233,223,199,.12);border-radius:10px;padding:10px 12px;font-size:14px}#promo .facts small{display:block;opacity:.5;font-size:11.5px;letter-spacing:.08em;margin-bottom:3px}
+#promo table{width:100%;border-collapse:collapse;font-size:14px}#promo td{padding:7px 4px;border-bottom:1px solid rgba(233,223,199,.1);vertical-align:top}#promo td:first-child{white-space:nowrap;opacity:.95;padding-right:14px}#promo td:last-child{opacity:.7}#promo .ctl h3{font-weight:400;font-size:16px;margin:0 0 6px}
+#promo .cta span{font-size:13px;opacity:.5}
 #promo .foot{text-align:center;margin-top:40px}
 #promo .foot button{background:#e9dfc7;color:#0b1020;border:0;border-radius:8px;padding:11px 26px;font:16px Georgia,serif;cursor:pointer}
 #promo .foot p{opacity:.45;font-size:13px;margin-top:16px}
 #rot{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:#05080d;color:#e9dfc7;font-size:18px;text-align:center;padding:24px;z-index:5}
-@media (orientation:portrait) and (pointer:coarse){#rot{display:flex}}
+@media (orientation:portrait) and (pointer:coarse){body.playing #rot{display:flex}}
 </style>
 </head>
 <body>
@@ -53,12 +58,31 @@ canvas{width:100%;height:100%;display:block}
 <button id="kS" style="right:1.5%;bottom:22%">☀</button>
 <button id="kJ" style="right:1.5%;bottom:4%">⤒</button>
 </div>
+<button id="menuBtn" class="ui" aria-label="Menü">☰</button>
+<div id="help" class="ui">← → / A D yürü · W / Boşluk zıpla · Shift parla · S kısıl · R son noktaya dön · Esc menü</div>
+</div>
 <div id="promo"><div class="in">
 <canvas id="pHero" width="960" height="540"></canvas>
 <h1>TAIJI</h1>
 <p class="tag">Zıtlar birbirini yok etmez, tamamlar.</p>
 <p class="sub" id="pSub"></p>
-<div class="cta"><button id="playNow">▶ Oyna</button><span id="pHint">Yaklaşık 4 dakika · telefonda yatay oynanır</span></div>
+<div class="cta"><button id="contBtn" style="display:none"></button><button id="playNow">▶ Oyna</button><a id="wipe" href="#" style="display:none">Kaydı sil</a><span id="pHint">Yaklaşık 4 dakika · telefonda yatay oynanır</span></div>
+<h2>Oyun hakkında</h2>
+<p class="about">Taiji, Yin ve Yang Çalıştayı '27 için hazırlanan kısa ve felsefi bir bulmaca-platform oyunu. Evrenin ilk anında doğan iki kıvılcım, gece vakti Antik Çin'in sisli dağlarına iner ve insan suretine bürünür. Sen ışığın tarafı Yang'sın; gölgenin prensesi Yin'in peşindesin. Işığın bir yolu açarken bir başkasını kapatır. Zıtların birbirini yok etmediğini, tamamladığını keşfedeceksin.</p>
+<div class="facts">
+<div><small>TÜR</small>Bulmaca-platform</div>
+<div><small>SÜRE</small>Bölüm 1 ≈ 4 dk · tam oyun ≈ 15 dk</div>
+<div><small>PLATFORM</small>Bilgisayar ve telefon tarayıcısı, kurulum yok</div>
+<div><small>KAYIT</small>Otomatik, bu cihazda saklanır</div>
+<div><small>ANLATIM</small>Metinsiz; ışık, gölge ve müzikle</div>
+</div>
+<h2>Kontroller</h2>
+<div class="grid ctl">
+<div class="card"><h3>Bilgisayar</h3><table>
+<tr><td>← → · A D</td><td>Yürü</td></tr><tr><td>W · ↑ · Boşluk</td><td>Zıpla</td></tr><tr><td>Shift (basılı)</td><td>Parla: ışık büyür, mürekkep silinir</td></tr><tr><td>S · ↓ (basılı)</td><td>Kısıl: ışık söner, mürekkep belirir</td></tr><tr><td>R</td><td>Son kontrol noktasına dön</td></tr><tr><td>Esc</td><td>Menü ve kayıt</td></tr></table></div>
+<div class="card"><h3>Telefon</h3><table>
+<tr><td>◀ ▶</td><td>Yürü</td></tr><tr><td>⤒</td><td>Zıpla</td></tr><tr><td>☀ (basılı tut)</td><td>Parla</td></tr><tr><td>☾ (bir kez dokun)</td><td>Işık 3,5 saniye kısılır</td></tr><tr><td>☰</td><td>Menü ve kayıt</td></tr><tr><td colspan="2">Oynarken telefonu yan çevir.</td></tr></table></div>
+</div>
 <h2>Bölümler</h2>
 <div class="grid">
 <div class="card go" data-go="1"><canvas id="pC1" width="960" height="540"></canvas><b><span class="sl">一</span>Başlangıç<span class="st play">▶ Oyna</span></b><p>Kozmik boşlukta iki kıvılcım: ışık köprüleri, mürekkep basamakları ve ilk çekim.</p></div>
@@ -79,8 +103,6 @@ canvas{width:100%;height:100%;display:block}
 </div>
 <div class="foot"><button id="again">Baştan oyna</button><p><a href="/" style="color:inherit">Yin ve Yang Çalıştayı '27 · yvycal.online</a></p></div>
 </div></div>
-<div id="help" class="ui">← → / A D yürü · W / Boşluk zıpla · Shift parla · S kısıl · R son noktaya dön</div>
-</div>
 <div id="rot">Telefonu yan çevir<br><span style="opacity:.6;font-size:14px">Taiji yatay ekranda oynanır</span></div>
 <script>
 'use strict';
@@ -105,7 +127,7 @@ let lastNote=0;function softNote(now){if(now-lastNote<.18)return;lastNote=now;pl
 /* ---------------- INPUT ---------------- */
 const keys={L:0,R:0,J:0,S:0,D:0};let jumpPressed=0,anyKey=0;
 const KM={ArrowLeft:'L',KeyA:'L',ArrowRight:'R',KeyD:'R',ArrowUp:'J',KeyW:'J',Space:'J',ShiftLeft:'S',ShiftRight:'S',ArrowDown:'D',KeyS:'D'};
-addEventListener('keydown',e=>{audioInit();const k=KM[e.code];if(k){if(k=='J'&&!keys.J)jumpPressed=.12;keys[k]=1;e.preventDefault()}if(e.code=='KeyR')respawn();if(e.code=='Enter'||e.code=='Space')anyKey=1});
+addEventListener('keydown',e=>{audioInit();const k=KM[e.code];if(k){if(k=='J'&&!keys.J)jumpPressed=.12;keys[k]=1;e.preventDefault()}if(e.code=='KeyR')respawn();if(e.code=='Escape')toMenu();if(e.code=='Enter'||e.code=='Space')anyKey=1});
 addEventListener('keyup',e=>{const k=KM[e.code];if(k)keys[k]=0});
 let dimT=0;const DIM=3.5;const dimOn=()=>keys.D||dimT>0;
 $('kD').addEventListener('pointerdown',e=>{e.preventDefault();audioInit();dimT=dimT>0?0:DIM;pluck(dimT>0?165:247.5,.1,1.2)});
@@ -225,7 +247,7 @@ if(jumpPressed>0&&(yang.gr||yang.coy>0)){yang.vy=-600;yang.gr=false;yang.coy=0;j
 yang.x+=yang.vx*dt;for(const p of PL){if(!p.sol)continue;if(yang.x+10>p.x&&yang.x-10<p.x+p.w&&yang.y+10>p.y&&yang.y-10<p.y+p.h){if(yang.vx>0)yang.x=p.x-10;else if(yang.vx<0)yang.x=p.x+p.w+10;yang.vx=0}}
 const wasGr=yang.gr;yang.gr=false;yang.y+=yang.vy*dt;for(const p of PL){if(!p.sol)continue;if(yang.x+10>p.x&&yang.x-10<p.x+p.w&&yang.y+10>p.y&&yang.y-10<p.y+p.h){if(yang.vy>0){yang.y=p.y-10;yang.gr=true}else{yang.y=p.y+p.h+10}yang.vy=0}}
 yang.coy=yang.gr?.1:Math.max(0,yang.coy-dt);if(yang.gr&&!wasGr&&Math.abs(yang.vy)<1){}
-if(yang.gr){for(let i=CPS.length-1;i>cp;i--){if(yang.x>CPS[i].x){cp=i;pluck(NOTES[7],.1,2);break}}}
+if(yang.gr){for(let i=CPS.length-1;i>cp;i--){if(yang.x>CPS[i].x){cp=i;writeSave({cp:i});pluck(NOTES[7],.1,2);break}}}
 if(yang.y>820){deadT+=dt;if(deadT>.5)respawn()}}
 function stepYin(dt){const bound=yang.y<218&&yang.x>2625?3300:2600;
 if(yin.diss>0){yin.diss-=dt;if(yin.diss<=0){yin.x=clamp(yang.x+260,-200,bound);yin.vis=0}}
@@ -283,14 +305,22 @@ x.restore();x.drawImage(grain,0,0,CW,CH);vignette(.55);seal(40,40,.9,'三',.9)})
 for(const[id,k]of[['pR1','yangM'],['pR2','yangF'],['pR3','yin']])renderTo(id,(w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#24434c');g.addColorStop(1,'#0b1416');x.fillStyle=g;x.fillRect(0,0,w,h);x.fillStyle='rgba(211,235,227,.9)';E(x,w*.5,h*.3,92,92);
 x.fillStyle='#3c6a6d';x.fillRect(0,h*.62,w,h);if(k!='yin')halo2(w/2,h*.55,120,.03);x.fillStyle='#0b1416';x.fillRect(0,h*.9,w,h);hero(k,w/2,h*.9,2.6,t+(k=='yin'?1:0),false,k=='yangF'?-1:1);x.drawImage(grain,0,0,w,h)});
 promoBuilt=true}
-function showPromo(mode){mode=mode||'end';$('pSub').textContent=mode=='end'?"Bölüm 1'i bitirdin. Yin ve Yang yeryüzüne indi; hikâye ay ışığında devam ediyor.":'Işık ile gölgenin kovalamacası. Yin ve Yang Çalıştayı \'27 için kısa, felsefi bir bulmaca-platform oyunu.';$('playNow').textContent=mode=='end'?'▶ Baştan oyna':'▶ Oyna';$('again').textContent=mode=='end'?'Baştan oyna':'Oyuna başla';$('pHint').style.display=mode=='end'?'none':'';if(!promoBuilt)buildPromo();else{promoBuilt=false;buildPromo()}const p=$('promo');p.style.display='block';p.scrollTop=0}
-document.querySelectorAll('#promo .go').forEach(el=>el.addEventListener('click',()=>{audioInit();$('promo').style.display='none';if(el.dataset.go=='1')startCh1();else startCh2()}));
+function showPromo(mode){mode=mode||'end';refreshSaveUI(mode);$('pSub').textContent=mode=='end'?"Bölüm 1'i bitirdin. Yin ve Yang yeryüzüne indi; hikâye ay ışığında devam ediyor.":'Işık ile gölgenin kovalamacası. Yin ve Yang Çalıştayı \'27 için kısa, felsefi bir bulmaca-platform oyunu.';$('playNow').textContent=mode=='end'?'▶ Baştan oyna':'▶ Oyna';$('again').textContent=mode=='end'?'Baştan oyna':'Oyuna başla';$('pHint').style.display=mode=='end'?'none':'';if(!promoBuilt)buildPromo();else{promoBuilt=false;buildPromo()}const p=$('promo');p.style.display='block';p.scrollTop=0}
+document.querySelectorAll('#promo .go').forEach(el=>el.addEventListener('click',()=>{audioInit();$('promo').style.display='none';const v=loadSave();if(v)pick=v.pick;if(!v&&el.dataset.go=='1'){setState('select');return}if(el.dataset.go=='1')startCh1();else startCh2()}));
+$('contBtn').onclick=continueGame;$('wipe').onclick=e=>{e.preventDefault();try{localStorage.removeItem(SAVE_KEY)}catch(_){}refreshSaveUI('landing')};$('menuBtn').onclick=e=>{e.stopPropagation();toMenu()};
 const goPlay=()=>{audioInit();$('promo').style.display='none';setState('select');pluck(NOTES[4],.16,2.4)};$('again').onclick=goPlay;$('playNow').onclick=goPlay;
-function setState(s){state=s;sT=0;dimT=0;if(s!='end'&&s!='landing')$('promo').style.display='none';$('sel').style.display=s=='select'?'flex':'none';const play=s=='ch1'||s=='ch1intro'||s=='ch2walk';$('pad').style.display=play&&coarse?'block':'none';$('help').style.display=play&&!coarse?'block':'none'}
+const SAVE_KEY='taiji-save-v1';
+function loadSave(){try{const v=JSON.parse(localStorage.getItem(SAVE_KEY));return v&&v.pick?v:null}catch(e){return null}}
+function writeSave(o){try{localStorage.setItem(SAVE_KEY,JSON.stringify(Object.assign(loadSave()||{},o,{t:Date.now()})))}catch(e){}}
+function saveLabel(v){return v.stage=='ch2'?'▶ Devam et · Bölüm 2':'▶ Devam et · Bölüm 1, '+((v.cp||0)+1)+'. nokta'}
+function refreshSaveUI(mode){const v=loadSave(),c=$('contBtn'),w=$('wipe'),pn=$('playNow');if(v&&mode!='end'){c.textContent=saveLabel(v);c.style.display='';w.style.display='';pn.textContent='Yeni oyun';pn.classList.add('alt')}else{c.style.display='none';w.style.display='none';pn.classList.remove('alt')}}
+function continueGame(){const v=loadSave();if(!v)return;audioInit();$('promo').style.display='none';pick=v.pick;if(v.stage=='ch2'){startCh2();return}startCh1();cp=clamp(v.cp|0,0,CPS.length-1);const c=CPS[cp];yang.x=c.x;yang.y=c.y;yin.x=c.x+260;camX=yang.x-380}
+function toMenu(){if(state=='landing'||state=='end')return;keys.L=keys.R=keys.J=keys.S=keys.D=0;setState('landing');showPromo('landing')}
+function setState(s){state=s;sT=0;dimT=0;document.body.classList.toggle('playing',s!='landing'&&s!='end');$('menuBtn').style.display=(s=='landing'||s=='end'||s=='title')?'none':'block';if(s!='end'&&s!='landing')$('promo').style.display='none';$('sel').style.display=s=='select'?'flex':'none';const play=s=='ch1'||s=='ch1intro'||s=='ch2walk';$('pad').style.display=play&&coarse?'block':'none';$('help').style.display=play&&!coarse?'block':'none'}
 $('bm').onclick=()=>choose('yangM');$('bf').onclick=()=>choose('yangF');
 $('bm').onmouseenter=()=>hover='yangM';$('bf').onmouseenter=()=>hover='yangF';$('bm').onmouseleave=$('bf').onmouseleave=()=>hover=null;
-function choose(k){audioInit();pick=k;pluck(NOTES[5],.16,2);pluck(NOTES[8],.1,2.5);startCh1()}
-function startCh2(){flash=1;droneOn();ch2={yx:330,ix:430,mv:false,face:1,vx:0,jy:0,jv:0,revealT:0,fled:false,inks:[],motes:[]};for(let i=0;i<60;i++)ch2.inks.push({x:380+(Math.random()-.5)*20,y:350,vx:(Math.random()-.5)*300,vy:-80-Math.random()*220,l:1,w:Math.random()<.5});setState('reveal')}
+function choose(k){audioInit();pick=k;writeSave({pick:k,stage:'ch1',cp:0});pluck(NOTES[5],.16,2);pluck(NOTES[8],.1,2.5);startCh1()}
+function startCh2(){writeSave({pick,stage:'ch2',done1:true});flash=1;droneOn();ch2={yx:330,ix:430,mv:false,face:1,vx:0,jy:0,jv:0,revealT:0,fled:false,inks:[],motes:[]};for(let i=0;i<60;i++)ch2.inks.push({x:380+(Math.random()-.5)*20,y:350,vx:(Math.random()-.5)*300,vy:-80-Math.random()*220,l:1,w:Math.random()<.5});setState('reveal')}
 function startCh1(){cp=0;yang.x=60;yang.y=370;yang.vx=yang.vy=0;yang.R=120;yin.x=330;yin.vis=1;yin.diss=0;camX=yang.x-380;camY=0;motes.length=drips.length=0;droneOn();setState('ch1intro');tStart=performance.now()/1000}
 setState('landing');showPromo('landing');
 
