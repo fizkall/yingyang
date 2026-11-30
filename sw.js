@@ -1,9 +1,9 @@
 /* Yin ve Yang Çalıştayı — service worker
    Strateji: aynı alan adındaki her şey için önce ağ, ağ yoksa önbellek.
    Firebase / Google istekleri hiç önbelleğe alınmaz. */
-const CACHE = "yvycal27-v5";
+const CACHE = "yvycal27-v6";
 // Uygulama kabuğu: internet yokken de açılabilmesi gereken sayfalar ve dosyalar
-const CORE = ["/", "/index.html", "/moderator.html", "/akas.html", "/delege.html", "/komiteler.html", "/ekip-basvuru.html", "/kimlik.html", "/panel.html", "/ekip.html", "/404.html",
+const CORE = ["/", "/index.html", "/moderator.html", "/akas.html", "/delege.html", "/komiteler.html", "/ekip-basvuru.html", "/agac.html", "/assets/js/agac.js", "/kimlik.html", "/panel.html", "/ekip.html", "/404.html",
   "/assets/css/style.css", "/assets/css/fonts.css",
   "/assets/js/config.js", "/assets/js/fb.js", "/assets/js/main.js", "/assets/js/yycode.js", "/assets/js/auth.js", "/assets/js/form.js",
   "/assets/js/kimlik.js", "/assets/js/apps.js", "/assets/js/paneldb.js", "/assets/js/panelseed.js", "/assets/js/panel.js", "/assets/js/ekip.js",

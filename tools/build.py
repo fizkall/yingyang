@@ -62,6 +62,7 @@ def header(root="", active=""):
   <nav class="nav" id="site-nav" aria-label="Ana menü">
     {a("index.html#tema", "Tema", "tema")}
     {a("komiteler.html", "Komiteler", "komiteler")}
+    {a("agac.html", "Noel Ağacı", "agac")}
     {a("ekip-basvuru.html", "Ekibe katıl", "akademi")}
     {a("ekip.html", "Ekip", "ekip")}
     {a("fotograflar.html", "Fotoğraflar", "foto")}
@@ -244,6 +245,10 @@ kom_body = """<main id="main">
 </main>"""
 page("komiteler.html", f"Komiteler · {NAME}", "Yin ve Yang Çalıştayı 2027 komiteleri: Kriminoloji, Psikoloji, Teoloji, Sanat ve Edebiyat, Tarih ve Odyssey, Hannibal kriz komiteleri.", kom_body, cls="page-home page-kom", active="komiteler")
 
+# ---------------- Noel Ağacı ----------------
+agac_body = """<main id="main" class="tree-page"><section class="section dark"><div class="wrap"><div id="tree-app" aria-live="polite"></div></div></section></main>"""
+page("agac.html", f"Noel Ağacı · {NAME}", "Kendi Noel ağacını oluştur, linkini paylaş; arkadaşların süs ve mesaj bıraksın. Mesajlar 1 Ocak 2027'de açılır.", agac_body, cls="page-tree", active="agac", scripts_extra='\n<script src="assets/js/agac.js"></script>')
+
 # ---------------- teşekkürler ----------------
 thanks = """<main id="main" class="center-page">
   <div>
@@ -424,7 +429,7 @@ page("ekip.html", f"Ekip & Takvim · {NAME}", "Yin ve Yang Çalıştayı 2027 or
 
 # ---------------- robots, sitemap, manifest ----------------
 (ROOT / "robots.txt").write_text(f"User-agent: *\nAllow: /\nDisallow: /tesekkurler.html\nDisallow: /404.html\nDisallow: /admin.html\nDisallow: /panel.html\nDisallow: /kimlik.html\nDisallow: /basvur/\n\nSitemap: {SITE}/sitemap.xml\n", encoding="utf-8")
-urls = [("", "1.0", "weekly"), ("moderator.html", "0.9", "weekly"), ("akas.html", "0.9", "weekly"), ("delege.html", "0.9", "weekly"), ("komiteler.html", "0.9", "weekly"), ("ekip-basvuru.html", "0.8", "weekly"), ("ekip.html", "0.6", "weekly"), ("fotograflar.html", "0.5", "weekly"), ("gizlilik.html", "0.3", "yearly"), ("kosullar.html", "0.3", "yearly"), ("sorumluluk.html", "0.3", "yearly")]
+urls = [("", "1.0", "weekly"), ("moderator.html", "0.9", "weekly"), ("akas.html", "0.9", "weekly"), ("delege.html", "0.9", "weekly"), ("komiteler.html", "0.9", "weekly"), ("agac.html", "0.7", "weekly"), ("ekip-basvuru.html", "0.8", "weekly"), ("ekip.html", "0.6", "weekly"), ("fotograflar.html", "0.5", "weekly"), ("gizlilik.html", "0.3", "yearly"), ("kosullar.html", "0.3", "yearly"), ("sorumluluk.html", "0.3", "yearly")]
 sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(
     f"  <url><loc>{SITE}/{u}</loc><lastmod>{TODAY}</lastmod><changefreq>{f}</changefreq><priority>{p}</priority></url>\n" for u, p, f in urls) + "</urlset>\n"
 (ROOT / "sitemap.xml").write_text(sm, encoding="utf-8")

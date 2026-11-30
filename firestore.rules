@@ -214,6 +214,43 @@ service cloud.firestore {
       allow write: if isMedia();
     }
 
+    // ---------- Noel Ağacı ----------
+    function treeOpen() { return request.time >= timestamp.date(2026, 12, 31) + duration.value(21, 'h'); }   // 1 Ocak 2027 00:00 TR
+    function treePath(t) { return /databases/$(database)/documents/trees/$(t); }
+    match /trees/{tid} {
+      function okTree(d) {
+        return d.name is string && d.name.size() >= 2 && d.name.size() <= 30
+          && d.color in ['yesil','gece','kar','kirmizi','altin','mavi']
+          && d.topper in ['yildiz','yinyang','kalp','fiyonk'];
+      }
+      allow read: if true;
+      allow create: if signedIn() && !banned() && request.auth.uid == tid
+        && onlyKeys(['owner','name','color','topper','createdAt']) && request.resource.data.owner == tid
+        && request.resource.data.createdAt == request.time && okTree(request.resource.data);
+      allow update: if signedIn() && request.auth.uid == tid && changed(['name','color','topper']) && okTree(request.resource.data);
+      allow delete: if (signedIn() && request.auth.uid == tid) || isGK();
+
+      function okGift(d) {
+        return d.kind in ['top','krem','yinyang','yildiz','can','baston','hediye','kar','kalp','ay','mektup','kardan']
+          && d.from is string && d.from.size() <= 30 && d.at == request.time;
+      }
+      match /ornaments/{oid} {
+        allow read: if true;
+        allow create: if exists(treePath(tid)) && !banned()
+          && request.resource.data.keys().hasOnly(['kind','from','at']) && okGift(request.resource.data)
+          && existsAfter(/databases/$(database)/documents/trees/$(tid)/notes/$(oid));
+        allow delete: if (signedIn() && request.auth.uid == tid) || isGK();
+      }
+      match /notes/{oid} {
+        allow read: if signedIn() && request.auth.uid == tid && treeOpen();
+        allow create: if exists(treePath(tid)) && !banned()
+          && request.resource.data.keys().hasOnly(['kind','from','text','at']) && okGift(request.resource.data)
+          && request.resource.data.text is string && request.resource.data.text.size() >= 2 && request.resource.data.text.size() <= 500
+          && existsAfter(/databases/$(database)/documents/trees/$(tid)/ornaments/$(oid));
+        allow delete: if (signedIn() && request.auth.uid == tid) || isGK();
+      }
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }
