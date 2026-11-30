@@ -15,6 +15,8 @@ canvas{width:100%;height:100%;display:block}
 #pad button{position:absolute;pointer-events:auto;width:9%;aspect-ratio:1;padding:0;border-radius:50%;font-size:min(3vw,22px);background:rgba(10,18,24,.28);border-color:rgba(240,230,210,.3);touch-action:none}
 #kD{overflow:hidden}#kD i{position:absolute;left:0;bottom:0;width:100%;height:0;background:rgba(150,205,198,.35);pointer-events:none}
 #pad button.on{background:rgba(233,223,199,.28)}
+#infoBtn{right:9%;top:1.8%;background:rgba(8,18,20,.55);color:#f1ece0;border:1px solid rgba(240,230,210,.35);border-radius:8px;font:min(2.6vw,18px) Georgia,serif;padding:4px 13px;cursor:pointer}
+#info{position:fixed;inset:0;z-index:5;display:none;background:rgba(4,8,12,.92);overflow-y:auto;touch-action:pan-y;color:#e9dfc7}#info .in{max-width:720px;margin:0 auto;padding:22px 20px 34px}#info h2{font-weight:400;font-size:26px;margin:6px 0 10px}#info .goal{font-size:16px;line-height:1.65;opacity:.9;margin:0 0 18px}#info .room{border:1px solid rgba(233,223,199,.14);border-radius:12px;padding:12px 14px;margin:0 0 10px;background:rgba(233,223,199,.03)}#info .room.cur{border-color:#b23a2e;background:rgba(178,58,46,.12)}#info .room b{font-weight:400;font-size:17px;display:flex;gap:8px;align-items:center}#info .room b i{font-style:normal;font-size:11px;letter-spacing:.08em;padding:2px 8px;border-radius:20px;background:#b23a2e;color:#f3e6cf}#info .room p{margin:6px 0 0;font-size:15px;line-height:1.6;opacity:.82}#info .keys{font-size:13.5px;opacity:.6;line-height:1.7;margin:16px 0 0}#info .go{display:block;margin:20px auto 0;background:#e9dfc7;color:#0b1020;border:0;border-radius:10px;padding:12px 34px;font:18px Georgia,serif;cursor:pointer}
 #menuBtn{right:1.2%;top:1.8%;width:auto;background:rgba(8,18,20,.55);color:#f1ece0;border:1px solid rgba(240,230,210,.35);border-radius:8px;font:min(2.6vw,18px) Georgia,serif;padding:4px 12px;cursor:pointer}
 #help{position:absolute;left:0;right:0;bottom:1.2%;text-align:center;font-size:min(1.6vw,13px);color:rgba(233,223,199,.45);pointer-events:none}
 #promo{position:fixed;inset:0;z-index:4;overflow-y:auto;background:#05080d;touch-action:pan-y;-webkit-overflow-scrolling:touch;display:none}
@@ -60,8 +62,8 @@ canvas{width:100%;height:100%;display:block}
 <button id="kJ" style="right:1.5%;bottom:4%">⤒</button>
 <button id="kE" style="right:11.5%;bottom:22%;display:none">⊙</button>
 </div>
-<button id="menuBtn" class="ui" aria-label="Menü">☰</button>
-<div id="help" class="ui">← → / A D yürü · W / Boşluk zıpla · Shift parla · S kısıl · E fener · R son noktaya dön · Esc menü</div>
+<button id="menuBtn" class="ui" aria-label="Menü">☰</button><button id="infoBtn" class="ui" aria-label="Bölüm bilgisi">?</button>
+<div id="help" class="ui">← → / A D yürü · W / Boşluk zıpla · Shift parla · S kısıl · E etkileşim · I bilgi · Esc menü</div>
 </div>
 <div id="promo"><div class="in">
 <canvas id="pHero" width="960" height="540"></canvas>
@@ -111,6 +113,7 @@ canvas{width:100%;height:100%;display:block}
 </div>
 <div class="foot"><button id="again">Baştan oyna</button><p><a href="/" style="color:inherit">Yin ve Yang Çalıştayı '27 · yvycal.online</a></p><p>Bumper Games ve Bumper Media iş birliğiyle geliştirilmiştir.</p></div>
 </div></div>
+<div id="info"><div class="in"><h2 id="infoT"></h2><p class="goal" id="infoG"></p><div id="infoR"></div><p class="keys" id="infoK"></p><button class="go" id="infoGo">Anladım, devam et</button></div></div>
 <div id="rot">Telefonu yan çevir<br><span style="opacity:.6;font-size:14px">Taiji yatay ekranda oynanır</span></div>
 <script>
 'use strict';
@@ -143,7 +146,7 @@ let lastNote=0;function softNote(now){if(now-lastNote<.18)return;lastNote=now;pl
 /* ---------------- INPUT ---------------- */
 const keys={L:0,R:0,J:0,S:0,D:0};let jumpPressed=0,anyKey=0;
 const KM={ArrowLeft:'L',KeyA:'L',ArrowRight:'R',KeyD:'R',ArrowUp:'J',KeyW:'J',Space:'J',ShiftLeft:'S',ShiftRight:'S',ArrowDown:'D',KeyS:'D'};
-addEventListener('keydown',e=>{audioInit();const k=KM[e.code];if(k){if(k=='J'&&!keys.J)jumpPressed=.12;if(k=='S'&&!keys.S)tryDash();keys[k]=1;e.preventDefault()}if(e.code=='KeyR')respawn();if(e.code=='Escape')toMenu();if(e.code=='KeyE')lanternPressed=1;if(e.code=='Enter'||e.code=='Space')anyKey=1});
+addEventListener('keydown',e=>{audioInit();const k=KM[e.code];if(k){if(k=='J'&&!keys.J)jumpPressed=.12;if(k=='S'&&!keys.S)tryDash();keys[k]=1;e.preventDefault()}if(e.code=='KeyR')respawn();if(e.code=='Escape'){if(paused)closeInfo();else toMenu()}if(e.code=='KeyI'){if(paused)closeInfo();else openInfo()}if(e.code=='KeyE')lanternPressed=1;if(e.code=='Enter'||e.code=='Space')anyKey=1});
 addEventListener('keyup',e=>{const k=KM[e.code];if(k)keys[k]=0});
 let dimT=0;let DIM=3.5;const dimOn=()=>keys.D||dimT>0;
 $('kE').addEventListener('pointerdown',e=>{e.preventDefault();audioInit();lanternPressed=1});
@@ -779,6 +782,55 @@ seal(36,36,.8,C.seal,.85);
 if(state=='chxend'){const fin=C.n==8;const a=clamp((XT-(fin?5:1))/1,0,1);if(a>0){x.fillStyle=`rgba(5,8,13,${(fin?.75:.5)*a})`;x.fillRect(0,0,CW,CH);seal(CW/2,CH/2-(fin?60:30),fin?2.2:1.8,C.seal,a);label(C.endTitle,CW/2,CH/2+(fin?20:36),fin?34:24,a);if(fin){label('Zıtlar birbirini yok etmez, tamamlar.',CW/2,CH/2+70,18,a*.8);label("Taiji · Yin ve Yang Çalıştayı '27",CW/2,CH/2+110,14,a*.55);label('Bumper Games ve Bumper Media iş birliğiyle geliştirilmiştir.',CW/2,CH/2+150,14,clamp((XT-6.5)/1,0,1)*.75)}}
 if(XT>(fin?11:3.6)){writeSave({pick,stage:'ch'+C.n+'done'});if(C.n<8)startLevel(C.n+1,0);else setState('end')}}}
 
+const INFO={
+1:{t:'一 · Başlangıç',g:'Evrenin ilk anındasın: sen ışıktan bir kıvılcım olan Yang\'sın, Yin ise kara bir mürekkep damlası. Yin\'in peşinden sağa ilerle ve sondaki yüksek çıkıntıya ulaş. Orada ikiniz birbirinizin etrafında dönmeye başlarsınız.',r:[
+['1.0 Uyanış','Sağa yürü. Yin hep önünde durur: yaklaşınca kaçar, uzaklaşınca bekler. Bu odada zemin sağlam, düşme tehlikesi yok.'],
+['1.1 İlk Köprü','Zemin bitince boşlukta kesik çizgili kâğıt basamaklar görürsün. Bunlar yalnızca senin ışık halenin içindeyken katılaşır. Basamağın yanına yaklaş, belirdiğini gör ve zıpla. Burada ışığını kısma; kısarsan basamaklar altından kaybolur.'],
+['1.2 Gölge Köprüsü','Taş çıkıntının sonundaki siyah mürekkep basamaklar ışıkta erir. Işığını kıs: klavyede S basılı tut, telefonda ☾\'a bir kez dokun (birkaç saniye kısılır) ya da basılı tut. Işık sönünce basamaklar belirir; kısılıyken basamaktan basamağa zıpla. Süre biterse ışık geri gelir ve düşersin, o yüzden gerekirse tekrar kıs.'],
+['1.3 İkiz Yörünge','Sonda yüksek bir duvar var. Önce kâğıt basamağa çık (ışığın açık olmalı). Duvarın dibindeki oyuğa Yin kaçar; onun karanlığı üstteki mürekkep basamağı katılaştırır. Mürekkep basamağa zıpla, oradan yüksek çıkıntıya çık ve sağa yürü. İstersen havadayken ışığını kısarak da mürekkep basamağa konabilirsin.']]},
+2:{t:'二 · İniş',g:'Yin ile Yang yeryüzüne indi ve insan suretine büründü. Gece vakti Antik Çin\'in çam ormanında Yin\'i takip et. Dört odanın sonunda Yin iki kopyaya bölünür; gerçeğinin girdiği tapınak kapısına ulaşmalısın.',r:[
+['2.1 Bulut Saati','Ay ışığından yapılmış açık renkli basamaklar yalnızca ay açıkken katıdır. Belli aralıklarla bir bulut ayı kapatır ve basamaklar söner; sönmeden hemen önce titrerler. Taş çıkıntılarda bekle, bulut geçip ay görününce basamaklardan hızla tırman.'],
+['2.2 Çamın Gölgesi','Yerdeki taş feneri al (klavyede E, telefonda ⊙). Uçurumun üstünde görünmez bir köprü var: yalnızca çamın gölgesinin düştüğü yerde mürekkep olur. Feneri çamın SOLUNDA, yerde parlayan halkanın yakınına bırak: gölge uçurumun üstüne uzanır ve köprü belirir. Feneri elinde taşıyarak karşıya geçmeye çalışma; çamı geçtiğin an gölge döner ve köprü kaybolur.'],
+['2.3 Nefes Alan Adımlar','Kâğıt (ışık) ve mürekkep basamaklar sırayla dizilidir. Kâğıda basarken ışığın açık, mürekkebe basarken kısık olmalı. Kâğıttan zıpla, havadayken ışığını kıs, mürekkebe kon. Mürekkepten zıpla, havadayken ışığını aç (S\'yi bırak ya da ☾\'a tekrar dokun), kâğıda kon.'],
+['2.4 İlk Yanılsama','Avluda Yin\'i köşeye sıkıştır ya da 2 saniye kıpırdamadan bekle: iki kopyaya bölünür ve iki yüksek kapıya gider. Gerçek olan yere mürekkep damlatır. Gerçeğin bulunduğu kapı platformuna zıpla ve ona ulaş. Sahte olana yaklaşırsan dağılır ve oda baştan başlar. Uzaktan Parla ile sahteyi eritebilirsin.']]},
+3:{t:'三 · Rüzgar',g:'Bambu kayalıklarındasın. Mürekkep bambulara tutunarak tırmanacak, cüppenle süzülecek ve rüzgârla Yin\'i bir tuzağa savuracaksın.',r:[
+['3.1 Mürekkep Gövdeler','İki siyah bambu ışıkta görünmezdir; aralarına yürü. Işığını kısılı tut (S basılı / ☾ basılı): bambular katılaşır. Bambuya doğru zıplayınca ona tutunup yavaşça kayarsın; zıpla tuşuyla karşı bambuya sıçrarsın. Sağ, sol, sağ diye zıplayarak tepeye tırman ve sağdaki çıkıntıya geç.'],
+['3.2 Parşömen Rüzgarı','Aşağısı ışık dikenleriyle dolu; değersen düşersin. Çıkıntıdan zıpla ve havada ışığını kısılı tut: cüppen açılır, yavaşça süzülürsün. Beyaz çizgili sütunlar yükselen akıntıdır; içlerinde kısılı kalırsan yukarı taşınırsın. Akıntıdan akıntıya süzülerek karşıdaki taşa in.'],
+['3.3 Gölge Akıntısı','Yin aşağıdaki vadiye kaçar; ona yürüyerek ulaşamazsın. Kenardaki kâğıt kapağın yanında dur ve Parla\'yı basılı tut (Shift / ☀): rüzgâr Yin\'i sağa iter. Bırakırsan geri kayar. Tümseği aşıp sağdaki bambu kafese düşene kadar parlamaya devam et. Kısılırsan karşıdaki mor kapak açılır ve Yin\'i geri iter. Yin kafese düşünce bambu köprü belirir; köprüden geç.'],
+['3.4 Kanyon Geçidi','Işığın açıkken soldaki bambunun içinden geç; kanyona düşerken hemen kısıl ve bambulara tutun. Zıplayarak yukarı tırman. Tepeye yaklaşınca sıçrarken Parla: sağdaki ışık basamağı katılaşır, üstüne kon. Sonra havada kısılıp süzülerek sağdaki çıkışa in.']]},
+4:{t:'四 · İvme',g:'Fener vadisinden geçeceksin: fenerlere tutunup fırlayacak, sallanan ışıkta yürüyecek, ışıkla atılacak ve sonunda nöbet tutan Yin\'i kandıracaksın.',r:[
+['4.1 Işık Kancası','Uçurumun üstünde asılı fenerler var. Zıpla; havadayken bir fenere yaklaşınca etrafında parlayan bir halka belirir. O an E / ⊙ bas: fenere çekilir ve yukarı fırlarsın. Fırlarken sağa yönel ve sıradaki fenere tutun. Üç fenerle karşı kıyıya geç.'],
+['4.2 Sarkaç Saatleri','Kâğıt basamaklar yalnızca sallanan büyük fenerlerin ışık konisi içinde katıdır. Turuncu koninin nereye düştüğünü izle, ışık altındayken yürü, koni kayınca bir sonraki fenerin ışığına geç. Acele etme; gerekirse başta bekleyip ritmi gör.'],
+['4.3 Kıvılcım Atılması','Boşluklar normal zıplamayla aşılmayacak kadar geniş. Zıpla, havadayken Parla\'ya bir kez bas (Shift / ☀ dokun): ileri fırlarsın. Bu her zıplayışta bir kez kullanılır. Yoldaki mürekkep duvarına havadayken atılırsan duvar patlar.'],
+['4.4 Fener Yemi','Yin kapının önünde sana bakıyor; ona yaklaşırsan seni görür ve başa dönersin. Yerdeki taş feneri al, Yin\'e doğru taşı ve onun önüne (soluna) bırak: Yin ışığa bakmaya başlar. Sonra ışığını kıs, yanından geçip kapının yanındaki altın kola ulaş.']]},
+5:{t:'五 · Yansıma',g:'Ayna göllerinde Yin bir yansıma olarak görünür. Onun hareketleri seninkileri izler; yansımayı kullanarak dört kapıyı aç.',r:[
+['5.1 Ay Gölü','Göl üstündeki mürekkep basamaklarda ışığın kısılıyken yürü. Su altındaki Yin senin yansımandır. Suyun dibinde açık renkli bir taş levha var. İkinci basamakta tam levhanın üstünde dur ve ışığın kısık olarak bir an bekle: yansıman levhaya basar, ileride kapı açılır. Işık açılırsa yansıma kırılır.'],
+['5.2 Bronz Duvar','Ortadaki bronz ayna seni sağ-sol ters yansıtır. İki altın kol var: biri soldaki çıkıntıda, biri sağda yerde. Bir kola dokununca birkaç saniye aktif kalır. Çıkıntıdaki kola çık, ardından hızla aşağı inip ayna sayesinde öteki kolu da aktif et (ya da iki kola sırayla koş). İkisi aynı anda aktifken kapı açılır.'],
+['5.3 Çift Eksen','Burada yansıman hem sağ-sol hem yukarı-aşağı ters döner. Yerdeki çukura in ve ışığını kıs: yansıman yukarıda asılı kristale değer ve kapı açılır.'],
+['5.4 Sahte Yansıma','Su altında iki Yin görüntüsü var; birkaç saniyede bir gerçeği ile sahtesi yer değiştirir. Gerçek olan mürekkep kabarcıkları bırakır. Işığın kısılıyken, gerçek görüntünün suyun dibindeki açık renkli levhalardan birine denk geleceği basamakta dur. Sahteyi levhaya bastırırsan görüntü kırılır.']]},
+6:{t:'六 · Kırılma',g:'Kristal mağaralardasın. Prizmaları çevirerek ışık huzmesini yönlendirecek, kristal basamaklar oluşturacak ve karanlıkta saklanan Yin\'i bulacaksın.',r:[
+['6.1 Bükülen Huzme','Soldaki kaynaktan çıkan ışık yerdeki prizmaya çarpar. Prizmanın yanına git ve E / ⊙ ile çevir (her basış 45°). Huzmeyi yukarı-sağa çevirince yoldaki kristal basamaklar katılaşır; onlarla yukarı çık.'],
+['6.2 Ses Aldatmacası','Mağarada sağa giden mürekkep izleri ve sesler sahte. Yin tavanda saklanıyor. Odanın ortasında ışığını kıs ve yukarı bak: siluetini görürsün. Görünürken Parla (Shift / ☀): Yin düşer ve kapı açılır.'],
+['6.3 Prizma Zinciri','Üstteki kaynak sağa ışık yollar. Çıkıntının ucunda havada asılı prizmayı aşağıyı gösterene kadar çevir. Sonra aşağı in ve alttaki prizmayı sağı gösterene kadar çevir: huzme sağdaki kristale ulaşır ve kapı açılır.'],
+['6.4 Yeraltı Merdiveni','Kapıdan geçen huzme son prizmaya çarpar; onu yukarıyı gösterene kadar çevir. Dikey huzmenin geçtiği kristal basamaklar belirir ama huzme yanıp söner. Açıkken hızla tırman ve sağdaki çıkıntıya geç.']]},
+7:{t:'七 · Denge',g:'İç tapınakta öğrendiğin her şey sınanır: sahte kopyalar, ışığın ve karanlığın sınırı, mühürlü kule ve Yin\'in sahte teslimiyeti.',r:[
+['7.1 İki Gong','Yin üç kopyaya bölünür; yalnızca biri gerçek (mürekkep damlatan). Sahtelerin yanına git ve Parla: ışıkta erirler. Hepsi eriyince soldaki altın taşa bas: gerçek Yin sağdaki kara taşa gider, gong çalar ve kapı açılır.'],
+['7.2 Kör Edici Koridor','Altın kâğıt basamaklar yalnızca Parla basılıyken katıdır. Ama çok uzun parlarsan ekran beyazlar ve basamaklar kaybolur. Taş sütunlarda Parla\'yı bırak, sonra yeniden parla. İlerideki mürekkep havuzunda kısılı kalman gerekir; çok uzun kısılırsan karanlık çöker. Yine sütunlarda ışığını aç.'],
+['7.3 Mühürlü Kule','Bambu bacada kısılıp tutun ve zıplayarak tırman. Tepedeki platformdan zıpla, fenere E / ⊙ ile tutun, fırlarken Parla\'ya bir kez basıp atıl, mürekkep duvarını patlat ve çıkıntıya kon.'],
+['7.4 Sahte Teslimiyet','Yin basamağın başında teslim olmuş gibi durur. Üstüne atılma: kenara sıçrar ve sen dikenlere düşersin. Yürüyerek yaklaşırsan karşı tarafa geçer. Taş feneri al, onun önüne (soluna) bırak; Yin ışığa bakarken yürüyerek yanına git ve ona dokun.']]},
+8:{t:'八 · Bir',g:'Sonsuz avluda son karşılaşma. Ne kovalamak ne de öylece beklemek yeter: Yin\'in dikkatini ışığa ver ve karanlıkta dinginleş.',r:[
+['8.1 Sonsuz Avlu','Yin\'i kovalarsan kaçar; öylece durursan bunu tuzak sanar ve yaklaşmaz. Önce avlunun ortasındaki mangalı yak (E / ⊙). Yin ışığa bakmaya başlar. Sonra avlunun bir ucuna, karanlık tarafa git; ışığını kıs ve kıpırdamadan bekle. Etrafındaki halka dolunca Yin sana gelir.'],
+['8.2 Bütünleşme','Yin yanına geldiğinde eller buluşur. İzle: iki cüppe dönerek taijituyu oluşturur.']]}};
+
+let paused=false;const infoShown={};
+function curChapter(){if(state=='ch1'||state=='ch1intro')return 1;if(state=='ch2'||state=='reveal'||state=='ch2walk')return 2;if(state=='ch3')return 3;if(state=='ch4')return 4;if(state=='chx')return curCh;return 0}
+function curRoom(){return (state=='ch1'||state=='ch1intro')?cp:(state=='reveal'||state=='ch2walk')?0:cp2}
+function openInfo(){const n=curChapter();if(!n)return;const I=INFO[n],r=curRoom();$('infoT').textContent='Bölüm '+I.t;$('infoG').textContent=I.g;
+$('infoR').innerHTML=I.r.map((q,i)=>'<div class="room'+(i==r?' cur':'')+'"><b>'+q[0]+(i==r?' <i>ŞU AN BURADASIN</i>':'')+'</b><p>'+q[1]+'</p></div>').join('');
+$('infoK').textContent=coarse?'Dokunmatik: ◀ ▶ yürü · ⤒ zıpla · ☀ basılı tut: parla (havada dokun: atıl) · ☾ dokun: birkaç saniye kısıl, basılı tut: kısık kal · ⊙ fener / kanca / prizma / mangal · ☰ menü · ? bu ekran':'Klavye: ← → / A D yürü · W / ↑ / Boşluk zıpla · Shift basılı: parla (havada bas: atıl) · S / ↓ basılı: kısıl · E: fener / kanca / prizma / mangal · R: son noktaya dön · I: bu ekran · Esc: menü';
+paused=true;keys.L=keys.R=keys.J=keys.S=keys.D=0;$('info').style.display='block';$('info').scrollTop=0;const c=$('infoR').querySelector('.cur');if(c)setTimeout(()=>c.scrollIntoView({block:'center'}),30)}
+function closeInfo(){$('info').style.display='none';paused=false}
+$('infoGo').onclick=()=>{audioInit();closeInfo()};$('infoBtn').onclick=e=>{e.stopPropagation();openInfo()};
 /* ---------------- STATE MACHINE ---------------- */
 let state='title',sT=0,tStart=0,pick='yangM',hover=null;
 let spiral=null,comet=null,ch2=null,flash=0;
@@ -812,7 +864,7 @@ function saveLabel(v){const m=/^ch([5-8])(done)?$/.exec(v.stage||'');if(m){if(m[
 function refreshSaveUI(mode){const v=loadSave(),c=$('contBtn'),w=$('wipe'),pn=$('playNow');if(v&&mode!='end'){c.textContent=saveLabel(v);c.style.display='';w.style.display='';pn.textContent='Yeni oyun';pn.classList.add('alt')}else{c.style.display='none';w.style.display='none';pn.classList.remove('alt')}}
 function continueGame(){const v=loadSave();if(!v)return;audioInit();$('promo').style.display='none';pick=v.pick;{const m=/^ch([5-8])(done)?$/.exec(v.stage||'');if(m){if(m[1]=='8'&&m[2]){setState('select');return}startLevel(m[2]?+m[1]+1:+m[1],m[2]?0:v.cp2|0);return}}if(v.stage=='ch4done'){startLevel(5,0);return}if(v.stage=='ch4'){startCh4Level(v.stage=='ch4'?v.cp2|0:0);return}if(v.stage=='ch3done'){startCh4Level(0);return}if(v.stage=='ch3'){startCh3Level(v.cp2|0);return}if(v.stage=='ch2done'){startCh3Level(0);return}if(v.stage=='ch2'){if(v.cp2!=null){ensureCh2Obj();startCh2Level(v.cp2)}else startCh2();return}startCh1();cp=clamp(v.cp|0,0,CPS.length-1);const c=CPS[cp];yang.x=c.x;yang.y=c.y;yin.x=c.x+260;camX=yang.x-380}
 function toMenu(){if(state=='landing'||state=='end')return;keys.L=keys.R=keys.J=keys.S=keys.D=0;setState('landing');showPromo('landing')}
-function setState(s){state=s;sT=0;dimT=0;document.body.classList.toggle('playing',s!='landing'&&s!='end');$('menuBtn').style.display=(s=='landing'||s=='end'||s=='title')?'none':'block';if(s!='end'&&s!='landing')$('promo').style.display='none';$('sel').style.display=s=='select'?'flex':'none';const play=s=='ch1'||s=='ch1intro'||s=='ch2walk'||s=='ch2'||s=='ch3'||s=='ch4'||s=='chx';$('kE').style.display=(s=='ch2'||s=='ch4'||s=='chx')?'block':'none';$('pad').style.display=play&&coarse?'block':'none';$('help').style.display=play&&!coarse?'block':'none'}
+function setState(s){state=s;sT=0;dimT=0;document.body.classList.toggle('playing',s!='landing'&&s!='end');$('menuBtn').style.display=(s=='landing'||s=='end'||s=='title')?'none':'block';$('infoBtn').style.display=/^(ch1|ch1intro|ch2|ch2walk|reveal|ch3|ch4|chx)$/.test(s)?'block':'none';if(s!='landing'&&s!='end')setTimeout(()=>{const n=curChapter();if(n&&!infoShown[n]&&/^(ch1intro|ch2|ch3|ch4|chx)$/.test(state)){infoShown[n]=1;openInfo()}},60);else closeInfo();if(s!='end'&&s!='landing')$('promo').style.display='none';$('sel').style.display=s=='select'?'flex':'none';const play=s=='ch1'||s=='ch1intro'||s=='ch2walk'||s=='ch2'||s=='ch3'||s=='ch4'||s=='chx';$('kE').style.display=(s=='ch2'||s=='ch4'||s=='chx')?'block':'none';$('pad').style.display=play&&coarse?'block':'none';$('help').style.display=play&&!coarse?'block':'none'}
 $('bm').onclick=()=>choose('yangM');$('bf').onclick=()=>choose('yangF');
 $('bm').onmouseenter=()=>hover='yangM';$('bf').onmouseenter=()=>hover='yangF';$('bm').onmouseleave=$('bf').onmouseleave=()=>hover=null;
 function choose(k){audioInit();pick=k;writeSave({pick:k,stage:'ch1',cp:0});pluck(NOTES[5],.16,2);pluck(NOTES[8],.1,2.5);startCh1()}
@@ -826,7 +878,7 @@ setState('landing');showPromo('landing');
 let last=performance.now();
 function drawHintBox(dt){TOAST.t=Math.max(0,TOAST.t-dt);const play=/^(ch1|ch2|ch3|ch4|chx)$/.test(state);const useT=TOAST.t>0;if(!play&&!useT){HINT.a=0;return}const txt=useT?TOAST.s:HINT.s,a=useT?Math.min(1,TOAST.t):Math.min(1,HINT.a/.6);HINT.a=0;if(a<.03||!txt)return;
 x.save();x.font='500 19px Georgia,serif';const w=x.measureText(txt).width+36,h=40,bx=CW/2-w/2,by=64;x.globalAlpha=a;x.fillStyle=useT?'rgba(120,30,24,.86)':'rgba(6,12,16,.82)';x.beginPath();x.roundRect?x.roundRect(bx,by,w,h,10):x.rect(bx,by,w,h);x.fill();x.strokeStyle='rgba(233,223,199,.3)';x.lineWidth=1;x.stroke();x.fillStyle='#f4ecd8';x.textAlign='center';x.textBaseline='middle';x.fillText(txt,CW/2,by+h/2+1);x.restore()}
-function frame(nowMs){const now=nowMs/1000;let dt=Math.min(1/30,(nowMs-last)/1000);last=nowMs;sT+=dt;const t=now;
+function frame(nowMs){const now=nowMs/1000;let dt=Math.min(1/30,(nowMs-last)/1000);last=nowMs;if(paused)dt=0;sT+=dt;const t=now;
 x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,CW,CH);
 if(jumpPressed>0)jumpPressed-=dt;if(dimT>0){dimT=Math.max(0,dimT-dt)}$('kDf').style.height=(dimT/DIM*100)+'%';
 
