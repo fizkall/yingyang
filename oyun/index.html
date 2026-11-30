@@ -34,6 +34,7 @@ canvas{width:100%;height:100%;display:block}
 #promo .roster canvas{aspect-ratio:3/4;background:#0a1118}
 #promo .mech{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;font-size:14px}
 #promo .mech div{border-left:2px solid #a8352a;padding:2px 0 2px 12px;opacity:.8;line-height:1.5}
+#promo .cta{display:flex;flex-direction:column;align-items:center;gap:10px;margin:0 0 8px}#promo .cta button{background:#e9dfc7;color:#0b1020;border:0;border-radius:10px;padding:14px 40px;font:19px Georgia,serif;cursor:pointer;letter-spacing:.04em}#promo .cta span{font-size:13px;opacity:.5}
 #promo .foot{text-align:center;margin-top:40px}
 #promo .foot button{background:#e9dfc7;color:#0b1020;border:0;border-radius:8px;padding:11px 26px;font:16px Georgia,serif;cursor:pointer}
 #promo .foot p{opacity:.45;font-size:13px;margin-top:16px}
@@ -56,7 +57,8 @@ canvas{width:100%;height:100%;display:block}
 <canvas id="pHero" width="960" height="540"></canvas>
 <h1>TAIJI</h1>
 <p class="tag">Zıtlar birbirini yok etmez, tamamlar.</p>
-<p class="sub">Bölüm 1'i bitirdin. Yin ve Yang yeryüzüne indi; hikâye ay ışığında devam ediyor.</p>
+<p class="sub" id="pSub"></p>
+<div class="cta"><button id="playNow">▶ Oyna</button><span id="pHint">Yaklaşık 4 dakika · telefonda yatay oynanır</span></div>
 <h2>Bölümler</h2>
 <div class="grid">
 <div class="card go" data-go="1"><canvas id="pC1" width="960" height="540"></canvas><b><span class="sl">一</span>Başlangıç<span class="st play">▶ Oyna</span></b><p>Kozmik boşlukta iki kıvılcım: ışık köprüleri, mürekkep basamakları ve ilk çekim.</p></div>
@@ -281,16 +283,16 @@ x.restore();x.drawImage(grain,0,0,CW,CH);vignette(.55);seal(40,40,.9,'三',.9)})
 for(const[id,k]of[['pR1','yangM'],['pR2','yangF'],['pR3','yin']])renderTo(id,(w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#24434c');g.addColorStop(1,'#0b1416');x.fillStyle=g;x.fillRect(0,0,w,h);x.fillStyle='rgba(211,235,227,.9)';E(x,w*.5,h*.3,92,92);
 x.fillStyle='#3c6a6d';x.fillRect(0,h*.62,w,h);if(k!='yin')halo2(w/2,h*.55,120,.03);x.fillStyle='#0b1416';x.fillRect(0,h*.9,w,h);hero(k,w/2,h*.9,2.6,t+(k=='yin'?1:0),false,k=='yangF'?-1:1);x.drawImage(grain,0,0,w,h)});
 promoBuilt=true}
-function showPromo(){if(!promoBuilt)buildPromo();else{promoBuilt=false;buildPromo()}const p=$('promo');p.style.display='block';p.scrollTop=0}
+function showPromo(mode){mode=mode||'end';$('pSub').textContent=mode=='end'?"Bölüm 1'i bitirdin. Yin ve Yang yeryüzüne indi; hikâye ay ışığında devam ediyor.":'Işık ile gölgenin kovalamacası. Yin ve Yang Çalıştayı \'27 için kısa, felsefi bir bulmaca-platform oyunu.';$('playNow').textContent=mode=='end'?'▶ Baştan oyna':'▶ Oyna';$('again').textContent=mode=='end'?'Baştan oyna':'Oyuna başla';$('pHint').style.display=mode=='end'?'none':'';if(!promoBuilt)buildPromo();else{promoBuilt=false;buildPromo()}const p=$('promo');p.style.display='block';p.scrollTop=0}
 document.querySelectorAll('#promo .go').forEach(el=>el.addEventListener('click',()=>{audioInit();$('promo').style.display='none';if(el.dataset.go=='1')startCh1();else startCh2()}));
-$('again').onclick=()=>{audioInit();$('promo').style.display='none';setState('title')};
-function setState(s){state=s;sT=0;dimT=0;if(s!='end')$('promo').style.display='none';$('sel').style.display=s=='select'?'flex':'none';const play=s=='ch1'||s=='ch1intro'||s=='ch2walk';$('pad').style.display=play&&coarse?'block':'none';$('help').style.display=play&&!coarse?'block':'none'}
+const goPlay=()=>{audioInit();$('promo').style.display='none';setState('select');pluck(NOTES[4],.16,2.4)};$('again').onclick=goPlay;$('playNow').onclick=goPlay;
+function setState(s){state=s;sT=0;dimT=0;if(s!='end'&&s!='landing')$('promo').style.display='none';$('sel').style.display=s=='select'?'flex':'none';const play=s=='ch1'||s=='ch1intro'||s=='ch2walk';$('pad').style.display=play&&coarse?'block':'none';$('help').style.display=play&&!coarse?'block':'none'}
 $('bm').onclick=()=>choose('yangM');$('bf').onclick=()=>choose('yangF');
 $('bm').onmouseenter=()=>hover='yangM';$('bf').onmouseenter=()=>hover='yangF';$('bm').onmouseleave=$('bf').onmouseleave=()=>hover=null;
 function choose(k){audioInit();pick=k;pluck(NOTES[5],.16,2);pluck(NOTES[8],.1,2.5);startCh1()}
 function startCh2(){flash=1;droneOn();ch2={yx:330,ix:430,mv:false,face:1,vx:0,jy:0,jv:0,revealT:0,fled:false,inks:[],motes:[]};for(let i=0;i<60;i++)ch2.inks.push({x:380+(Math.random()-.5)*20,y:350,vx:(Math.random()-.5)*300,vy:-80-Math.random()*220,l:1,w:Math.random()<.5});setState('reveal')}
 function startCh1(){cp=0;yang.x=60;yang.y=370;yang.vx=yang.vy=0;yang.R=120;yin.x=330;yin.vis=1;yin.diss=0;camX=yang.x-380;camY=0;motes.length=drips.length=0;droneOn();setState('ch1intro');tStart=performance.now()/1000}
-setState('title');
+setState('landing');showPromo('landing');
 
 let last=performance.now();
 function frame(nowMs){const now=nowMs/1000;let dt=Math.min(1/30,(nowMs-last)/1000);last=nowMs;sT+=dt;const t=now;

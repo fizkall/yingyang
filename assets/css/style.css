@@ -993,3 +993,10 @@ html.is-banned body>*:not(.ban-wall){visibility:hidden}
 .ag-n-text{margin:8px 0;white-space:pre-wrap;word-break:break-word}
 .ag-photo{display:block;max-width:100%;max-height:360px;border-radius:10px;margin:4px 0 8px;cursor:zoom-in}
 .ag-del{color:#e66!important;margin-left:8px}
+
+/* Oyun bölümü (ana sayfa) */
+.game-sec .split{align-items:center}
+.game-shot{display:block;border-radius:14px;overflow:hidden;border:1px solid rgba(243,230,200,.16);box-shadow:0 24px 60px rgba(0,0,0,.55);transition:transform .4s ease,border-color .4s ease}
+.game-shot img{display:block;width:100%;height:auto}
+.game-shot:hover{transform:translateY(-4px);border-color:rgba(243,230,200,.4)}
+.game-sec .recruit-title{font-size:clamp(2.4rem,5vw,4rem)!important;white-space:nowrap}
