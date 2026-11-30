@@ -108,7 +108,7 @@ canvas{width:100%;height:100%;display:block}
 <div><b style="font-weight:400">☾ Gölge</b><br>Mürekkep basamaklar ışığını kıstığında ortaya çıkar.</div>
 <div><b style="font-weight:400">◐ Yin</b><br>Onun karanlığı da bir yoldur. Kovalarsan kaçar.</div>
 </div>
-<div class="foot"><button id="again">Baştan oyna</button><p><a href="/" style="color:inherit">Yin ve Yang Çalıştayı '27 · yvycal.online</a></p></div>
+<div class="foot"><button id="again">Baştan oyna</button><p><a href="/" style="color:inherit">Yin ve Yang Çalıştayı '27 · yvycal.online</a></p><p>Bumper Games ve Bumper Media iş birliğiyle geliştirilmiştir.</p></div>
 </div></div>
 <div id="rot">Telefonu yan çevir<br><span style="opacity:.6;font-size:14px">Taiji yatay ekranda oynanır</span></div>
 <script>
@@ -759,8 +759,8 @@ if(flash>0){x.fillStyle=`rgba(240,248,244,${flash*.6})`;x.fillRect(0,0,CW,CH);fl
 if(deadT>0){x.fillStyle=`rgba(0,0,0,${clamp(deadT*2.2,0,1)})`;x.fillRect(0,0,CW,CH)}
 const ia=state=='chx'?clamp(Math.min(sT*2,(2.6-sT)*1.5),0,1):0;if(ia>0&&cp2==0){seal(CW/2,CH/2-40,1.6,C.seal,ia);label(C.title,CW/2,CH/2+20,20,ia*.85)}
 seal(36,36,.8,C.seal,.85);
-if(state=='chxend'){const fin=C.n==8;const a=clamp((XT-(fin?5:1))/1,0,1);if(a>0){x.fillStyle=`rgba(5,8,13,${(fin?.75:.5)*a})`;x.fillRect(0,0,CW,CH);seal(CW/2,CH/2-(fin?60:30),fin?2.2:1.8,C.seal,a);label(C.endTitle,CW/2,CH/2+(fin?20:36),fin?34:24,a);if(fin){label('Zıtlar birbirini yok etmez, tamamlar.',CW/2,CH/2+70,18,a*.8);label("Taiji · Yin ve Yang Çalıştayı '27",CW/2,CH/2+110,14,a*.55)}}
-if(XT>(fin?10:3.6)){writeSave({pick,stage:'ch'+C.n+'done'});if(C.n<8)startLevel(C.n+1,0);else setState('end')}}}
+if(state=='chxend'){const fin=C.n==8;const a=clamp((XT-(fin?5:1))/1,0,1);if(a>0){x.fillStyle=`rgba(5,8,13,${(fin?.75:.5)*a})`;x.fillRect(0,0,CW,CH);seal(CW/2,CH/2-(fin?60:30),fin?2.2:1.8,C.seal,a);label(C.endTitle,CW/2,CH/2+(fin?20:36),fin?34:24,a);if(fin){label('Zıtlar birbirini yok etmez, tamamlar.',CW/2,CH/2+70,18,a*.8);label("Taiji · Yin ve Yang Çalıştayı '27",CW/2,CH/2+110,14,a*.55);label('Bumper Games ve Bumper Media iş birliğiyle geliştirilmiştir.',CW/2,CH/2+150,14,clamp((XT-6.5)/1,0,1)*.75)}}
+if(XT>(fin?11:3.6)){writeSave({pick,stage:'ch'+C.n+'done'});if(C.n<8)startLevel(C.n+1,0);else setState('end')}}}
 
 /* ---------------- STATE MACHINE ---------------- */
 let state='title',sT=0,tStart=0,pick='yangM',hover=null;
