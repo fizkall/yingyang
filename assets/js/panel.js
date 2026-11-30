@@ -17,7 +17,7 @@
   var QUICK = ["Kapı yoğun, destek lazım", "Durum normal", "Sağlık ekibi çağrılıyor", "Kayıp eşya bulundu", "Alan boşaltılıyor", "Tamam, anlaşıldı"];
 
   var root, DB, F = null, me = null, role = null, settings = null, demo = !window.YYfbReady;
-  var D = { participants: [], presence: {}, usage: {}, checks: {}, distStats: {}, entries: [], messages: [], incidents: [], prizes: [], team: [], roles: [], photos: [] };
+  var D = { users: [], participants: [], presence: {}, usage: {}, checks: {}, distStats: {}, entries: [], messages: [], incidents: [], prizes: [], team: [], roles: [], photos: [] };
   var byUid = {}, byCode = {}, unsub = [], tab = null, scanMode = { giris: true, ikram: true }, lastMsgSeen = 0;
 
   /* ---------------- Yardımcılar ---------------- */
@@ -51,6 +51,7 @@
   var TABS = [
     { id: "ozet", label: "Özet", ok: function () { return isGK() || isKaptan(); } },
     { id: "basvuru", label: "Başvurular", ok: canApps },
+    { id: "kayitli", label: "Kayıtlılar", ok: isGK },
     { id: "katilimci", label: "Katılımcılar", ok: function () { return isGK() || isKaptan() || can("katilimci"); } },
     { id: "giris", label: "Giriş", ok: function () { return isSecurity() && (!isYetkili() || can("giris")); } },
     { id: "ikram", label: "Su & Yemek", ok: isCatering },
@@ -181,6 +182,7 @@
       unsub.push(DB.sub("prizes", {}, function (l) { D.prizes = l.sort(function (a, b) { return (b.at || 0) - (a.at || 0); }); rerender(["odul", "katilimci"]); }, fail));
     }
     if (isGK() || isKaptan()) unsub.push(DB.sub("roles", isGK() ? {} : { where: [["dept", "==", R().dept]] }, function (l) { D.roles = l; rerender(["yetki"]); }, fail));
+    if (isGK()) unsub.push(DB.sub("users", {}, function (l) { D.users = l; rerender(["kayitli"]); }, fail));
     if (isGK() || isKaptan() || isYetkili()) unsub.push(DB.sub("team", {}, function (l) { D.team = l; rerender(["ekip"]); }, fail));
     if (isMedia()) unsub.push(DB.sub("photos", { orderBy: ["at", "desc"], limit: 200 }, function (l) { D.photos = l; rerender(["foto"]); }, fail));
   }
@@ -405,6 +407,42 @@
 
   /* ---------- Katılımcılar ---------- */
   var pf = { q: "", type: "", where: "" }, pOpen = null;
+  /* ---------- Kayıtlılar (GK): siteye giriş yapmış herkes + başvuru durumu ---------- */
+  var kf = { q: "", f: "" };
+  VIEWS.kayitli = function (el) {
+    var TN = { moderator: "Moderatör", akas: "AKAS", delege: "Delege", ekip: "Ekip" };
+    var byU = {}, rows = [];
+    D.users.forEach(function (u) { var id = u.uid || u.id; byU[id] = { id: id, name: u.name, email: u.email, provider: u.provider, createdAt: u.createdAt, lastLogin: u.lastLogin, types: [] }; });
+    D.participants.forEach(function (p) { var id = p.uid || p.id, r = byU[id] || (byU[id] = { id: id, name: p.name, email: p.email, provider: "", createdAt: p.createdAt, lastLogin: null, types: [] }); r.types = p.types || []; r.name = r.name || p.name; r.phone = p.phone; });
+    Object.keys(byU).forEach(function (k) { rows.push(byU[k]); });
+    var ms = function (t) { return !t ? 0 : typeof t === "number" ? t : t.toMillis ? t.toMillis() : t.seconds ? t.seconds * 1000 : 0; };
+    var fmt = function (t) { var m = ms(t); return m ? new Date(m).toLocaleString("tr-TR", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }) : "—"; };
+    var applied = rows.filter(function (r) { return r.types.length; }).length;
+    var q = lower(kf.q), list = rows.filter(function (r) {
+      if (kf.f === "yes" && !r.types.length) return false;
+      if (kf.f === "no" && r.types.length) return false;
+      if (q && (lower(r.name) + " " + lower(r.email)).indexOf(q) < 0) return false;
+      return true;
+    }).sort(function (a, b) { return ms(b.createdAt) - ms(a.createdAt); });
+    el.innerHTML = '<div class="p-h"><h1>Kayıtlılar</h1><p class="muted">Siteye giriş yapmış herkes. <b>' + rows.length + '</b> kayıtlı · <b>' + applied + '</b> başvurdu · <b>' + (rows.length - applied) + '</b> henüz başvurmadı</p></div>' +
+      '<div class="a-tools p-keep"><input type="search" id="kk-q" placeholder="İsim ya da e-posta" value="' + esc(kf.q) + '" aria-label="Ara">' +
+      '<select id="kk-f" aria-label="Durum"><option value="">Herkes</option><option value="yes">Başvurdu</option><option value="no">Henüz başvurmadı</option></select>' +
+      '<button class="btn sm ghost" id="kk-csv">CSV</button></div>' +
+      '<ul class="p-team k-list">' + list.slice(0, 400).map(function (r) {
+        var tags = r.types.length ? r.types.map(function (t) { return '<span class="tag in">' + esc(TN[t] || t) + '</span>'; }).join("") : '<span class="tag">Başvuru yok</span>';
+        return '<li><span class="a-av">' + esc(initials(r.name || r.email || "?")) + '</span><div><b>' + esc(r.name || "(isimsiz)") + '</b><small>' + esc(r.email || "") + (r.provider ? " · " + (r.provider === "google.com" ? "Google" : "E-posta") : "") +
+          '<br>Kayıt: ' + fmt(r.createdAt) + ' · Son giriş: ' + fmt(r.lastLogin) + '</small><div class="pc-tags">' + tags + '</div></div></li>';
+      }).join("") + '</ul>' + (list.length > 400 ? '<p class="muted">İlk 400 kişi gösteriliyor; aramayı daralt.</p>' : '') + (!list.length ? '<p class="muted">Kimse yok.</p>' : '');
+    $("#kk-f", el).value = kf.f;
+    $("#kk-q", el).oninput = function (e) { kf.q = e.target.value; var pos = e.target.selectionStart; render(); var i = $("#kk-q"); i.focus(); i.setSelectionRange(pos, pos); };
+    $("#kk-f", el).onchange = function (e) { kf.f = e.target.value; render(); };
+    $("#kk-csv", el).onclick = function () {
+      var lines = [["Ad Soyad", "E-posta", "Telefon", "Giriş türü", "Kayıt", "Son giriş", "Başvurular"]].concat(list.map(function (r) { return [r.name || "", r.email || "", r.phone || "", r.provider || "", fmt(r.createdAt), fmt(r.lastLogin), r.types.map(function (t) { return TN[t] || t; }).join(" + ")]; }));
+      var txt = "\ufeff" + lines.map(function (l) { return l.map(function (c) { return '"' + String(c).replace(/"/g, '""') + '"'; }).join(";"); }).join("\n");
+      var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([txt], { type: "text/csv;charset=utf-8" })); a.download = "yvycal27-kayitlilar.csv"; a.click();
+    };
+  };
+
   VIEWS.katilimci = function (el) {
     var q = lower(pf.q), list = D.participants.filter(function (p) {
       var pr = D.presence[p.uid || p.id] || {};

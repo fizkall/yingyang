@@ -93,6 +93,20 @@ service cloud.firestore {
       allow delete: if isGK();
     }
 
+    // ---------- Siteye kayıtlı (giriş yapmış) kullanıcılar ----------
+    match /users/{uid} {
+      allow get: if (signedIn() && request.auth.uid == uid) || isGK();
+      allow list: if isGK();
+      allow create: if signedIn() && request.auth.uid == uid
+        && onlyKeys(['uid','name','email','provider','createdAt','lastLogin','page'])
+        && request.resource.data.uid == uid && request.resource.data.email == request.auth.token.email
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.name is string && request.resource.data.name.size() <= 120;
+      allow update: if signedIn() && request.auth.uid == uid && changed(['name','lastLogin','page'])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 120;
+      allow delete: if isGK();
+    }
+
     // ---------- Katılımcılar + 8 haneli kodlar ----------
     match /participants/{uid} {
       allow get: if (signedIn() && request.auth.uid == uid) || isStaff();

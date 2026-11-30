@@ -3,7 +3,7 @@ window.YYPanelSeed = function () {
   var C = window.YY, now = Date.now(), H = 36e5;
   var first = ["Deniz", "Ece", "Mert", "Zeynep", "Kerem", "Selin", "Arda", "Nehir", "Emir", "Defne", "Bora", "İpek", "Kaan", "Ela", "Yiğit", "Duru", "Efe", "Lara", "Can", "Asya"];
   var last = ["Aydın", "Kaya", "Demir", "Arslan", "Öztürk", "Çelik", "Yıldız", "Şahin", "Koç", "Aksoy", "Kurt", "Erdem", "Polat", "Tekin", "Güneş"];
-  var d = { settings: {}, participants: {}, codes: {}, presence: {}, usage: {}, checks: {}, stats: {}, entries: {}, messages: {}, incidents: {}, prizes: {}, team: {}, roles: {}, photos: {} };
+  var d = { settings: {}, users: {}, participants: {}, codes: {}, presence: {}, usage: {}, checks: {}, stats: {}, entries: {}, messages: {}, incidents: {}, prizes: {}, team: {}, roles: {}, photos: {} };
   var types = ["delege", "delege", "delege", "delege", "moderator", "akas"];
   d.settings.event = YYmerge(C.defaults, { apps: { moderator: true, akas: true, ekip: true, delege: true }, stock: { su: 120, yemek: 70 },
     rules: [{ at: 10, text: "10. gelen katılımcıya Yin-Yang rozeti" }, { at: 25, text: "25. gelen katılımcıya kitap seti" }, { at: 50, text: "50. gelen katılımcıya sürpriz hediye" }],
@@ -24,6 +24,8 @@ window.YYPanelSeed = function () {
     }
   }
   d.stats.dist = { su: su, yemek: ye };
+  Object.keys(d.participants).forEach(function (k, i) { var p = d.participants[k]; d.users[k] = { uid: k, name: p.name, email: p.email, provider: i % 3 ? "google.com" : "password", createdAt: p.createdAt - H, lastLogin: now - i * H, page: "/ekip-basvuru.html" }; });
+  for (var j = 0; j < 9; j++) { var nm = first[(j + 5) % first.length] + " " + last[(j * 3) % last.length]; d.users["v" + j] = { uid: "v" + j, name: nm, email: "kayit" + j + "@ornek.com", provider: "google.com", createdAt: now - j * 3 * H, lastLogin: now - j * H, page: "/ekip-basvuru.html" }; }
   d.entries.dup1 = { uid: "u103", code: d.participants.u103.code, name: d.participants.u103.name, dir: "in", dup: true, at: now - 6 * 60000, by: "guvenlik@ornek.com" };
   var team = [["Ada Yalçın", "Genel Koordinatör", "Genel Koordinasyon", true, "03-14"], ["Barış Tunç", "Akademi Başkanı", "Akademi", true, ""], ["Cemre Aslan", "Delegasyon Başkanı", "Delegasyon", true, ""],
     ["Doruk Er", "Saha & Güvenlik Kaptanı", "Saha & Güvenlik", true, ""], ["Eylül Sezer", "İkram Kaptanı", "İkram", true, ""], ["Fırat Uçar", "Press Başkanı", "Press", true, ""],

@@ -103,6 +103,18 @@
     var u = get(); if (u) { gate.hidden = true; emit(u); } else renderGate();
   }
 
+  /* Siteye giriş yapan herkesi users/{uid} altında kaydeder (panel → Kayıtlılar). Oturum başına bir kez. */
+  function register(F, u) {
+    try { if (sessionStorage.getItem("yy-reg-" + u.uid)) return; sessionStorage.setItem("yy-reg-" + u.uid, "1"); } catch (e) {}
+    var fs = F.fs, ref = fs.doc(F.db, "users", u.uid);
+    var prov = (u.providerData && u.providerData[0] && u.providerData[0].providerId) || "";
+    var base = { name: u.displayName || "", lastLogin: fs.serverTimestamp(), page: location.pathname.slice(0, 80) };
+    fs.getDoc(ref).then(function (s) {
+      if (s.exists()) return fs.updateDoc(ref, base);
+      return fs.setDoc(ref, { uid: u.uid, name: base.name, email: u.email || "", provider: prov, createdAt: fs.serverTimestamp(), lastLogin: base.lastLogin, page: base.page });
+    }).catch(function () {});
+  }
+
   /* ---------------- Firebase ---------------- */
   function realBackend() {
     renderGate("loading");
@@ -134,7 +146,7 @@
         if (!u) { renderGate(); return; }
         var isPw = u.providerData.some(function (p) { return p.providerId === "password"; }) && !u.providerData.some(function (p) { return p.providerId === "google.com"; });
         if (A.requireEmailVerification && isPw && !u.emailVerified) { renderGate({ verify: true, email: u.email }); return; }
-        gate.hidden = true; emit(userObj(u));
+        gate.hidden = true; emit(userObj(u)); register(F, u);
       });
     }).catch(function () {
       gate.innerHTML = '<div class="panel auth-panel"><h2>Giriş sistemi yüklenemedi</h2><p class="muted">Bağlantını kontrol edip sayfayı yenile. Reklam engelleyici kullanıyorsan bu site için kapatmayı dene.</p><button class="btn" onclick="location.reload()">Yenile</button></div>';
