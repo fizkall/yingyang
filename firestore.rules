@@ -231,7 +231,8 @@ service cloud.firestore {
       allow delete: if (signedIn() && request.auth.uid == tid) || isGK();
 
       function okGift(d) {
-        return d.kind in ['top','krem','yinyang','yildiz','can','baston','hediye','kar','kalp','ay','mektup','kardan']
+        return d.kind in ['top','krem','yinyang','yildiz','can','baston','hediye','kar','kalp','ay','mektup','kardan',
+                          'mavitop','altintop','mortop','yyKirmizi','kurabiye','corap','eldiven','kozalak','kakao','karkure','geyik','penguen','sapka','mum','okse','morhediye','gumusyildiz']
           && d.from is string && d.from.size() <= 30 && d.at == request.time;
       }
       match /ornaments/{oid} {

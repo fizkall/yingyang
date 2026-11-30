@@ -975,3 +975,5 @@ html.is-banned body>*:not(.ban-wall){visibility:hidden}
 .t-share-row .btn{flex:1;justify-content:center}
 .t-toast{position:fixed;left:50%;bottom:calc(90px + var(--safe-b,0px));transform:translate(-50%,20px);opacity:0;z-index:90;background:#111;border:1px solid var(--line-2);color:#fff;padding:12px 18px;border-radius:12px;transition:.25s}
 .t-toast.on{opacity:1;transform:translate(-50%,0)}
+.t-story{display:block;width:62%;max-width:300px;margin:0 auto 14px;border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+.t-orn-grid{max-height:52svh;overflow:auto;padding:2px}

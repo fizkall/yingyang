@@ -65,6 +65,23 @@
     kalp:    { n: "Kalp", s: function () { return '<path d="M32 54C8 38 14 18 32 30 50 18 56 38 32 54Z" fill="#d91b14" stroke="#7d0f09" stroke-width="2.5"/>'; } },
     ay:      { n: "Hilal", s: function () { return '<path d="M40 16a20 20 0 1 0 0 40 16 16 0 1 1 0-40Z" fill="#f1c24b" stroke="#a87b12" stroke-width="2"/>'; } },
     mektup:  { n: "Mektup", s: function () { return '<rect x="12" y="22" width="40" height="28" rx="3" fill="#f3e6c8" stroke="#b9a57c" stroke-width="2"/><path d="M12 24l20 14 20-14" fill="none" stroke="#b9a57c" stroke-width="2"/><path d="M32 44c-7-5-5-10 0-6 5-4 7 1 0 6z" fill="#d91b14"/>'; } },
+    mavitop: { n: "Mavi top", s: function () { return '<circle cx="32" cy="36" r="20" fill="#2f6fb0" stroke="#1d4a78" stroke-width="2.5"/><path d="M13 34c8 6 14-6 22 0s12 2 16-2" stroke="#fff" stroke-width="3" fill="none"/>' + cap(); } },
+    altintop:{ n: "Altın top", s: function () { return '<circle cx="32" cy="36" r="20" fill="#e0b13d" stroke="#a87b12" stroke-width="2.5"/><circle cx="25" cy="29" r="5" fill="#fff" opacity=".5"/><path d="M14 40h36M16 32h32" stroke="#a87b12" stroke-width="1.6" stroke-dasharray="2 3"/>' + cap(); } },
+    mortop:  { n: "Mor top", s: function () { return '<circle cx="32" cy="36" r="20" fill="#7b3fa8" stroke="#4f2470" stroke-width="2.5"/><g fill="#f1c24b"><circle cx="24" cy="32" r="2.5"/><circle cx="36" cy="28" r="2.5"/><circle cx="40" cy="42" r="2.5"/><circle cx="28" cy="44" r="2.5"/></g>' + cap(); } },
+    yyKirmizi:{ n: "Kırmızı Yin-Yang", s: function () { return '<g transform="translate(32 36)"><circle r="20" fill="#f3e6c8" stroke="#7d0f09" stroke-width="2.2"/><path d="M0-20A20 20 0 0 1 0 20 10 10 0 0 1 0 0 10 10 0 0 0 0-20Z" fill="#d91b14"/><circle cy="-10" r="3" fill="#f3e6c8"/><circle cy="10" r="3" fill="#d91b14"/></g>' + cap(); } },
+    kurabiye:{ n: "Zencefilli kurabiye", s: function () { return '<g fill="#c07a3a" stroke="#8a5222" stroke-width="2"><circle cx="32" cy="18" r="8"/><path d="M24 26h16l8 8-4 4-6-5v13l6 10-5 3-7-11-7 11-5-3 6-10V33l-6 5-4-4z"/></g><g fill="#fff"><circle cx="29" cy="17" r="1.4"/><circle cx="35" cy="17" r="1.4"/><circle cx="32" cy="32" r="1.6"/><circle cx="32" cy="38" r="1.6"/></g><path d="M29 21q3 2 6 0" stroke="#fff" stroke-width="1.4" fill="none"/>'; } },
+    corap:   { n: "Çorap", s: function () { return '<path d="M24 12h18v26c0 8-4 12-12 14l-8 2c-6 1-9-6-3-9l7-4V12z" fill="#d91b14" stroke="#7d0f09" stroke-width="2"/><rect x="22" y="10" width="22" height="9" rx="3" fill="#f3e6c8"/><path d="M27 28l6 4m-4 6l6 3" stroke="#fff" stroke-width="2"/>'; } },
+    eldiven: { n: "Eldiven", s: function () { return '<path d="M22 54V30c0-10 6-16 12-16s10 6 10 14v26z" fill="#1f6b3a" stroke="#0d3a22" stroke-width="2"/><path d="M22 34c-6 0-8 6-4 10l4 2" fill="#1f6b3a" stroke="#0d3a22" stroke-width="2"/><rect x="20" y="48" width="26" height="8" rx="3" fill="#f3e6c8"/><path d="M26 30h12M26 38h12" stroke="#f3e6c8" stroke-width="2" stroke-dasharray="3 3"/>'; } },
+    kozalak: { n: "Kozalak", s: function () { var l = ""; for (var r = 0; r < 5; r++) for (var c = 0; c <= r % 2 + 2; c++) l += '<ellipse cx="' + (22 + c * 7 + (r % 2 ? 3.5 : 0) + (r > 2 ? 3 : 0)) + '" cy="' + (22 + r * 7) + '" rx="5" ry="4" fill="#8a5a2b" stroke="#5a3a20" stroke-width="1.2"/>'; return l + '<path d="M28 14q4-6 8 0" stroke="#1f6b3a" stroke-width="4" fill="none"/>'; } },
+    kakao:   { n: "Sıcak çikolata", s: function () { return '<path d="M16 26h28v16c0 8-6 12-14 12s-14-4-14-12z" fill="#f3e6c8" stroke="#b9a57c" stroke-width="2"/><path d="M44 30c8 0 8 12 0 12" fill="none" stroke="#b9a57c" stroke-width="3"/><ellipse cx="30" cy="26" rx="14" ry="4" fill="#6b3d1e"/><path d="M26 18q-3-5 0-9m8 9q-3-5 0-9" stroke="#fff" stroke-width="2" fill="none" opacity=".7"/><path d="M30 46c-5-4-4-8 0-5 4-3 5 1 0 5z" fill="#d91b14"/>'; } },
+    karkure: { n: "Kar küresi", s: function () { return '<circle cx="32" cy="30" r="18" fill="#cfe9f5" stroke="#8fb8cc" stroke-width="2"/><path d="M32 20l7 14H25z" fill="#1f6b3a"/><g fill="#fff"><circle cx="24" cy="24" r="1.5"/><circle cx="40" cy="22" r="1.5"/><circle cx="38" cy="38" r="1.5"/><circle cx="22" cy="36" r="1.5"/></g><path d="M18 46h28l-3 8H21z" fill="#a3170f"/>'; } },
+    geyik:   { n: "Ren geyiği", s: function () { return '<path d="M20 22l-6-10m6 10l-2-12m24 12l6-10m-6 10l2-12" stroke="#7a4b24" stroke-width="3" stroke-linecap="round"/><ellipse cx="32" cy="36" rx="14" ry="16" fill="#a8703d" stroke="#6b4421" stroke-width="2"/><circle cx="27" cy="32" r="2"/><circle cx="37" cy="32" r="2"/><circle cx="32" cy="46" r="5" fill="#d91b14"/>'; } },
+    penguen: { n: "Penguen", s: function () { return '<ellipse cx="32" cy="36" rx="15" ry="19" fill="#1a1a1a"/><ellipse cx="32" cy="40" rx="10" ry="13" fill="#fff"/><circle cx="28" cy="28" r="2" fill="#fff"/><circle cx="36" cy="28" r="2" fill="#fff"/><path d="M29 33l3 3 3-3z" fill="#f08a24"/><path d="M20 34h24v4H20z" fill="#d91b14"/><path d="M26 55l-4 2m16-2l4 2" stroke="#f08a24" stroke-width="3" stroke-linecap="round"/>'; } },
+    sapka:   { n: "Noel şapkası", s: function () { return '<path d="M14 46c4-20 14-30 30-28l6 18z" fill="#d91b14" stroke="#7d0f09" stroke-width="2"/><rect x="10" y="42" width="44" height="10" rx="5" fill="#f3e6c8"/><circle cx="50" cy="20" r="6" fill="#f3e6c8"/>'; } },
+    mum:     { n: "Mum", s: function () { return '<rect x="24" y="28" width="16" height="26" rx="3" fill="#f3e6c8" stroke="#b9a57c" stroke-width="2"/><path d="M32 12c6 7 4 14 0 14s-6-7 0-14z" fill="#f1c24b" stroke="#e07b16" stroke-width="1.5"/><path d="M24 34h16" stroke="#d91b14" stroke-width="3"/>'; } },
+    okse:    { n: "Ökse otu", s: function () { return '<path d="M32 30C20 22 14 30 18 38 24 36 30 34 32 30zM32 30c12-8 18 0 14 8-6-2-12-4-14-8z" fill="#2f8a4a" stroke="#1b5c30" stroke-width="2"/><circle cx="29" cy="34" r="4" fill="#d91b14"/><circle cx="35" cy="34" r="4" fill="#d91b14"/><circle cx="32" cy="39" r="4" fill="#d91b14"/>'; } },
+    morhediye:{ n: "Mor hediye", s: function () { return '<rect x="14" y="26" width="36" height="28" rx="3" fill="#7b3fa8" stroke="#4f2470" stroke-width="2"/><rect x="29" y="26" width="6" height="28" fill="#f3e6c8"/><rect x="14" y="36" width="36" height="5" fill="#f3e6c8"/><path d="M32 26c-6-10-14-4-8 0m8 0c6-10 14-4 8 0" stroke="#f3e6c8" stroke-width="3" fill="none"/>'; } },
+    gumusyildiz:{ n: "Gümüş yıldız", s: function () { var p = []; for (var i = 0; i < 16; i++) { var a = -Math.PI / 2 + i * Math.PI / 8, r = i % 2 ? 8 : 22; p.push((32 + r * Math.cos(a)).toFixed(1) + "," + (36 + r * Math.sin(a)).toFixed(1)); } return '<polygon points="' + p.join(" ") + '" fill="#dfe6ea" stroke="#8fa3ad" stroke-width="2"/>'; } },
     kardan:  { n: "Kardan adam", s: function () { return '<circle cx="32" cy="44" r="13" fill="#fff" stroke="#cfd8dc" stroke-width="2"/><circle cx="32" cy="24" r="9" fill="#fff" stroke="#cfd8dc" stroke-width="2"/><path d="M26 31h12" stroke="#d91b14" stroke-width="4"/><circle cx="29" cy="22" r="1.5"/><circle cx="35" cy="22" r="1.5"/><path d="M32 25l5 2-5 1z" fill="#f08a24"/><rect x="25" y="10" width="14" height="6" fill="#111"/><rect x="22" y="15" width="20" height="3" fill="#111"/>'; } }
   };
   function cap() { return '<rect x="27" y="12" width="10" height="6" rx="1.5" fill="#c9a94a"/><circle cx="32" cy="10" r="3" fill="none" stroke="#c9a94a" stroke-width="1.6"/>'; }
@@ -86,7 +103,7 @@
   function opened() { return Date.now() >= OPEN_AT; }
   function daysLeft() { return Math.max(0, Math.ceil((OPEN_AT - Date.now()) / 864e5)); }
   function toast(msg) { var t = document.createElement("div"); t.className = "t-toast"; t.textContent = msg; document.body.appendChild(t); setTimeout(function () { t.classList.add("on"); }, 10); setTimeout(function () { t.remove(); }, 3200); }
-  function shareUrl(id) { return location.origin + location.pathname + "?t=" + encodeURIComponent(id); }
+  function shareUrl(id) { return String(C.siteUrl || location.origin).replace(/\/$/, "") + "/agac.html?t=" + encodeURIComponent(id); }
   function ms(t) { return !t ? 0 : t.toMillis ? t.toMillis() : t.seconds ? t.seconds * 1000 : +t || 0; }
   function inApp() { return /Instagram|FBAN|FBAV|FB_IAB|TikTok|Snapchat|Twitter/i.test(navigator.userAgent || ""); }
 
@@ -186,12 +203,13 @@
       '<p class="t-meta"><span>🎁 <b id="t-count">0</b> mesaj</span><span>' + (opened() ? "Mesajlar açıldı" : "🔒 1 Ocak'ta açılır · " + daysLeft() + " gün") + '</span></p></div>' +
       '<div class="t-stage" id="t-stage"></div>' +
       '<div class="t-actions">' + (owner
-        ? '<button type="button" class="btn t-share">Ağacını paylaş <span class="arrow">↗</span></button><button type="button" class="btn ghost t-edit">Düzenle</button>'
+        ? '<button type="button" class="btn t-story-btn">Hikâyede paylaş 📸</button><button type="button" class="btn ghost t-share">Linki paylaş ↗</button><button type="button" class="btn ghost t-edit">Düzenle</button>'
         : '<button type="button" class="btn t-gift">Süs + mesaj bırak <span class="arrow">→</span></button><a class="btn ghost" href="agac.html">Kendi ağacını oluştur</a>') + '</div>' +
       (owner ? '<p class="muted t-hint">' + (opened() ? "Süslere dokunarak mesajları oku." : "Linkini paylaş; arkadaşların süs ve mesaj bıraksın. Mesajlar 1 Ocak 2027'de açılır.") + '</p>' : '<p class="muted t-hint">Mesajını yalnızca ağacın sahibi okuyabilir; 1 Ocak\'ta açılır.</p>');
     watchOrns(t.id, function (l) { orns = l; drawTree(); });
     var sh = $(".t-share"); if (sh) sh.onclick = function () { share(t); };
     var ed = $(".t-edit"); if (ed) ed.onclick = function () { wizard(t); };
+    var sb = $(".t-story-btn"); if (sb) sb.onclick = function () { storyFlow(t); };
     var gf = $(".t-gift"); if (gf) gf.onclick = function () { giftFlow(t); };
   }
   function share(t) {
@@ -199,6 +217,60 @@
     if (navigator.share) { navigator.share({ title: t.name, text: "Noel ağacımı süsle, bana bir mesaj bırak! 🎄", url: url }).catch(function () {}); return; }
     var s = sheet('<h2 class="t-h2">Ağacını paylaş</h2><input class="t-input" readonly value="' + esc(url) + '"><div class="t-share-row"><button type="button" class="btn sm t-copy">Linki kopyala</button><a class="btn sm ghost" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(txt) + '">WhatsApp</a></div><p class="muted t-note">Instagram için: linki kopyala, hikâyene "Bağlantı" çıkartmasıyla ekle.</p>');
     $(".t-copy", s).onclick = function () { (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(function () { toast("Link kopyalandı."); }).catch(function () { $(".t-input", s).select(); document.execCommand("copy"); toast("Link kopyalandı."); }); };
+  }
+  /* ---------- Hazır hikâye görseli (1080×1920) — altında ağacın linki ---------- */
+  function ornInner(list) {
+    return list.slice(0, SLOTS_PER_PAGE).map(function (o, i) { var p = SLOTS[i];
+      return '<g transform="translate(' + (p[0] - 20) + ' ' + (p[1] - 22) + ')"><svg viewBox="0 0 64 64" width="40" height="40">' + (ORN[o.kind] || ORN.top).s() + '</svg></g>'; }).join("");
+  }
+  function storyImage(t) {
+    var W = 1080, H = 1920, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+    var x = cv.getContext("2d"), url = shareUrl(t.id);
+    var g = x.createRadialGradient(W / 2, 760, 80, W / 2, 900, 1300); g.addColorStop(0, "#2a0a08"); g.addColorStop(.55, "#0c0c0c"); g.addColorStop(1, "#050505");
+    x.fillStyle = g; x.fillRect(0, 0, W, H);
+    for (var i = 0; i < 140; i++) { x.globalAlpha = .25 + Math.random() * .6; x.fillStyle = "#fff"; x.beginPath(); x.arc(Math.random() * W, Math.random() * H, 1 + Math.random() * 3.2, 0, 7); x.fill(); }
+    x.globalAlpha = 1; x.textAlign = "center";
+    var serif = '"Cormorant Garamond", Georgia, serif', sans = '"IBM Plex Sans", system-ui, sans-serif';
+    x.fillStyle = "#d91b14"; x.font = "600 34px " + sans; x.fillText("N O E L   A Ğ A C I   ·   Y V Y Ç A L ' 2 7", W / 2, 150);
+    x.fillStyle = "#f3e6c8"; x.font = "500 104px " + serif;
+    var nm = t.name; while (x.measureText(nm).width > W - 120 && nm.length > 4) nm = nm.slice(0, -2);
+    x.fillText(nm === t.name ? nm : nm + "…", W / 2, 270);
+    x.font = "500 40px " + sans; x.fillStyle = "rgba(243,230,200,.8)";
+    x.fillText("🎁 " + orns.length + " mesaj   ·   🔒 1 Ocak'ta açılır", W / 2, 340);
+    var svg = treeSvg(t.color, t.topper, ornInner(orns)).replace('<svg class="tree-svg"', '<svg width="900" height="1057"');
+    return new Promise(function (res, rej) {
+      var img = new Image();
+      img.onload = function () {
+        x.drawImage(img, 90, 380, 900, 1057);
+        // alt kart: davet + link
+        var y0 = 1470; x.fillStyle = "#f3e6c8"; roundRect(x, 70, y0, W - 140, 330, 40); x.fill();
+        x.strokeStyle = "#d91b14"; x.lineWidth = 6; roundRect(x, 88, y0 + 18, W - 176, 294, 30); x.stroke();
+        x.fillStyle = "#111"; x.font = "600 58px " + serif; x.fillText("Ağacımı süsle,", W / 2, y0 + 105); x.fillText("bana bir mesaj bırak! 🎄", W / 2, y0 + 172);
+        x.fillStyle = "#d91b14"; var u = url.replace(/^https?:\/\//, ""), fs = 36; x.font = "700 " + fs + "px " + sans;
+        while (x.measureText(u).width > W - 220 && fs > 22) { fs -= 2; x.font = "700 " + fs + "px " + sans; }
+        x.fillText(u, W / 2, y0 + 250);
+        x.fillStyle = "rgba(243,230,200,.55)"; x.font = "500 30px " + sans; x.fillText("yvycal.online  ·  Yin ve Yang Çalıştayı 2027", W / 2, 1870);
+        cv.toBlob(function (b) { b ? res(b) : rej(new Error("blob")); }, "image/png");
+      };
+      img.onerror = rej;
+      img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg.indexOf("xmlns=") > -1 ? svg : svg.replace("<svg", '<svg xmlns="http://www.w3.org/2000/svg"'));
+    });
+  }
+  function roundRect(x, a, b, w, h, r) { x.beginPath(); x.moveTo(a + r, b); x.arcTo(a + w, b, a + w, b + h, r); x.arcTo(a + w, b + h, a, b + h, r); x.arcTo(a, b + h, a, b, r); x.arcTo(a, b, a + w, b, r); x.closePath(); }
+  function storyFlow(t) {
+    var s = sheet('<h2 class="t-h2">Hikâye görseli</h2><p class="muted">Hazırlanıyor…</p>');
+    var url = shareUrl(t.id);
+    (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(function () { return storyImage(t); }).then(function (blob) {
+      var file = new File([blob], "noel-agacim.png", { type: "image/png" }), obj = URL.createObjectURL(blob);
+      s = sheet('<h2 class="t-h2">Hikâye görselin hazır 📸</h2><img class="t-story" src="' + obj + '" alt="Hikâye görseli önizlemesi">' +
+        '<div class="t-share-row"><button type="button" class="btn sm t-sh">Paylaş / kaydet</button><button type="button" class="btn sm ghost t-cp">Linki kopyala</button></div>' +
+        '<p class="muted t-note">Instagram\'da: görseli hikâyene ekle, linki kopyala ve <b>“Bağlantı”</b> çıkartmasına yapıştır. Görselin altında da link yazıyor.</p>');
+      $(".t-sh", s).onclick = function () {
+        if (navigator.canShare && navigator.canShare({ files: [file] })) { navigator.share({ files: [file], text: "Ağacımı süsle, bana bir mesaj bırak! 🎄 " + url }).catch(function () {}); return; }
+        var a = document.createElement("a"); a.href = obj; a.download = "noel-agacim.png"; document.body.appendChild(a); a.click(); a.remove(); toast("Görsel indirildi.");
+      };
+      $(".t-cp", s).onclick = function () { (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(function () { toast("Link kopyalandı."); }).catch(function () { window.prompt("Linki kopyala:", url); }); };
+    }).catch(function () { $(".muted", s).textContent = "Görsel hazırlanamadı, tekrar dene."; });
   }
   function giftFlow(t) {
     var kinds = Object.keys(ORN), pick = null;
@@ -243,7 +315,7 @@
       st.name = $("#t-name").value.trim().slice(0, 30);
       if (st.name.length < 2) { toast("Ağacına bir isim ver."); $("#t-name").focus(); return; }
       var b = this; b.disabled = true;
-      saveTree(st).then(function () { return getTree(me.uid); }).then(function (t) { viewTree(t); if (!existing) share(t); })
+      saveTree(st).then(function () { return getTree(me.uid); }).then(function (t) { viewTree(t); if (!existing) setTimeout(function () { storyFlow(t); }, 400); })
         .catch(function (e) { b.disabled = false; toast("Kaydedilemedi (" + ((e && e.code) || "hata") + ")."); });
     };
   }
