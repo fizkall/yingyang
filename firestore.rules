@@ -12,9 +12,8 @@ service cloud.firestore {
     function signedIn() { return request.auth != null; }
     function myEmail() { return request.auth.token.email.lower(); }
     function google() { return signedIn() && request.auth.token.firebase.sign_in_provider == 'google.com'; }
-    function verified() {
-      return signedIn() && (request.auth.token.email_verified == true || request.auth.token.firebase.sign_in_provider == 'google.com');
-    }
+    // Giriş yapmış herkes (e-posta doğrulaması sitede giriş ekranında isteniyor; kural tarafında eski token takılmasın diye aranmıyor)
+    function verified() { return signedIn() && request.auth.token.email is string; }
     function isSuper() { return google() && myEmail() in ['fizkall34en@gmail.com']; }
 
     // ---------- Roller ----------

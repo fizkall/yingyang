@@ -339,9 +339,12 @@
     };
     if (window.YYfbReady && authUser) { // FIRESTORE
       submitFirestore(payload).then(function () { done(false); }).catch(function (e) {
-        if (e && e.code === "already") fail("Bu hesapla zaten bir " + (kind === "moderator" ? "moderatör" : "AKAS") + " başvurusu yapmışsın. Değişiklik için bize e-posta ile ulaş.");
-        else if (e && e.code === "permission-denied") fail("Başvurun kaydedilemedi: e-posta adresin doğrulanmamış olabilir ya da bu hesapla daha önce başvurmuş olabilirsin.");
-        else fail("Başvurun gönderilemedi" + (e && e.code ? " (" + e.code + ")" : "") + ".");
+        var TL = { moderator: "moderatör", akas: "AKAS", delege: "delege", ekip: "ekip" };
+        var codeTxt = " [" + ((e && e.code) || "hata") + (e && e.stage ? " · " + e.stage : "") + "]";
+        try { console.error("Başvuru hatası", e); } catch (x) {}
+        if (e && e.code === "already") fail("Bu hesapla zaten bir " + (TL[kind] || "") + " başvurusu yapmışsın. Değişiklik için bize e-posta ile ulaş.");
+        else if (e && e.code === "permission-denied") fail("Başvurun kaydedilemedi. Sayfayı yenileyip tekrar dene; olmazsa çıkış yapıp Google ile giriş yaparak dene." + codeTxt);
+        else fail("Başvurun gönderilemedi." + codeTxt);
       });
       return;
     }
@@ -372,11 +375,17 @@
     return YYfb().then(function (F) {
       var fs = F.fs, u = F.auth.currentUser;
       if (!u) throw { code: "unauthenticated" };
-      var ref = fs.doc(F.db, "applications", kind + "_" + u.uid);
-      return fs.getDoc(ref).then(function (snap) {
+      var ref = fs.doc(F.db, "applications", kind + "_" + u.uid), stage = "token";
+      var tag = function (e) { if (e && typeof e === "object" && !e.stage) e.stage = stage; throw e; };
+      // Token'ı tazele (e-posta doğrulaması sonradan yapıldıysa eski token "doğrulanmamış" kalabiliyor)
+      return u.getIdToken(true).catch(function () {}).then(function () {
+        stage = "check"; return fs.getDoc(ref);
+      }).then(function (snap) {
         if (snap.exists()) throw { code: "already" };
+        stage = "participant";
         return YYparticipant.ensure(F, { name: payload.name, phone: payload.phone, type: kind, committee: payload.committee });
-      }).then(function (pt) {
+      }).catch(tag).then(function (pt) {
+        stage = "application";
         myCode = (pt && pt.code) || "";
         return fs.setDoc(ref, {
           ref: payload.ref, type: kind, dept: deptName(), code: myCode,
@@ -385,7 +394,7 @@
           rows: payload.rows.map(function (r) { return { q: String(r[0]), a: String(r[1] == null ? "" : r[1]) }; }),
           status: "Yeni", score: "", note: "", createdAt: fs.serverTimestamp()
         });
-      });
+      }).catch(tag);
     });
   }
 
