@@ -105,6 +105,11 @@
 
   /* Siteye giriş yapan herkesi users/{uid} altında kaydeder (panel → Kayıtlılar). Oturum başına bir kez. */
   function register(F, u) {
+    // Ban kontrolü (her girişte)
+    F.fs.getDoc(F.fs.doc(F.db, "bans", u.uid)).then(function (s) {
+      if (s.exists()) { if (window.YYban) YYban.show((s.data() || {}).reason || "1"); }
+      else if (window.YYban) { try { if (localStorage.getItem("yy-banned")) YYban.clear(); } catch (e) {} }
+    }).catch(function () {});
     try { if (sessionStorage.getItem("yy-reg-" + u.uid)) return; sessionStorage.setItem("yy-reg-" + u.uid, "1"); } catch (e) {}
     var fs = F.fs, ref = fs.doc(F.db, "users", u.uid);
     var prov = (u.providerData && u.providerData[0] && u.providerData[0].providerId) || "";

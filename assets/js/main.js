@@ -316,6 +316,33 @@
     }, 900);
   }
   /* ---------- "Çok yakında" (Oyun) ---------- */
+  /* ---------- Ban: "Site erişiminiz engellendi" ---------- */
+  // Bu cihazda banlı bir hesapla giriş yapıldıysa tüm sayfalar kapanır; ban kaldırılınca kendiliğinden açılır.
+  window.YYban = {
+    show: function (reason) {
+      try { localStorage.setItem("yy-banned", reason || "1"); } catch (e) {}
+      if ($(".ban-wall")) return;
+      var w = document.createElement("div"); w.className = "ban-wall"; w.setAttribute("role", "alertdialog"); w.setAttribute("aria-modal", "true");
+      w.innerHTML = '<div class="ban-box"><div class="ban-ico" aria-hidden="true">⛔</div><h1>Site erişiminiz engellendi</h1>' +
+        '<p>Bu hesabın Yin ve Yang Çalıştayı 2027 sitesine erişimi yönetim tarafından engellendi.</p>' +
+        (reason && reason !== "1" ? '<p class="ban-why">Gerekçe: ' + esc(reason) + '</p>' : '') +
+        '<p class="ban-mail">Bir hata olduğunu düşünüyorsan <a href="mailto:' + esc((C.contact || {}).email || "yycal27@gmail.com") + '">' + esc((C.contact || {}).email || "yycal27@gmail.com") + '</a> adresine yaz.</p></div>';
+      document.body.appendChild(w); document.documentElement.classList.add("is-banned");
+    },
+    clear: function () { try { localStorage.removeItem("yy-banned"); } catch (e) {} var w = $(".ban-wall"); if (w) w.remove(); document.documentElement.classList.remove("is-banned"); }
+  };
+  function banCheck() {
+    var flag = null; try { flag = localStorage.getItem("yy-banned"); } catch (e) {}
+    if (!flag || document.body.classList.contains("page-panel")) return;
+    YYban.show(flag);
+    if (!window.YYfb || !window.YYfbReady) return;
+    YYfb().then(function (F) {
+      F.au.onAuthStateChanged(F.auth, function (u) {
+        if (!u) return; // çıkış yapılmışsa engel bu cihazda kalır
+        F.fs.getDoc(F.fs.doc(F.db, "bans", u.uid)).then(function (s) { if (s.exists()) YYban.show((s.data() || {}).reason || "1"); else YYban.clear(); }).catch(function () {});
+      });
+    }).catch(function () {});
+  }
   /* ---------- BumperMedia tanıtım bildirimi: 7. sn gelir, 10 sn kalır ---------- */
   function promo() {
     if (document.body.classList.contains("page-panel")) return;
@@ -344,7 +371,7 @@
 
   document.addEventListener("DOMContentLoaded", function () {
     showInstallEntries(); maybeToast(); applySettings();
-    buildBackground(); header(); richContact(); contact(); committees(); deptGrid(); timeline(); countdown(); reveal(); mobileCta(); cookies(); announce(); promo(); installBar();
+    buildBackground(); header(); richContact(); contact(); committees(); deptGrid(); timeline(); countdown(); reveal(); mobileCta(); cookies(); announce(); promo(); installBar(); banCheck();
     $$("[data-track]").forEach(function (a) { a.addEventListener("click", function () { YYtrack("cta_click", { cta: a.getAttribute("data-track") }); }); });
   });
 })();

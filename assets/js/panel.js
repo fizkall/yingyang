@@ -17,7 +17,7 @@
   var QUICK = ["Kapı yoğun, destek lazım", "Durum normal", "Sağlık ekibi çağrılıyor", "Kayıp eşya bulundu", "Alan boşaltılıyor", "Tamam, anlaşıldı"];
 
   var root, DB, F = null, me = null, role = null, settings = null, demo = !window.YYfbReady;
-  var D = { users: [], participants: [], presence: {}, usage: {}, checks: {}, distStats: {}, entries: [], messages: [], incidents: [], prizes: [], team: [], roles: [], photos: [] };
+  var D = { bans: [], users: [], participants: [], presence: {}, usage: {}, checks: {}, distStats: {}, entries: [], messages: [], incidents: [], prizes: [], team: [], roles: [], photos: [] };
   var byUid = {}, byCode = {}, unsub = [], tab = null, scanMode = { giris: true, ikram: true }, lastMsgSeen = 0;
 
   /* ---------------- Yardımcılar ---------------- */
@@ -183,6 +183,7 @@
     }
     if (isGK() || isKaptan()) unsub.push(DB.sub("roles", isGK() ? {} : { where: [["dept", "==", R().dept]] }, function (l) { D.roles = l; rerender(["yetki"]); }, fail));
     if (isGK()) unsub.push(DB.sub("users", {}, function (l) { D.users = l; rerender(["kayitli"]); }, fail));
+    if (isGK()) unsub.push(DB.sub("bans", {}, function (l) { D.bans = l; rerender(["kayitli"]); }, fail));
     if (isGK() || isKaptan() || isYetkili()) unsub.push(DB.sub("team", {}, function (l) { D.team = l; rerender(["ekip"]); }, fail));
     if (isMedia()) unsub.push(DB.sub("photos", { orderBy: ["at", "desc"], limit: 200 }, function (l) { D.photos = l; rerender(["foto"]); }, fail));
   }
@@ -417,8 +418,11 @@
     Object.keys(byU).forEach(function (k) { rows.push(byU[k]); });
     var ms = function (t) { return !t ? 0 : typeof t === "number" ? t : t.toMillis ? t.toMillis() : t.seconds ? t.seconds * 1000 : 0; };
     var fmt = function (t) { var m = ms(t); return m ? new Date(m).toLocaleString("tr-TR", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }) : "—"; };
+    var banned = {}; D.bans.forEach(function (b) { banned[b.id || b.uid] = b; });
     var applied = rows.filter(function (r) { return r.types.length; }).length;
     var q = lower(kf.q), list = rows.filter(function (r) {
+      if (kf.f === "ban" && !banned[r.id]) return false;
+      if (kf.f !== "ban" && kf.f && banned[r.id]) return false;
       if (kf.f === "yes" && !r.types.length) return false;
       if (kf.f === "no" && r.types.length) return false;
       if (q && (lower(r.name) + " " + lower(r.email)).indexOf(q) < 0) return false;
@@ -426,14 +430,28 @@
     }).sort(function (a, b) { return ms(b.createdAt) - ms(a.createdAt); });
     el.innerHTML = '<div class="p-h"><h1>Kayıtlılar</h1><p class="muted">Siteye giriş yapmış herkes. <b>' + rows.length + '</b> kayıtlı · <b>' + applied + '</b> başvurdu · <b>' + (rows.length - applied) + '</b> henüz başvurmadı</p></div>' +
       '<div class="a-tools p-keep"><input type="search" id="kk-q" placeholder="İsim ya da e-posta" value="' + esc(kf.q) + '" aria-label="Ara">' +
-      '<select id="kk-f" aria-label="Durum"><option value="">Herkes</option><option value="yes">Başvurdu</option><option value="no">Henüz başvurmadı</option></select>' +
+      '<select id="kk-f" aria-label="Durum"><option value="">Herkes</option><option value="yes">Başvurdu</option><option value="no">Henüz başvurmadı</option><option value="ban">Banlılar (' + D.bans.length + ')</option></select>' +
       '<button class="btn sm ghost" id="kk-csv">CSV</button></div>' +
       '<ul class="p-team k-list">' + list.slice(0, 400).map(function (r) {
         var tags = r.types.length ? r.types.map(function (t) { return '<span class="tag in">' + esc(TN[t] || t) + '</span>'; }).join("") : '<span class="tag">Başvuru yok</span>';
-        return '<li><span class="a-av">' + esc(initials(r.name || r.email || "?")) + '</span><div><b>' + esc(r.name || "(isimsiz)") + '</b><small>' + esc(r.email || "") + (r.provider ? " · " + (r.provider === "google.com" ? "Google" : "E-posta") : "") +
-          '<br>Kayıt: ' + fmt(r.createdAt) + ' · Son giriş: ' + fmt(r.lastLogin) + '</small><div class="pc-tags">' + tags + '</div></div></li>';
+        var bn = banned[r.id];
+        if (bn) tags = '<span class="tag ban">Banlı' + (bn.reason ? " · " + esc(bn.reason) : "") + '</span>' + tags;
+        var btn = r.id === me.uid ? "" : bn ? '<button class="a-link k-unban" data-unban="' + esc(r.id) + '">Banı kaldır</button>' : '<button class="btn sm k-ban" data-ban="' + esc(r.id) + '">Ban</button>';
+        return '<li' + (bn ? ' class="is-ban"' : '') + '><span class="a-av">' + esc(initials(r.name || r.email || "?")) + '</span><div><b>' + esc(r.name || "(isimsiz)") + '</b><small>' + esc(r.email || "") + (r.provider ? " · " + (r.provider === "google.com" ? "Google" : "E-posta") : "") +
+          '<br>Kayıt: ' + fmt(r.createdAt) + ' · Son giriş: ' + fmt(r.lastLogin) + '</small><div class="pc-tags">' + tags + '</div></div>' + btn + '</li>';
       }).join("") + '</ul>' + (list.length > 400 ? '<p class="muted">İlk 400 kişi gösteriliyor; aramayı daralt.</p>' : '') + (!list.length ? '<p class="muted">Kimse yok.</p>' : '');
     $("#kk-f", el).value = kf.f;
+    $$("[data-ban]", el).forEach(function (b) { b.onclick = function () {
+      var r = byU[b.getAttribute("data-ban")]; if (!r) return;
+      var why = window.prompt((r.name || r.email) + " banlansın mı? Siteye erişimi engellenecek ve başvuru yapamayacak.\n\nGerekçe (isteğe bağlı):", "");
+      if (why === null) return;
+      DB.set("bans", r.id, { uid: r.id, email: r.email || "", name: r.name || "", reason: why.trim().slice(0, 200), at: DB.now(), by: me.email }, false)
+        .then(function () { toast((r.name || r.email) + " banlandı."); }).catch(fail);
+    }; });
+    $$("[data-unban]", el).forEach(function (b) { b.onclick = function () {
+      var r = byU[b.getAttribute("data-unban")] || {}; if (window.confirm && !confirm((r.name || r.email || "Bu kişinin") + " banı kaldırılsın mı?")) return;
+      DB.del("bans", b.getAttribute("data-unban")).then(function () { toast("Ban kaldırıldı."); }).catch(fail);
+    }; });
     $("#kk-q", el).oninput = function (e) { kf.q = e.target.value; var pos = e.target.selectionStart; render(); var i = $("#kk-q"); i.focus(); i.setSelectionRange(pos, pos); };
     $("#kk-f", el).onchange = function (e) { kf.f = e.target.value; render(); };
     $("#kk-csv", el).onclick = function () {

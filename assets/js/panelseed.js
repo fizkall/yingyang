@@ -3,7 +3,7 @@ window.YYPanelSeed = function () {
   var C = window.YY, now = Date.now(), H = 36e5;
   var first = ["Deniz", "Ece", "Mert", "Zeynep", "Kerem", "Selin", "Arda", "Nehir", "Emir", "Defne", "Bora", "İpek", "Kaan", "Ela", "Yiğit", "Duru", "Efe", "Lara", "Can", "Asya"];
   var last = ["Aydın", "Kaya", "Demir", "Arslan", "Öztürk", "Çelik", "Yıldız", "Şahin", "Koç", "Aksoy", "Kurt", "Erdem", "Polat", "Tekin", "Güneş"];
-  var d = { settings: {}, users: {}, participants: {}, codes: {}, presence: {}, usage: {}, checks: {}, stats: {}, entries: {}, messages: {}, incidents: {}, prizes: {}, team: {}, roles: {}, photos: {} };
+  var d = { settings: {}, bans: {}, users: {}, participants: {}, codes: {}, presence: {}, usage: {}, checks: {}, stats: {}, entries: {}, messages: {}, incidents: {}, prizes: {}, team: {}, roles: {}, photos: {} };
   var types = ["delege", "delege", "delege", "delege", "moderator", "akas"];
   d.settings.event = YYmerge(C.defaults, { apps: { moderator: true, akas: true, ekip: true, delege: true }, stock: { su: 120, yemek: 70 },
     rules: [{ at: 10, text: "10. gelen katılımcıya Yin-Yang rozeti" }, { at: 25, text: "25. gelen katılımcıya kitap seti" }, { at: 50, text: "50. gelen katılımcıya sürpriz hediye" }],

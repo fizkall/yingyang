@@ -45,6 +45,8 @@ service cloud.firestore {
     function appOpen(t) { return !exists(settingsPath()) || get(settingsPath()).data.get('apps', {}).get(t, true) != false; }
     function quota(k) { return get(settingsPath()).data.quota[k]; }
 
+    function banned() { return signedIn() && exists(/databases/$(database)/documents/bans/$(request.auth.uid)); }
+
     function onlyKeys(keys) { return request.resource.data.keys().hasOnly(keys); }
     function changed(keys) { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys); }
 
@@ -75,7 +77,7 @@ service cloud.firestore {
       function myDeptApp() { return (isKaptan() || can('basvuru')) && resource.data.dept in seeDepts(); }
       allow get: if ownId() || isGK() || myDeptApp();
       allow list: if isGK() || myDeptApp();
-      allow create: if verified()
+      allow create: if verified() && !banned()
         && appId == request.resource.data.type + '_' + request.auth.uid
         && onlyKeys(['ref','type','dept','committee','name','email','phone','uid','provider','code','rows','status','score','note','createdAt'])
         && request.resource.data.type in ['moderator', 'akas', 'delege', 'ekip']
@@ -94,6 +96,11 @@ service cloud.firestore {
     }
 
     // ---------- Siteye kayıtlı (giriş yapmış) kullanıcılar ----------
+    match /bans/{uid} {
+      allow get: if (signedIn() && request.auth.uid == uid) || isGK();
+      allow list, write: if isGK();
+    }
+
     match /users/{uid} {
       allow get: if (signedIn() && request.auth.uid == uid) || isGK();
       allow list: if isGK();
@@ -111,19 +118,19 @@ service cloud.firestore {
     match /participants/{uid} {
       allow get: if (signedIn() && request.auth.uid == uid) || isStaff();
       allow list: if isStaff();
-      allow create: if verified() && request.auth.uid == uid
+      allow create: if verified() && !banned() && request.auth.uid == uid
         && onlyKeys(['uid','name','nameLower','email','phone','types','committee','code','createdAt'])
         && request.resource.data.uid == uid
         && request.resource.data.email == request.auth.token.email
         && request.resource.data.code is string && request.resource.data.code.matches('^[0-9]{8}$')
         && getAfter(/databases/$(database)/documents/codes/$(request.resource.data.code)).data.uid == uid;
-      allow update: if isGK() || (signedIn() && request.auth.uid == uid && changed(['types','committee','phone']));
+      allow update: if isGK() || (signedIn() && !banned() && request.auth.uid == uid && changed(['types','committee','phone']));
       allow delete: if isGK();
     }
     match /codes/{code} {
       allow get: if signedIn();
       allow list: if isStaff();
-      allow create: if verified() && code.matches('^[0-9]{8}$')
+      allow create: if verified() && !banned() && code.matches('^[0-9]{8}$')
         && onlyKeys(['uid','createdAt']) && request.resource.data.uid == request.auth.uid
         && !exists(/databases/$(database)/documents/participants/$(request.auth.uid));
       allow update, delete: if isGK();

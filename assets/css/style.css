@@ -893,3 +893,17 @@ a.dept:hover,a.dept:focus-visible{border-color:var(--red,#d91b14);transform:tran
 .y-role{padding:10px 16px;border-radius:999px;border:1px solid var(--line-2);background:transparent;color:var(--cream,#f3e6c8);font:inherit;font-size:.9rem;cursor:pointer}
 .y-role.on{background:var(--cream,#f3e6c8);color:#111;border-color:transparent;font-weight:600}
 .y-hint{margin:0;font-size:.82rem}
+
+/* Ban */
+.ban-wall{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:24px;background:#050505}
+html.is-banned body>*:not(.ban-wall){visibility:hidden}
+.ban-box{max-width:460px;text-align:center;color:#f3e6c8}
+.ban-ico{font-size:3rem;margin-bottom:10px}
+.ban-box h1{font-family:var(--serif,Georgia,serif);font-weight:500;font-size:2.1rem;margin:0 0 12px;color:#fff}
+.ban-box p{margin:0 0 10px;color:rgba(243,230,200,.8);line-height:1.6}
+.ban-why{color:#f3e6c8!important;font-weight:600}
+.ban-mail a{color:#d91b14}
+.k-list li{align-items:center}
+.k-list li .btn.k-ban{flex:none;background:#2a0907;border:1px solid #d91b14;color:#ffb4ae;padding:8px 14px}
+.k-list li.is-ban{border-color:rgba(217,27,20,.55)}
+.tag.ban{background:#d91b14;color:#fff;border-color:transparent}
