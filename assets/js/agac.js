@@ -223,37 +223,72 @@
     return list.slice(0, SLOTS_PER_PAGE).map(function (o, i) { var p = SLOTS[i];
       return '<g transform="translate(' + (p[0] - 20) + ' ' + (p[1] - 22) + ')"><svg viewBox="0 0 64 64" width="40" height="40">' + (ORN[o.kind] || ORN.top).s() + '</svg></g>'; }).join("");
   }
+  var storyFontsP = null;
+  function storyFonts() {
+    if (storyFontsP) return storyFontsP;
+    if (!window.FontFace || !document.fonts) return (storyFontsP = Promise.resolve());
+    var L = "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD",
+        E = "U+0100-02AF,U+1E00-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF";
+    var list = [["YYStoryDisplay", "playfair-display", "900"], ["YYStoryScript", "great-vibes", "400"], ["YYStorySans", "montserrat", "500"]];
+    var ps = [];
+    list.forEach(function (f) {
+      [["latin", L], ["latin-ext", E]].forEach(function (r) {
+        var ff = new FontFace(f[0], "url(assets/fonts/" + f[1] + "-" + r[0] + "-" + f[2] + "-normal.woff2)", { weight: f[2], unicodeRange: r[1] });
+        ps.push(ff.load().then(function (x) { document.fonts.add(x); }).catch(function () {}));
+      });
+    });
+    return (storyFontsP = Promise.all(ps));
+  }
+  function loadImg(src) { return new Promise(function (res) { var i = new Image(); i.onload = function () { res(i); }; i.onerror = function () { res(null); }; i.src = src; }); }
+  function softImg(img, w, h) {
+    var c = document.createElement("canvas"); c.width = w; c.height = h; var k = c.getContext("2d");
+    k.drawImage(img, 0, 0, w, h); k.globalCompositeOperation = "destination-in";
+    var g = k.createRadialGradient(w / 2, h / 2, Math.min(w, h) * .12, w / 2, h / 2, Math.max(w, h) * .5);
+    g.addColorStop(0, "rgba(0,0,0,1)"); g.addColorStop(.6, "rgba(0,0,0,.6)"); g.addColorStop(1, "rgba(0,0,0,0)");
+    k.fillStyle = g; k.fillRect(0, 0, w, h); return c;
+  }
+  function spaced(x, str, cx, y, sp) {
+    var chars = Array.from(str), w = 0;
+    chars.forEach(function (c) { w += x.measureText(c).width + sp; }); w -= sp;
+    var px = cx - w / 2; x.textAlign = "left";
+    chars.forEach(function (c) { x.fillText(c, px, y); px += x.measureText(c).width + sp; });
+    x.textAlign = "center";
+  }
+  function fitFont(x, txt, weight, size, fam, maxW) { x.font = weight + " " + size + "px " + fam; while (x.measureText(txt).width > maxW && size > 20) { size -= 4; x.font = weight + " " + size + "px " + fam; } return size; }
   function storyImage(t) {
     var W = 1080, H = 1920, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
-    var x = cv.getContext("2d"), url = shareUrl(t.id);
-    var g = x.createRadialGradient(W / 2, 760, 80, W / 2, 900, 1300); g.addColorStop(0, "#2a0a08"); g.addColorStop(.55, "#0c0c0c"); g.addColorStop(1, "#050505");
-    x.fillStyle = g; x.fillRect(0, 0, W, H);
-    for (var i = 0; i < 140; i++) { x.globalAlpha = .25 + Math.random() * .6; x.fillStyle = "#fff"; x.beginPath(); x.arc(Math.random() * W, Math.random() * H, 1 + Math.random() * 3.2, 0, 7); x.fill(); }
-    x.globalAlpha = 1; x.textAlign = "center";
-    var serif = '"Cormorant Garamond", Georgia, serif', sans = '"IBM Plex Sans", system-ui, sans-serif';
-    x.fillStyle = "#d91b14"; x.font = "600 34px " + sans; x.fillText("N O E L   A Ğ A C I   ·   Y V Y Ç A L ' 2 7", W / 2, 150);
-    x.fillStyle = "#f3e6c8"; x.font = "500 104px " + serif;
-    var nm = t.name; while (x.measureText(nm).width > W - 120 && nm.length > 4) nm = nm.slice(0, -2);
-    x.fillText(nm === t.name ? nm : nm + "…", W / 2, 270);
-    x.font = "500 40px " + sans; x.fillStyle = "rgba(243,230,200,.8)";
-    x.fillText("🎁 " + orns.length + " mesaj   ·   🔒 1 Ocak'ta açılır", W / 2, 340);
-    var svg = treeSvg(t.color, t.topper, ornInner(orns)).replace('<svg class="tree-svg"', '<svg width="900" height="1057"');
-    return new Promise(function (res, rej) {
-      var img = new Image();
-      img.onload = function () {
-        x.drawImage(img, 90, 380, 900, 1057);
-        // alt kart: davet + link
-        var y0 = 1470; x.fillStyle = "#f3e6c8"; roundRect(x, 70, y0, W - 140, 330, 40); x.fill();
-        x.strokeStyle = "#d91b14"; x.lineWidth = 6; roundRect(x, 88, y0 + 18, W - 176, 294, 30); x.stroke();
-        x.fillStyle = "#111"; x.font = "600 58px " + serif; x.fillText("Ağacımı süsle,", W / 2, y0 + 105); x.fillText("bana bir mesaj bırak! 🎄", W / 2, y0 + 172);
-        x.fillStyle = "#d91b14"; var u = url.replace(/^https?:\/\//, ""), fs = 36; x.font = "700 " + fs + "px " + sans;
-        while (x.measureText(u).width > W - 220 && fs > 22) { fs -= 2; x.font = "700 " + fs + "px " + sans; }
-        x.fillText(u, W / 2, y0 + 250);
-        x.fillStyle = "rgba(243,230,200,.55)"; x.font = "500 30px " + sans; x.fillText("yvycal.online  ·  Yin ve Yang Çalıştayı 2027", W / 2, 1870);
-        cv.toBlob(function (b) { b ? res(b) : rej(new Error("blob")); }, "image/png");
-      };
-      img.onerror = rej;
-      img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg.indexOf("xmlns=") > -1 ? svg : svg.replace("<svg", '<svg xmlns="http://www.w3.org/2000/svg"'));
+    var x = cv.getContext("2d");
+    var DISP = "YYStoryDisplay, 'Playfair Display', Georgia, serif", SCR = "YYStoryScript, 'Great Vibes', cursive", SANS = "YYStorySans, Montserrat, system-ui, sans-serif";
+    var svg = treeSvg(t.color, t.topper, ornInner(orns)).replace('<svg class="tree-svg"', '<svg width="560" height="658"');
+    if (svg.indexOf("xmlns=") < 0) svg = svg.replace("<svg", '<svg xmlns="http://www.w3.org/2000/svg"');
+    return Promise.all([storyFonts(), loadImg("assets/img/hero-swirl.webp"), loadImg("assets/img/cloud-a.webp"), loadImg("assets/img/cloud-b.webp"),
+      loadImg("data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg))]).then(function (r) {
+      var swirl = r[1], ca = r[2], cb = r[3], tree = r[4];
+      x.fillStyle = "#000"; x.fillRect(0, 0, W, H);
+      if (swirl) { x.globalAlpha = .55; x.drawImage(swirl, -460, 560, 2000, 1322); }
+      var v = x.createRadialGradient(W / 2, 960, 200, W / 2, 960, 1150); v.addColorStop(0, "rgba(0,0,0,0)"); v.addColorStop(1, "rgba(0,0,0,.85)");
+      x.globalAlpha = 1; x.fillStyle = v; x.fillRect(0, 0, W, H);
+      if (ca) { var sa = softImg(ca, 1000, 624); x.globalAlpha = .7; x.drawImage(sa, -260, -250); x.globalAlpha = .55; x.save(); x.translate(W + 300, H + 230); x.scale(-1, -1); x.drawImage(sa, 0, 0); x.restore(); }
+      if (cb) { var sb = softImg(cb, 700, 436); x.globalAlpha = .45; x.save(); x.translate(W + 220, -170); x.scale(-1, 1); x.drawImage(sb, 0, 0); x.restore(); }
+      x.globalAlpha = 1; x.textAlign = "center"; x.textBaseline = "alphabetic";
+      for (var i = 0; i < 70; i++) { x.globalAlpha = .15 + Math.random() * .45; x.fillStyle = "#fff"; x.beginPath(); x.arc(Math.random() * W, 300 + Math.random() * 1300, 1 + Math.random() * 2.4, 0, 7); x.fill(); }
+      x.globalAlpha = 1;
+      var cream = "#fbecd6", red = "#d81e1e";
+      x.fillStyle = cream; x.font = "500 34px " + SANS; spaced(x, "YİN VE YANG ÇALIŞTAYI", W / 2, 300, 9);
+      x.font = "900 270px " + DISP; x.fillText("NOEL", W / 2, 540);
+      fitFont(x, "AĞACIMI", "900", 150, DISP, W - 120); x.fillText("AĞACIMI", W / 2, 690);
+      x.fillStyle = red; x.font = "400 190px " + SCR; x.save(); x.shadowColor = "rgba(0,0,0,.6)"; x.shadowBlur = 18; x.fillText("Süsle", W / 2 + 150, 800); x.restore();
+      if (tree) x.drawImage(tree, 260, 800, 560, 658);
+      x.fillStyle = "rgba(251,236,214,.85)"; x.font = "500 30px " + SANS;
+      var nm = String(t.name || "").toLocaleUpperCase("tr-TR"); fitFont(x, nm, "500", 30, SANS, W - 200);
+      spaced(x, nm, W / 2, 1500, 6);
+      x.fillStyle = "rgba(251,236,214,.6)"; x.font = "500 26px " + SANS;
+      spaced(x, "MESAJLAR 1 OCAK 2027'DE AÇILIR", W / 2, 1545, 5);
+      x.fillStyle = cream; x.font = "500 29px " + SANS; spaced(x, "MESAJ BIRAKMAK İÇİN BAĞLANTIYA DOKUN", W / 2, 1640, 5);
+      x.beginPath(); x.moveTo(W / 2 - 16, 1662); x.lineTo(W / 2 + 16, 1662); x.lineTo(W / 2, 1678); x.closePath(); x.fill();
+      x.fillStyle = "#111"; roundRect(x, 180, 1694, 720, 150, 75); x.fill();
+      x.strokeStyle = "rgba(251,236,214,.55)"; x.lineWidth = 3; x.stroke();
+      return new Promise(function (res, rej) { cv.toBlob(function (b) { b ? res(b) : rej(new Error("blob")); }, "image/png"); });
     });
   }
   function roundRect(x, a, b, w, h, r) { x.beginPath(); x.moveTo(a + r, b); x.arcTo(a + w, b, a + w, b + h, r); x.arcTo(a + w, b + h, a, b + h, r); x.arcTo(a, b + h, a, b, r); x.arcTo(a, b, a + w, b, r); x.closePath(); }
@@ -264,7 +299,7 @@
       var file = new File([blob], "noel-agacim.png", { type: "image/png" }), obj = URL.createObjectURL(blob);
       s = sheet('<h2 class="t-h2">Hikâye görselin hazır 📸</h2><img class="t-story" src="' + obj + '" alt="Hikâye görseli önizlemesi">' +
         '<div class="t-share-row"><button type="button" class="btn sm t-sh">Paylaş / kaydet</button><button type="button" class="btn sm ghost t-cp">Linki kopyala</button></div>' +
-        '<p class="muted t-note">Instagram\'da: görseli hikâyene ekle, linki kopyala ve <b>“Bağlantı”</b> çıkartmasına yapıştır. Görselin altında da link yazıyor.</p>');
+        '<p class="muted t-note">Instagram\'da: görseli hikâyene ekle, <b>Linki kopyala</b>\'ya bas ve <b>“Bağlantı”</b> çıkartmasını alttaki boş kutunun üstüne koy.</p>');
       $(".t-sh", s).onclick = function () {
         if (navigator.canShare && navigator.canShare({ files: [file] })) { navigator.share({ files: [file], text: "Ağacımı süsle, bana bir mesaj bırak! 🎄 " + url }).catch(function () {}); return; }
         var a = document.createElement("a"); a.href = obj; a.download = "noel-agacim.png"; document.body.appendChild(a); a.click(); a.remove(); toast("Görsel indirildi.");
