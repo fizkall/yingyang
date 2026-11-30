@@ -5,5 +5,6 @@ Disallow: /404.html
 Disallow: /admin.html
 Disallow: /panel.html
 Disallow: /kimlik.html
+Disallow: /basvur/
 
 Sitemap: https://yvycal.online/sitemap.xml
