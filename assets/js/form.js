@@ -23,6 +23,7 @@
     return { id: "onay", title: "Son Adım", short: "Onay", sub: "Bilgilerini kontrol et ve başvurunu gönder.", review: true, fields: (extra || []).concat([
       { id: "katilim", type: "check", required: true, label: "Seçilmem hâlinde çalıştay günlerinde ve hazırlık sürecinde görevimi tam zamanlı yerine getireceğimi taahhüt ediyorum." },
       { id: "nereden", label: "Bizi nereden duydun?", type: "select", options: C.heardFrom, half: true },
+      { id: "geriBildirim", label: "Sitemiz ve oyunumuz nasıl sence? (site yapan arkadaş çok heyecanlı 😔)", type: "textarea", max: 800, small: true, help: "Beğendiğin, aksayan ya da eklenmesini istediğin her şeyi yazabilirsin. Oyunu menüdeki Oyun bölümünden deneyebilirsin." },
       { id: "not", label: "Eklemek istediğin bir şey var mı?", type: "textarea", max: 1000, small: true },
       { id: "kvkk", type: "check", required: true, html: 'Kişisel verilerimin <a href="gizlilik.html" target="_blank" rel="noopener">KVKK Aydınlatma Metni</a> kapsamında başvurumun değerlendirilmesi amacıyla işlenmesini kabul ediyorum.' },
       { id: "kosullar", type: "check", required: true, html: '<a href="kosullar.html" target="_blank" rel="noopener">Kullanım ve Başvuru Koşulları</a>\'nı okudum, verdiğim bilgilerin doğru olduğunu beyan ederim.' }
