@@ -70,7 +70,9 @@ service cloud.firestore {
     // ---------- Başvurular ----------
     match /applications/{appId} {
       function ownId() { return signedIn() && appId in ['moderator_' + request.auth.uid, 'akas_' + request.auth.uid, 'delege_' + request.auth.uid, 'ekip_' + request.auth.uid]; }
-      function myDeptApp() { return (isKaptan() || can('basvuru')) && resource.data.dept == dept(); }
+      // Akademi başkanı/yetkilisi Delegasyon başvurularını da görür
+      function seeDepts() { return dept() == 'Akademi' ? ['Akademi', 'Delegasyon'] : [dept()]; }
+      function myDeptApp() { return (isKaptan() || can('basvuru')) && resource.data.dept in seeDepts(); }
       allow get: if ownId() || isGK() || myDeptApp();
       allow list: if isGK() || myDeptApp();
       allow create: if verified()

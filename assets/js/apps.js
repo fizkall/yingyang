@@ -20,13 +20,17 @@
 
   // Departman kaptanı / yetkilisi yalnızca kendi departmanının başvurularını görür
   function itemDept(i) { return i.dept || (i.type === "delege" ? "Delegasyon" : i.type === "ekip" ? "" : "Akademi"); }
-  function mine(items) { return ctx.dept ? items.filter(function (i) { return itemDept(i) === ctx.dept; }) : items; }
+  // Akademi başkanı/yetkilisi Delegasyon başvurularını da görür
+  function seeDepts() { return !ctx.dept ? null : ctx.dept === "Akademi" ? ["Akademi", "Delegasyon"] : [ctx.dept]; }
+  function sees(d) { var s = seeDepts(); return !s || s.indexOf(d) > -1; }
+  function mine(items) { return ctx.dept ? items.filter(function (i) { return sees(itemDept(i)); }) : items; }
 
   /* ---------------- Firebase ---------------- */
   function fbList() {
     var fs = F.fs;
     var col = fs.collection(F.db, "applications");
-    var q = ctx.dept ? fs.query(col, fs.where("dept", "==", ctx.dept)) : col;
+    var sd = seeDepts();
+    var q = !sd ? col : sd.length > 1 ? fs.query(col, fs.where("dept", "in", sd)) : fs.query(col, fs.where("dept", "==", sd[0]));
     return fs.getDocs(q).then(function (qs) {
       var out = [];
       qs.forEach(function (d) {
@@ -68,9 +72,9 @@
   function phoneDigits(p) { var d = String(p || "").replace(/\D/g, ""); if (d.indexOf("0") === 0) d = "9" + d; if (d.length === 10) d = "90" + d; return d; }
   function sectionKey(it) { return it.type === "akas" ? "akas" : it.type === "ekip" ? "e:" + it.dept : (it.type === "delege" ? "d:" : "m:") + it.committee; }
   function sections() {
-    var aka = !ctx.dept || ctx.dept === "Akademi", del = !ctx.dept || ctx.dept === "Delegasyon";
-    var teams = (C.teamDepartments || []).map(function (d) { return d.name; }).filter(function (n) { return !ctx.dept || ctx.dept === n; });
-    var list = [{ key: "all", title: "Tüm başvurular", sub: !ctx.dept ? "Akademi · Ekip · Delegasyon" : (aka ? "Moderatör + AKAS" : del ? "Delegeler" : ctx.dept + " ekibi"), group: "" }];
+    var aka = sees("Akademi"), del = sees("Delegasyon");
+    var teams = (C.teamDepartments || []).map(function (d) { return d.name; }).filter(function (n) { return sees(n); });
+    var list = [{ key: "all", title: "Tüm başvurular", sub: !ctx.dept ? "Akademi · Ekip · Delegasyon" : (aka && del ? "Moderatör · AKAS · Delegeler" : aka ? "Moderatör + AKAS" : del ? "Delegeler" : ctx.dept + " ekibi"), group: "" }];
     var seen = {};
     if (aka) {
       list.push({ key: "akas", title: "AKAS", sub: "Akademik asistan", group: "Akademi" });
