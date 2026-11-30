@@ -977,3 +977,4 @@ html.is-banned body>*:not(.ban-wall){visibility:hidden}
 .t-toast.on{opacity:1;transform:translate(-50%,0)}
 .t-story{display:block;width:62%;max-width:300px;margin:0 auto 14px;border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,.6)}
 .t-orn-grid{max-height:52svh;overflow:auto;padding:2px}
+.ban-out{margin-top:18px;min-width:200px}

@@ -326,8 +326,13 @@
       w.innerHTML = '<div class="ban-box"><div class="ban-ico" aria-hidden="true">⛔</div><h1>Site erişiminiz engellendi</h1>' +
         '<p>Bu hesabın Yin ve Yang Çalıştayı 2027 sitesine erişimi yönetim tarafından engellendi.</p>' +
         (reason && reason !== "1" ? '<p class="ban-why">Gerekçe: ' + esc(reason) + '</p>' : '') +
-        '<p class="ban-mail">Bir hata olduğunu düşünüyorsan <a href="mailto:' + esc((C.contact || {}).email || "yycal27@gmail.com") + '">' + esc((C.contact || {}).email || "yycal27@gmail.com") + '</a> adresine yaz.</p></div>';
-      document.body.appendChild(w); document.documentElement.classList.add("is-banned");
+        '<p class="ban-mail">Bir hata olduğunu düşünüyorsan <a href="mailto:' + esc((C.contact || {}).email || "yycal27@gmail.com") + '">' + esc((C.contact || {}).email || "yycal27@gmail.com") + '</a> adresine yaz.</p><button type="button" class="btn ban-out">Hesaptan çık</button></div>';
+      document.body.appendChild(w);
+      w.querySelector(".ban-out").onclick = function () {
+        var b = this; b.disabled = true; b.textContent = "Çıkış yapılıyor…";
+        function done() { try { localStorage.removeItem("yy-banned"); } catch (e) {} location.reload(); }
+        if (window.YYfb && window.YYfbReady) YYfb().then(function (F) { return F.au.signOut(F.auth); }).then(done, done); else done();
+      }; document.documentElement.classList.add("is-banned");
     },
     clear: function () { try { localStorage.removeItem("yy-banned"); } catch (e) {} var w = $(".ban-wall"); if (w) w.remove(); document.documentElement.classList.remove("is-banned"); }
   };
