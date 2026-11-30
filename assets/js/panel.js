@@ -599,11 +599,25 @@
         (pl ? " · " + esc(pl) : (r.role === "YETKILI" ? " · izin yok" : "")) + (r.task ? " · " + esc(r.task) : "") + '</small></div>' +
         (mine ? '<button class="a-link" data-redit="' + esc(r.id) + '">Düzenle</button><button class="a-link" data-rdel="' + esc(r.id) + '" aria-label="Kaldır">×</button>' : '') + '</li>';
     }
+    // Tek seçim: "Departman — Kaptan / Yetkili" (+ genel roller). Kaptan ve başvuru izni olan yetkili, kendi departmanının başvurularını görür.
+    function comboHtml() {
+      var o = function (role, d, label) { return '<option value="' + role + "|" + esc(d) + '">' + esc(label) + '</option>'; };
+      if (!gk) return o("YETKILI", myDept, myDept + " — Yetkili (ekip üyesi)");
+      var h = '<optgroup label="Genel">' + o("GK", "Genel Koordinasyon", "Genel Koordinasyon (her şeyi görür)") +
+        o("GUVENLIK", "Saha & Güvenlik", "Güvenlik görevlisi (giriş · telsiz)") + o("IKRAM", "İkram", "İkram personeli (su · yemek)") + '</optgroup>';
+      DEPTS.filter(function (d) { return d !== "Genel Koordinasyon"; }).forEach(function (d) {
+        var apps = deptPerms(d).indexOf("basvuru") > -1;
+        h += '<optgroup label="' + esc(d) + '">' + o("KAPTAN", d, d + " — Kaptan / başkan" + (apps ? " (tüm " + d + " başvuruları)" : "")) +
+          o("YETKILI", d, d + " — Yetkili / ekip üyesi" + (apps ? " (başvuruları görür)" : "")) + '</optgroup>';
+      });
+      return h;
+    }
     el.innerHTML = '<div class="p-h"><h1>Yetkiler</h1><p class="muted">' + (gk ? "Yetkililer Google hesabıyla giriş yapar. Rol ve departman e-posta adresine atanır. <b>Departman yetkilisi</b> yalnızca kendi departmanında, işaretlediğin bölümleri görür."
         : "<b>" + esc(myDept) + "</b> departmanına yetkili ekleyebilirsin. Yetkili, Google hesabıyla girer ve yalnızca işaretlediğin bölümleri görür.") + '</p></div>' +
       '<form id="y-form" class="p-form p-keep"><label>Google e-postası<input type="email" id="y-email" required placeholder="ad@gmail.com"></label>' +
-      '<label>Rol<select id="y-role"' + (gk ? "" : " disabled") + '>' + roleKeys.map(function (k) { return '<option value="' + k + '">' + esc(ROLE_NAMES[k]) + '</option>'; }).join("") + '</select></label>' +
-      '<label>Departman<select id="y-dept"' + (gk ? "" : " disabled") + '>' + deptList.map(function (d) { return '<option>' + esc(d) + '</option>'; }).join("") + '</select></label>' +
+      '<label class="full">Yetki<select id="y-combo">' + comboHtml() + '</select></label>' +
+      '<label hidden>Rol<select id="y-role">' + roleKeys.map(function (k) { return '<option value="' + k + '">' + esc(ROLE_NAMES[k]) + '</option>'; }).join("") + '</select></label>' +
+      '<label hidden>Departman<select id="y-dept">' + deptList.map(function (d) { return '<option>' + esc(d) + '</option>'; }).join("") + '</select></label>' +
       '<label>Ad Soyad<input id="y-name"></label>' +
       '<fieldset class="full y-perms" id="y-perms"><legend>Departman yetkilisinin görebileceği bölümler</legend><div id="y-perm-list"></div></fieldset>' +
       '<label class="full">Görev notu (dijital kimlikte görünür)<input id="y-task" placeholder="Ör. Ana kapı · 09:00–13:00"></label><button class="btn">Yetki ver / güncelle</button></form>' +
@@ -623,8 +637,11 @@
         return '<label class="y-chk"><input type="checkbox" value="' + p + '"' + (def.indexOf(p) > -1 ? " checked" : "") + '> ' + esc(PN[p] || p) + '</label>';
       }).join("");
     }
-    roleSel.onchange = function () { drawPerms(); }; deptSel.onchange = function () { drawPerms(); };
-    drawPerms();
+    var combo = $("#y-combo", el);
+    function fromCombo() { var v = combo.value.split("|"); roleSel.value = v[0]; deptSel.value = v[1]; }
+    function toCombo(r, d) { var v = r + "|" + d; if ([].some.call(combo.options, function (x) { return x.value === v; })) combo.value = v; }
+    combo.onchange = function () { fromCombo(); drawPerms(); };
+    fromCombo(); drawPerms();
     $("#y-form", el).onsubmit = function (e) {
       e.preventDefault(); var em = lower($("#y-email").value.trim());
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) { toast("Geçerli bir e-posta gir.", "err"); return; }
@@ -634,11 +651,11 @@
       var data = { role: roleSel.value, dept: deptSel.value, name: $("#y-name").value.trim(), task: $("#y-task").value.trim(), by: me.email, updatedAt: DB.now() };
       data.perms = data.role === "YETKILI" ? $$("#y-perm-list input:checked", el).map(function (c) { return c.value; }) : [];
       if (data.role === "YETKILI" && !data.perms.length) { toast("En az bir bölüm işaretle.", "err"); return; }
-      DB.set("roles", em, data, false).then(function () { toast("Yetki kaydedildi: " + em); e.target.reset(); roleSel.value = roleKeys[0]; drawPerms(); }).catch(fail);
+      DB.set("roles", em, data, false).then(function () { toast("Yetki kaydedildi: " + em); e.target.reset(); combo.selectedIndex = 0; fromCombo(); drawPerms(); }).catch(fail);
     };
     $$("[data-redit]", el).forEach(function (b) { b.onclick = function () {
       var r = D.roles.filter(function (x) { return x.id === b.getAttribute("data-redit"); })[0];
-      $("#y-email").value = r.id; roleSel.value = r.role; deptSel.value = r.dept || deptList[0]; $("#y-name").value = r.name || ""; $("#y-task").value = r.task || "";
+      $("#y-email").value = r.id; roleSel.value = r.role; deptSel.value = r.dept || deptList[0]; toCombo(r.role, r.dept || deptList[0]); $("#y-name").value = r.name || ""; $("#y-task").value = r.task || "";
       drawPerms(r.perms || []); $("#y-email").focus();
     }; });
     $$("[data-rdel]", el).forEach(function (b) { b.onclick = function () { if (window.confirm && !confirm("Yetki kaldırılsın mı?")) return; DB.del("roles", b.getAttribute("data-rdel")).catch(fail); }; });

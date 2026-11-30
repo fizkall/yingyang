@@ -18,6 +18,10 @@
   var CONSOLE = "https://console.firebase.google.com/project/" + (((A.firebase || {}).projectId) || "") + "/firestore/data/~2Fapplications";
   var root;
 
+  // Departman kaptanı / yetkilisi yalnızca kendi departmanının başvurularını görür
+  function itemDept(i) { return i.dept || (i.type === "delege" ? "Delegasyon" : i.type === "ekip" ? "" : "Akademi"); }
+  function mine(items) { return ctx.dept ? items.filter(function (i) { return itemDept(i) === ctx.dept; }) : items; }
+
   /* ---------------- Firebase ---------------- */
   function fbList() {
     var fs = F.fs;
@@ -41,7 +45,7 @@
     return fs.updateDoc(fs.doc(F.db, "applications", it.id), data);
   }
   function demoLoad() {
-    var saved = null; try { saved = JSON.parse(localStorage.getItem("yy-admin-demo-v3") || "null"); } catch (e) {}
+    var saved = null; try { saved = JSON.parse(localStorage.getItem("yy-admin-demo-v4") || "null"); } catch (e) {}
     var items = saved || sampleItems();
     try { // önizlemede gönderilen gerçek demo başvuruları da ekle
       JSON.parse(localStorage.getItem("yy-demo-submissions") || "[]").forEach(function (p) {
@@ -51,7 +55,7 @@
     } catch (e) {}
     return items;
   }
-  function demoSave() { try { localStorage.setItem("yy-admin-demo-v3", JSON.stringify(state.items)); } catch (e) {} }
+  function demoSave() { try { localStorage.setItem("yy-admin-demo-v4", JSON.stringify(state.items)); } catch (e) {} }
 
   /* ---------------- Yardımcılar ---------------- */
   function fmtDate(d) { var p = function (n) { return String(n).padStart(2, "0"); }; return p(d.getDate()) + "." + p(d.getMonth() + 1) + "." + d.getFullYear() + " " + p(d.getHours()) + ":" + p(d.getMinutes()) + ":00"; }
@@ -70,15 +74,15 @@
     var seen = {};
     if (aka) {
       list.push({ key: "akas", title: "AKAS", sub: "Akademik asistan", group: "Akademi" });
-      C.committees.forEach(function (c) { seen["m:" + c.name] = 1; list.push({ key: "m:" + c.name, title: c.name, sub: (c.crisis ? "Kriz · moderatör · " : "Moderatör · ") + c.duality.join(" · "), group: "Akademi" }); });
+      C.committees.forEach(function (c) { seen["m:" + c.name] = 1; list.push({ key: "m:" + c.name, title: c.name, sub: c.crisis ? "Kriz komitesi · moderatör" : "Moderatör", group: "Akademi" }); });
     }
     if (del) {
       list.push({ key: "type:delege", title: "Tüm delegeler", sub: "Delegasyon", group: "Delegasyon" });
-      C.committees.forEach(function (c) { seen["d:" + c.name] = 1; list.push({ key: "d:" + c.name, title: c.name, sub: (c.crisis ? "Kriz · delege · " : "Delege · ") + c.duality.join(" · "), group: "Delegasyon" }); });
+      C.committees.forEach(function (c) { seen["d:" + c.name] = 1; list.push({ key: "d:" + c.name, title: c.name, sub: c.crisis ? "Kriz komitesi · delege" : "Delege", group: "Delegasyon" }); });
     }
     if (teams.length) {
-      if (!ctx.dept) list.push({ key: "type:ekip", title: "Tüm ekip başvuruları", sub: "Organizasyon ekibi", group: "Ekip" });
-      teams.forEach(function (n) { var d = (C.teamDepartments || []).filter(function (x) { return x.name === n; })[0]; seen["e:" + n] = 1; list.push({ key: "e:" + n, title: n, sub: "Ekip · " + (d ? d.tag : ""), group: "Ekip" }); });
+      if (!ctx.dept) list.push({ key: "type:ekip", title: "Tüm ekip başvuruları", sub: "Tüm departmanlar", group: "Ekip" });
+      teams.forEach(function (n) { var d = (C.teamDepartments || []).filter(function (x) { return x.name === n; })[0]; seen["e:" + n] = 1; list.push({ key: "e:" + n, title: n, sub: "Ekip başvuruları", group: "Ekip" }); });
     }
     state.items.forEach(function (i) { var k = sectionKey(i); if (i.type === "ekip" && !seen[k]) { seen[k] = 1; list.push({ key: k, title: i.dept || "Departmansız", sub: "Ekip", group: "Ekip" }); } if (i.type !== "akas" && i.type !== "ekip" && !seen[k]) { seen[k] = 1; list.push({ key: k, title: i.committee || "Komitesiz", sub: i.type === "delege" ? "Delege" : "Moderatör", group: i.type === "delege" ? "Delegasyon" : "Akademi" }); } });
     return list;
@@ -90,9 +94,9 @@
   function loading() { root.innerHTML = '<div class="a-loading"><div class="loader-mark"></div><p class="muted">Başvurular yükleniyor…</p></div>'; }
   function load() {
     loading();
-    if (demo) { state.items = demoLoad(); route(); return; }
+    if (demo) { state.items = mine(demoLoad()); route(); return; }
     state.sheetUrl = ctx.isGK ? CONSOLE : "";
-    fbList().then(function (items) { state.items = items; route(); }).catch(function (e) {
+    fbList().then(function (items) { state.items = mine(items); route(); }).catch(function (e) {
       if (e && e.code === "permission-denied") { root.innerHTML = '<div class="a-empty"><p>Başvuruları görme yetkin yok.</p></div>'; return; }
       root.innerHTML = '<div class="a-login panel"><h1>Bağlantı hatası</h1><p class="muted">Başvurular yüklenemedi' + (e && e.code ? " (" + esc(e.code) + ")" : "") + '.</p><button class="btn" onclick="location.reload()">Tekrar dene</button></div>';
     });
