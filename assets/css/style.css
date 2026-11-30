@@ -885,3 +885,11 @@ a.dept:hover,a.dept:focus-visible{border-color:var(--red,#d91b14);transform:tran
 .aka-links{flex-wrap:wrap;gap:8px!important;margin-top:10px!important}
 .aka-links .btn{padding:7px 12px;font-size:.8rem;color:#fff}
 .aka-links .btn.ghost{color:var(--cream,#f3e6c8)}
+
+/* Yetkiler: departman + görev seçimi */
+.y-rolebox{display:flex;flex-direction:column;gap:8px}
+.y-lbl{font-size:.85rem;color:var(--mist)}
+.y-roles{display:flex;flex-wrap:wrap;gap:8px}
+.y-role{padding:10px 16px;border-radius:999px;border:1px solid var(--line-2);background:transparent;color:var(--cream,#f3e6c8);font:inherit;font-size:.9rem;cursor:pointer}
+.y-role.on{background:var(--cream,#f3e6c8);color:#111;border-color:transparent;font-weight:600}
+.y-hint{margin:0;font-size:.82rem}

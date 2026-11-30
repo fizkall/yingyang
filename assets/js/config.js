@@ -68,10 +68,10 @@ window.YY = {
   /* ---- Yetki yapısı ---- */
   roles: {
     GK: "Genel Koordinasyon",
-    KAPTAN: "Departman Kaptanı",
+    KAPTAN: "Departman Başkanı",
     GUVENLIK: "Güvenlik",
     IKRAM: "İkram Personeli",
-    YETKILI: "Departman Yetkilisi"
+    YETKILI: "Ekip Üyesi"
   },
   /* Departman yetkilisinin açabileceği paneller ve departmana göre varsayılanlar.
      Kaptan, kendi departmanına yalnızca kendi departmanının varsayılanları + "katilimci" iznini verebilir.
