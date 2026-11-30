@@ -11,7 +11,7 @@ Başvuru ve tanıtım sitesi, katılımcı dijital kimliği, 8 haneli Yin-Yang k
 | `fotograflar.html` | Katılımcı | Gün/oturum/komite/etiket filtresi + **cihazda yüz eşleştirme** (selfie hiçbir yere gitmez) |
 | `ekip.html` | Herkes | Başkanlar, departman kadroları, yaklaşan doğum günleri ve özel günler |
 | `panel.html` | Yetkili | Rol bazlı saha ve yönetim paneli (aşağıda) |
-| Menüde **Oyun** | Herkes | "Çok yakında" bildirimi |
+| `oyun/index.html` | Herkes | **Taiji** — tek dosyalık HTML5 Canvas oyunu (Bölüm 1 demo + Bölüm 2 açılışı); menüdeki **Oyun** bağlantısı buraya gider |
 
 ## Yetki yapısı (yalnızca Google ile giriş)
 | Rol | Görür / yapar |

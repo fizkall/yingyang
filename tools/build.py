@@ -66,7 +66,7 @@ def header(root="", active=""):
     {a("ekip-basvuru.html", "Ekibe katıl", "akademi")}
     {a("ekip.html", "Ekip", "ekip")}
     {a("fotograflar.html", "Fotoğraflar", "foto")}
-    <button type="button" class="nav-soon soon-open">Oyun</button>
+    <a href="{root}oyun/" data-track="nav_oyun">Oyun</a>
     <button type="button" class="nav-install install-open" hidden>📲 Uygulamayı yükle</button>
     <a class="btn sm ghost" href="{root}kimlik.html" data-track="nav_kimlik">Kimliğim</a>
     <a class="btn sm" href="{root}ekip-basvuru.html" data-track="nav_basvur">Başvur</a>
@@ -81,7 +81,7 @@ def footer(root=""):
       <p>Her karanlıkta bir nokta ışık, her ışıkta bir nokta karanlık.</p>
     </div>
     <nav aria-label="Keşfet"><h3>Keşfet</h3>
-      <a href="{root}index.html#tema">Tema</a><a href="{root}komiteler.html">Komiteler</a><a href="{root}ekip.html">Ekip & Takvim</a><a href="{root}fotograflar.html">Fotoğraflar</a><a href="#" class="soon-open">Oyun</a><a href="{root}index.html#sss">SSS</a><a href="{root}index.html#iletisim">İletişim</a>
+      <a href="{root}index.html#tema">Tema</a><a href="{root}komiteler.html">Komiteler</a><a href="{root}ekip.html">Ekip & Takvim</a><a href="{root}fotograflar.html">Fotoğraflar</a><a href="{root}oyun/">Oyun</a><a href="{root}index.html#sss">SSS</a><a href="{root}index.html#iletisim">İletişim</a>
     </nav>
     <nav aria-label="Başvurular"><h3>Başvurular</h3>
       <a href="{root}ekip-basvuru.html">Ekip başvurusu</a><a href="{root}delege.html" data-app-link="delege">Delege</a><a href="{root}kimlik.html">Dijital kimliğim</a>
