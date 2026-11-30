@@ -744,6 +744,42 @@
   };
 
   /* ---------- Ayarlar (GK) ---------- */
+  /* ---------- Sıfırlama (yalnızca GK) — Ayarlar sekmesinin altında ---------- */
+  var RESETS = [
+    { id: "inside", title: "İçeridekileri sıfırla", desc: "Herkes \"dışarıda\" sayılır; içeride sayısı 0 olur, ilk/son giriş saatleri silinir. Yeni gün başlarken kullan.", cols: ["presence"] },
+    { id: "entries", title: "Giriş/çıkış kayıtlarını sil", desc: "Kod okutma geçmişi (giriş logu) tamamen silinir.", cols: ["entries"] },
+    { id: "food", title: "Su & yemek kullanımını sıfırla", desc: "Herkesin kullandığı su/yemek hakkı 0'a döner, dağıtım sayaçları ve kayıtları silinir.", cols: ["usage", "dist", "stats"] },
+    { id: "checks", title: "Zarf/materyal ve oturum yoklamalarını sıfırla", desc: "Teslim edildi / katıldı işaretleri kaldırılır.", cols: ["checks"] },
+    { id: "radio", title: "Telsiz mesajlarını sil", desc: "Güvenlik telsiz geçmişi silinir.", cols: ["messages"] },
+    { id: "inc", title: "Saha bildirimlerini sil", desc: "Tüm saha bildirimleri (açık ve çözülmüş) silinir.", cols: ["incidents"] },
+    { id: "day", title: "Günü sıfırla (hepsi)", desc: "İçeridekiler, giriş kayıtları, su & yemek ve yoklamalar birlikte sıfırlanır. Katılımcılar, kodlar ve başvurular SİLİNMEZ.", cols: ["presence", "entries", "usage", "dist", "stats", "checks"], big: true }
+  ];
+  function resetHtml() {
+    return '<section class="p-reset" id="p-reset-sec"><h2 class="p-sub">Sıfırlama</h2><p class="muted">Bu işlemler geri alınamaz. Katılımcılar, kodlar, başvurular ve kayıtlılar hiçbirinde silinmez.</p>' +
+      '<div class="r-grid">' + RESETS.map(function (r) {
+        return '<div class="r-item' + (r.big ? " big" : "") + '"><div><b>' + esc(r.title) + '</b><p class="muted">' + esc(r.desc) + '</p></div><button type="button" class="btn sm r-btn" data-reset="' + r.id + '">Sıfırla</button></div>';
+      }).join("") + '</div></section>';
+  }
+  function bindResets(el) {
+    $$("[data-reset]", el).forEach(function (b) { b.onclick = function () {
+      var r = RESETS.filter(function (x) { return x.id === b.getAttribute("data-reset"); })[0];
+      var word = window.prompt(r.title + "\n\n" + r.desc + "\n\nOnaylamak için SIFIRLA yaz:", "");
+      if (word === null) return;
+      if (word.trim().toLocaleUpperCase("tr-TR") !== "SIFIRLA") { toast("İptal edildi (SIFIRLA yazılmadı).", "err"); return; }
+      b.disabled = true; b.textContent = "Siliniyor…";
+      var n = 0;
+      r.cols.reduce(function (p, c) { return p.then(function () { return DB.clear(c).then(function (k) { n += k || 0; }); }); }, Promise.resolve())
+        .then(function () {
+          if (r.cols.indexOf("presence") > -1) { D.presence = {}; }
+          if (r.cols.indexOf("usage") > -1) { D.usage = {}; D.distStats = {}; }
+          if (r.cols.indexOf("checks") > -1) { D.checks = {}; }
+          if (r.cols.indexOf("entries") > -1) { D.entries = []; }
+          toast(r.title + " tamam (" + n + " kayıt).");
+          render();
+        }).catch(function (e) { b.disabled = false; b.textContent = "Sıfırla"; fail(e); });
+    }; });
+  }
+
   VIEWS.ayar = function (el) {
     var s = settings || {}, apps = s.apps || {};
     var lines = function (arr, f) { return (arr || []).map(f).join("\n"); };
@@ -758,7 +794,7 @@
       '<label class="full">Fotoğraf günleri<textarea id="s-days" rows="2">' + esc(lines(s.photoDays, function (x) { return x; })) + '</textarea></label>' +
       '<label class="full">Özel günler (GG.AA | başlık)<textarea id="s-spec" rows="2" placeholder="10.11 | Atatürk\'ü Anma Günü">' + esc(lines(s.specialDays, function (x) { var m = String(x.date).split("-"); return m[1] + "." + m[0] + " | " + x.title; })) + '</textarea></label>' +
       '<label class="full">Gelen sayısına göre kurallar (sayı | ödül)<textarea id="s-rules" rows="3" placeholder="100 | 100. gelen katılımcıya sürpriz hediye">' + esc(lines(s.rules, function (x) { return x.at + " | " + x.text; })) + '</textarea></label>' +
-      '<button class="btn">Kaydet</button></form>';
+      '<button class="btn">Kaydet</button></form>' + resetHtml();
     function slug(t, i) { return lower(t).replace(/[^a-z0-9ğüşıöç]+/g, "-").replace(/^-|-$/g, "") || ("k" + i); }
     // Var olan kalemlerin kimliği korunur (yoksa yoklama/teslim kayıtları kopar)
     function keepIds(names, old) {
@@ -782,6 +818,7 @@
       };
       DB.set("settings", "event", data, false).then(function () { toast("Ayarlar kaydedildi."); }).catch(fail);
     };
+    bindResets(el);
   };
 
   /* ======================= GİRİŞ ======================= */

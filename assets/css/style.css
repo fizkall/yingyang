@@ -912,3 +912,13 @@ html.is-banned body>*:not(.ban-wall){visibility:hidden}
 .k-help{margin:4px 0 14px;font-size:.88rem}
 .k-help summary{cursor:pointer;color:var(--mist)}
 .k-help code{font-size:.8rem;background:rgba(255,255,255,.06);padding:2px 5px;border-radius:5px;word-break:break-all}
+
+/* Panel: sıfırlama */
+.p-reset{margin-top:36px;padding-top:8px;border-top:1px solid var(--line)}
+.r-grid{display:grid;gap:10px;margin-top:12px}
+.r-item{display:flex;align-items:center;gap:14px;justify-content:space-between;padding:14px 16px;border:1px solid var(--line);border-radius:14px}
+.r-item b{display:block;margin-bottom:2px}
+.r-item p{margin:0;font-size:.84rem}
+.r-item .r-btn{flex:none;background:#2a0907;border:1px solid #d91b14;color:#ffb4ae}
+.r-item.big{border-color:rgba(217,27,20,.6);background:rgba(217,27,20,.06)}
+.r-item.big .r-btn{background:#d91b14;color:#fff}

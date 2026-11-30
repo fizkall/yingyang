@@ -53,7 +53,19 @@
       add: function (col, data) { var ref = fs.doc(fs.collection(db, col)); YYpending.track(fs.setDoc(ref, conv(data))).catch(function () {}); return Promise.resolve(ref.id); },
       addWait: function (col, data) { var ref = fs.doc(fs.collection(db, col)); return YYpending.track(fs.setDoc(ref, conv(data))).then(function () { return ref.id; }); },
       update: function (col, id, data) { return YYpending.track(fs.updateDoc(fs.doc(db, col, id), conv(data))); },
-      del: function (col, id) { return YYpending.track(fs.deleteDoc(fs.doc(db, col, id))); }
+      del: function (col, id) { return YYpending.track(fs.deleteDoc(fs.doc(db, col, id))); },
+      // Koleksiyondaki tüm belgeleri siler (400'lük gruplar halinde). Silinen sayıyı döndürür.
+      clear: function (col) {
+        var total = 0;
+        function round() {
+          return fs.getDocs(fs.query(fs.collection(db, col), fs.limit(400))).then(function (snap) {
+            if (snap.empty) return total;
+            var b = fs.writeBatch(db); snap.forEach(function (d) { b.delete(d.ref); }); total += snap.size;
+            return b.commit().then(snap.size < 400 ? function () { return total; } : round);
+          });
+        }
+        return round();
+      }
     };
   }
 
@@ -97,6 +109,7 @@
       addWait: function (c, d) { return this.add(c, d); },
       update: function (c, id, d) { if (!col(c)[id]) return Promise.reject({ code: "not-found" }); col(c)[id] = deepMerge(col(c)[id], resolve(col(c)[id], d)); notify(c); return Promise.resolve(); },
       del: function (c, id) { delete col(c)[id]; notify(c); return Promise.resolve(); },
+      clear: function (c) { var n = Object.keys(col(c)).length; Object.keys(col(c)).forEach(function (k) { delete col(c)[k]; }); notify(c); return Promise.resolve(n); },
       reset: function () { try { localStorage.removeItem(KEY); } catch (e) {} }
     };
   }
