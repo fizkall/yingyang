@@ -67,12 +67,12 @@ canvas{width:100%;height:100%;display:block}
 <h1>TAIJI</h1>
 <p class="tag">Zıtlar birbirini yok etmez, tamamlar.</p>
 <p class="sub" id="pSub"></p>
-<div class="cta"><button id="contBtn" style="display:none"></button><button id="playNow">▶ Oyna</button><a id="wipe" href="#" style="display:none">Kaydı sil</a><span id="pHint">2 bölüm oynanabilir · yaklaşık 9 dakika · telefonda yatay oynanır</span></div>
+<div class="cta"><button id="contBtn" style="display:none"></button><button id="playNow">▶ Oyna</button><a id="wipe" href="#" style="display:none">Kaydı sil</a><span id="pHint">3 bölüm oynanabilir · yaklaşık 15 dakika · telefonda yatay oynanır</span></div>
 <h2>Oyun hakkında</h2>
 <p class="about">Taiji, Yin ve Yang Çalıştayı '27 için hazırlanan kısa ve felsefi bir bulmaca-platform oyunu. Evrenin ilk anında doğan iki kıvılcım, gece vakti Antik Çin'in sisli dağlarına iner ve insan suretine bürünür. Sen ışığın tarafı Yang'sın; gölgenin prensesi Yin'in peşindesin. Işığın bir yolu açarken bir başkasını kapatır. Zıtların birbirini yok etmediğini, tamamladığını keşfedeceksin.</p>
 <div class="facts">
 <div><small>TÜR</small>Bulmaca-platform</div>
-<div><small>SÜRE</small>Bölüm 1–2 ≈ 9 dk · 8 bölümlük tam oyun ≈ 40 dk</div>
+<div><small>SÜRE</small>Bölüm 1–3 ≈ 15 dk · 8 bölümlük tam oyun ≈ 40 dk</div>
 <div><small>PLATFORM</small>Bilgisayar ve telefon tarayıcısı, kurulum yok</div>
 <div><small>KAYIT</small>Otomatik, bu cihazda saklanır</div>
 <div><small>ANLATIM</small>Metinsiz; ışık, gölge ve müzikle</div>
@@ -80,15 +80,16 @@ canvas{width:100%;height:100%;display:block}
 <h2>Kontroller</h2>
 <div class="grid ctl">
 <div class="card"><h3>Bilgisayar</h3><table>
-<tr><td>← → · A D</td><td>Yürü</td></tr><tr><td>W · ↑ · Boşluk</td><td>Zıpla</td></tr><tr><td>Shift (basılı)</td><td>Parla: ışık büyür, mürekkep silinir</td></tr><tr><td>S · ↓ (basılı)</td><td>Kısıl: ışık söner, mürekkep belirir</td></tr><tr><td>R</td><td>Son kontrol noktasına dön</td></tr><tr><td>Esc</td><td>Menü ve kayıt</td></tr></table></div>
+<tr><td>← → · A D</td><td>Yürü</td></tr><tr><td>W · ↑ · Boşluk</td><td>Zıpla</td></tr><tr><td>Shift (basılı)</td><td>Parla: ışık büyür, mürekkep silinir</td></tr><tr><td>S · ↓ (basılı)</td><td>Kısıl: ışık söner, mürekkep belirir</td></tr><tr><td>E</td><td>Feneri al / bırak</td></tr><tr><td>S basılı + duvar</td><td>Mürekkep bambuya tutun, zıplayarak sıçra</td></tr><tr><td>S basılı (havada)</td><td>Cüppenle süzül</td></tr><tr><td>R</td><td>Son kontrol noktasına dön</td></tr><tr><td>Esc</td><td>Menü ve kayıt</td></tr></table></div>
 <div class="card"><h3>Telefon</h3><table>
-<tr><td>◀ ▶</td><td>Yürü</td></tr><tr><td>⤒</td><td>Zıpla</td></tr><tr><td>☀ (basılı tut)</td><td>Parla</td></tr><tr><td>☾ (bir kez dokun)</td><td>Işık 3,5 saniye kısılır</td></tr><tr><td>☰</td><td>Menü ve kayıt</td></tr><tr><td colspan="2">Oynarken telefonu yan çevir.</td></tr></table></div>
+<tr><td>◀ ▶</td><td>Yürü</td></tr><tr><td>⤒</td><td>Zıpla</td></tr><tr><td>☀ (basılı tut)</td><td>Parla</td></tr><tr><td>☾ dokun</td><td>Işık 3,5 saniye kısılır</td></tr><tr><td>☾ basılı tut</td><td>Kısık kalır: bambuya tutun, havada süzül</td></tr><tr><td>⊙</td><td>Feneri al / bırak</td></tr><tr><td>☰</td><td>Menü ve kayıt</td></tr><tr><td colspan="2">Oynarken telefonu yan çevir.</td></tr></table></div>
 </div>
 <h2>Bölümler</h2>
 <div class="grid">
 <div class="card go" data-go="1"><canvas id="pC1" width="960" height="540"></canvas><b><span class="sl">一</span>Başlangıç<span class="st play">▶ Oyna</span></b><p>Kozmik boşlukta iki kıvılcım: ışık köprüleri, mürekkep basamakları ve ilk çekim.</p></div>
 <div class="card go" data-go="2"><canvas id="pC2" width="960" height="540"></canvas><b><span class="sl">二</span>İniş<span class="st play">▶ Oyna</span></b><p>Gece vakti Antik Çin: bulut saati, çamın gölgesi, nefes alan adımlar ve ilk yanılsama.</p></div>
-<div class="card"><canvas id="pC3" width="960" height="540"></canvas><b><span class="sl">三</span>Bölüm 3–8<span class="st soon">Yakında</span></b><p>Rüzgar, İvme, Yansıma, Kırılma, Denge ve Bir: bambu kayalıkları, fener kancaları, ayna gölleri ve sonsuz avlu.</p></div>
+<div class="card go" data-go="3"><canvas id="pC4" width="960" height="540"></canvas><b><span class="sl">三</span>Rüzgar<span class="st play">▶ Oyna</span></b><p>Bambu kayalıkları: mürekkep bambulara tutun, cüppenle süzül, rüzgârla Yin'i savur.</p></div>
+<div class="card"><canvas id="pC3" width="960" height="540"></canvas><b><span class="sl">四</span>Bölüm 4–8<span class="st soon">Yakında</span></b><p>İvme, Yansıma, Kırılma, Denge ve Bir: fener kancaları, ayna gölleri, kristal mağaralar ve sonsuz avlu.</p></div>
 </div>
 <h2>Karakterler</h2>
 <div class="grid roster">
@@ -132,7 +133,8 @@ addEventListener('keydown',e=>{audioInit();const k=KM[e.code];if(k){if(k=='J'&&!
 addEventListener('keyup',e=>{const k=KM[e.code];if(k)keys[k]=0});
 let dimT=0;const DIM=3.5;const dimOn=()=>keys.D||dimT>0;
 $('kE').addEventListener('pointerdown',e=>{e.preventDefault();audioInit();lanternPressed=1});
-$('kD').addEventListener('pointerdown',e=>{e.preventDefault();audioInit();dimT=dimT>0?0:DIM;pluck(dimT>0?165:247.5,.1,1.2)});
+let dimDownAt=0,dimCancel=false;$('kD').addEventListener('pointerdown',e=>{e.preventDefault();audioInit();dimDownAt=performance.now();dimCancel=dimT>0;dimT=0;keys.D=1;$('kD').classList.add('on')});
+const dimUp=e=>{e.preventDefault();if(!keys.D)return;keys.D=0;$('kD').classList.remove('on');if(performance.now()-dimDownAt<250&&!dimCancel){dimT=DIM;pluck(165,.1,1.2)}};['pointerup','pointercancel','pointerleave'].forEach(ev=>$('kD').addEventListener(ev,dimUp));
 for(const[id,k]of[['kL','L'],['kR','R'],['kJ','J'],['kS','S']]){const b=$(id);const on=e=>{e.preventDefault();audioInit();if(k=='J'&&!keys.J)jumpPressed=.12;keys[k]=1;b.classList.add('on')};const off=e=>{e.preventDefault();keys[k]=0;b.classList.remove('on')};b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);b.addEventListener('pointerleave',off)}
 let tapPos=null;cv.addEventListener('pointerdown',e=>{audioInit();const r=cv.getBoundingClientRect();tapPos=[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]});
 
@@ -236,7 +238,7 @@ function distRect(px,py,p){const dx=Math.max(p.x-px,0,px-(p.x+p.w)),dy=Math.max(
 function overlapYang(p){return yang.x+10>p.x&&yang.x-10<p.x+p.w&&yang.y+10>p.y&&yang.y-10<p.y+p.h}
 function lit(p){if(distRect(yang.x,yang.y,p)>=yang.R)return false;if(yin.vis>.5&&distRect(yin.x,yin.y,p)<76)return false;return true}
 function updateSolids(now){for(const p of PL){let s=p.t=='solid'?true:p.t=='light'?lit(p):!lit(p);if(s&&p.t!='solid'&&overlapYang(p))s=false;if(s&&!p.sol&&p.t!='solid'&&Math.abs(p.x+p.w/2-yang.x)<260)softNote(now);p.sol=s}}
-function respawn(){if(state=='ch2'){respawn2();return}if(state!='ch1')return;const c=CPS[cp];yang.x=c.x;yang.y=c.y;yang.vx=yang.vy=0;deadT=0;yin.x=c.x+260;yin.vis=1;yin.diss=0;pluck(165,.15,2)}
+function respawn(){if(state=='ch2'){respawn2();return}if(state=='ch3'){respawn3();return}if(state!='ch1')return;const c=CPS[cp];yang.x=c.x;yang.y=c.y;yang.vx=yang.vy=0;deadT=0;yin.x=c.x+260;yin.vis=1;yin.diss=0;pluck(165,.15,2)}
 function stepYang(dt,now){const want=keys.S?230:dimOn()?0:120;yang.R=lerp(yang.R,want,Math.min(1,dt*(want<yang.R?16:7)));
 const dir=(keys.R?1:0)-(keys.L?1:0);if(dir)yang.face=dir;yang.vx+=(dir*230-yang.vx)*Math.min(1,dt*(yang.gr?14:9));
 yang.vy+=1500*dt;if(!keys.J&&yang.vy<-150)yang.vy+=1700*dt;yang.vy=Math.min(yang.vy,900);
@@ -296,7 +298,8 @@ const PL2=[
 PL2.forEach((p,i)=>{p.vis=p.t=='stone'?1:0;p.sol=p.t=='stone';const R=rng(i*131+7);p.blobs=[];if(p.t=='ink'||p.t=='shade'){const n=Math.max(3,p.w/14|0);for(let k=0;k<n;k++)p.blobs.push([p.x+(k+.5)*p.w/n+(R()-.5)*4,p.y+p.h*.5+(R()-.5)*3,p.w/n*.75+R()*4,p.h*.5+R()*2,(R()-.5)*.3,R()])}});
 const CP2=[{x:60,y:460},{x:1140,y:200},{x:2080,y:200},{x:3010,y:200}];
 const YP2=[[-400,460],[420,460],[452,412],[664,330],[780,330],[1100,200],[4420,200]];
-function yinPath2(px){for(let i=0;i<YP2.length-1;i++){const a=YP2[i],b=YP2[i+1];if(px<=b[0]){const u=clamp((px-a[0])/(b[0]-a[0]),0,1);return lerp(a[1],b[1],u)}}return 200}
+let LVL=PL2,LCP=CP2,LYP=YP2,curCh=2;
+function yinPath2(px){for(let i=0;i<LYP.length-1;i++){const a=LYP[i],b=LYP[i+1];if(px<=b[0]){const u=clamp((px-a[0])/(b[0]-a[0]),0,1);return lerp(a[1],b[1],u)}}return 200}
 const P={x:60,y:460,vx:0,vy:0,gr:false,coy:0,R:120,face:1,still:0};
 const Y2={x:340,y:460,vis:1,diss:0,mv:false,face:1};
 const lant={x:LANT0.x,y:LANT0.y,held:false};
@@ -308,27 +311,32 @@ function haloLit(p){return distRect(P.x,P.y-40,p)<P.R}
 function lanternPos(){return lant.held?{x:P.x+10*P.face,y:P.y-30}:{x:lant.x,y:lant.y-22}}
 function segX(ax,ay,bx,by,X,y0,y1){if((ax-X)*(bx-X)>0||ax==bx)return false;const y=ay+(by-ay)*(X-ax)/(bx-ax);return y>=y0&&y<=y1}
 function shadowed(p){const L=lanternPos(),cx=p.x+p.w/2,cy=p.y+3;if(Math.hypot(cx-L.x,cy-L.y)>820)return false;return segX(L.x,L.y,cx,cy,TRUNK.x,TRUNK.y0,TRUNK.y1)}
-function updateSolids2(now){for(const p of PL2){let s;if(p.t=='stone')s=true;else if(p.t=='moon')s=moonOn;else if(p.t=='light')s=haloLit(p);else if(p.t=='ink')s=!haloLit(p);else s=shadowed(p);
+function updateSolids2(now){for(const p of LVL){let s;if(p.t=='stone')s=true;else if(p.t=='moon')s=moonOn;else if(p.t=='light')s=haloLit(p);else if(p.t=='ink'||p.t=='inkwall')s=!haloLit(p);else if(p.t=='bridge')s=R33.st=='solved';else s=shadowed(p);
 if(s&&!p.sol&&p.t!='stone'&&Math.abs(p.x+p.w/2-P.x)<300)softNote(now);p.sol=s}}
 function ensureCh2Obj(){if(!ch2)ch2={yx:330,ix:900,mv:false,face:1,vx:0,jy:0,jv:0,revealT:0,fled:true,inks:[],motes:[]}}
-function startCh2Level(i){ensureCh2Obj();cp2=clamp(i|0,0,CP2.length-1);const c=CP2[cp2];Object.assign(P,{x:c.x,y:c.y,vx:0,vy:0,gr:true,R:120,face:1,still:0});Object.assign(Y2,{x:c.x+280,y:yinPath2(c.x+280),vis:1,diss:0});
+function startCh2Level(i){ensureCh2Obj();curCh=2;LVL=PL2;LCP=CP2;LYP=YP2;cp2=clamp(i|0,0,LCP.length-1);const c=LCP[cp2];Object.assign(P,{x:c.x,y:c.y,vx:0,vy:0,gr:true,R:120,face:1,still:0});Object.assign(Y2,{x:c.x+280,y:yinPath2(c.x+280),vis:1,diss:0});
 lant.held=false;lant.x=LANT0.x;lant.y=LANT0.y;R4.st='idle';R4.copies=[];R4.smoke=[];R4.winT=0;camX=P.x-380;camY=clamp(P.y-330,-150,140);motes.length=drips.length=0;droneOn();ch2T=0;
 writeSave({pick,stage:'ch2',cp2});setState('ch2')}
-function respawn2(){if(state!='ch2')return;const c=CP2[cp2];Object.assign(P,{x:c.x,y:c.y,vx:0,vy:0});deadT=0;if(cp2<=1&&!lant.held&&lant.x>1700){lant.x=LANT0.x;lant.y=LANT0.y}if(lant.held&&cp2<2){}Y2.x=c.x+280;Y2.vis=1;Y2.diss=0;if(R4.st!='idle'&&R4.st!='win'){R4.st='chase';R4.copies=[];Y2.x=3950}pluck(165,.15,2)}
-function groundBelow(){let best=null;for(const p of PL2){if(p.t!='stone')continue;if(P.x>p.x&&P.x<p.x+p.w&&Math.abs(P.y-p.y)<2)best=p}return best}
+function respawn2(){if(state!='ch2')return;const c=LCP[cp2];Object.assign(P,{x:c.x,y:c.y,vx:0,vy:0});deadT=0;if(cp2<=1&&!lant.held&&lant.x>1700){lant.x=LANT0.x;lant.y=LANT0.y}if(lant.held&&cp2<2){}Y2.x=c.x+280;Y2.vis=1;Y2.diss=0;if(R4.st!='idle'&&R4.st!='win'){R4.st='chase';R4.copies=[];Y2.x=3950}pluck(165,.15,2)}
+function groundBelow(){let best=null;for(const p of LVL){if(p.t!='stone')continue;if(P.x>p.x&&P.x<p.x+p.w&&Math.abs(P.y-p.y)<2)best=p}return best}
 function stepP(dt,now){const want=keys.S?230:dimOn()?0:120;P.R=lerp(P.R,want,Math.min(1,dt*(want<P.R?16:7)));
-const dir=(keys.R?1:0)-(keys.L?1:0);if(dir)P.face=dir;P.vx+=(dir*210-P.vx)*Math.min(1,dt*(P.gr?14:9));
+P.lock=Math.max(0,(P.lock||0)-dt);const dir=P.lock>0?0:(keys.R?1:0)-(keys.L?1:0);if(dir)P.face=dir;if(P.lock<=0)P.vx+=(dir*210-P.vx)*Math.min(1,dt*(P.gr?14:9));
 P.vy+=1500*dt;if(!keys.J&&P.vy<-150)P.vy+=1700*dt;P.vy=Math.min(P.vy,900);
+if(jumpPressed>0&&!P.gr&&P.coy<=0&&P.wall&&dimOn()){P.vy=-640;P.vx=-P.wall*290;P.face=-P.wall;P.lock=.2;P.wall=0;jumpPressed=0;pluck(NOTES[4+(Math.random()*4|0)],.08,1)}
 if(jumpPressed>0&&(P.gr||P.coy>0)){P.vy=-620;P.gr=false;P.coy=0;jumpPressed=0;pluck(NOTES[3+(Math.random()*4|0)],.08,1)}
-P.x+=P.vx*dt;for(const p of PL2){if(!p.sol||p.t!='stone'||p.thin)continue;if(boxHit(p)){if(P.gr&&p.y>=P.y-10&&p.y<=P.y){P.y=p.y;continue}if(P.vx>0)P.x=p.x-9;else if(P.vx<0)P.x=p.x+p.w+9;P.vx=0}}
-const prevY=P.y;P.gr=false;P.y+=P.vy*dt;for(const p of PL2){if(!p.sol)continue;const oneWay=p.t!='stone'||p.thin;if(!boxHit(p))continue;
+P.x+=P.vx*dt;P.wall=0;for(const p of LVL){if(!p.sol||(p.t!='stone'&&p.t!='inkwall')||p.thin)continue;if(boxHit(p)){if(p.t=='inkwall'&&!P.gr)P.wall=P.vx>0?1:-1;if(P.gr&&p.y>=P.y-10&&p.y<=P.y){P.y=p.y;continue}if(P.vx>0)P.x=p.x-9;else if(P.vx<0)P.x=p.x+p.w+9;P.vx=0}}
+const prevY=P.y;P.gr=false;P.y+=P.vy*dt;for(const p of LVL){if(!p.sol)continue;const oneWay=(p.t!='stone'&&p.t!='inkwall')||p.thin;if(!boxHit(p))continue;
 if(oneWay){if(P.vy>=0&&prevY<=p.y+1){P.y=p.y;P.gr=true;P.vy=0}continue}
 if(P.vy>0){P.y=p.y;P.gr=true}else P.y=p.y+p.h+60;P.vy=0}
 P.coy=P.gr?.1:Math.max(0,P.coy-dt);
-if(P.gr){for(let i=CP2.length-1;i>cp2;i--){if(P.x>CP2[i].x){cp2=i;writeSave({stage:'ch2',cp2:i});pluck(NOTES[7],.1,2);break}}}
+if(!P.gr&&!P.wall){for(const p of LVL){if(p.t=='inkwall'&&p.sol&&P.y>p.y&&P.y-60<p.y+p.h){if(Math.abs(P.x+9-p.x)<1.6)P.wall=1;else if(Math.abs(P.x-9-(p.x+p.w))<1.6)P.wall=-1}}}
+if(P.wall&&!P.gr&&dimOn()&&P.vy>70)P.vy=70;
+if(curCh==3&&!P.gr&&!P.wall&&dimOn()){const u=UPD3.find(u=>P.x>u.x&&P.x<u.x+u.w&&P.y<u.y1&&P.y>u.y0);if(u){P.vy-=1500*dt;P.vy+=((P.y<u.y0+40?0:-230)-P.vy)*Math.min(1,dt*6)}else if(P.vy>75)P.vy=75}
+if(curCh==3){for(const k of SPK3){if(P.x+7>k.x&&P.x-7<k.x+k.w&&P.y>k.y+4&&P.y-56<k.y+k.h){P.y=1000;break}}}
+if(P.gr){for(let i=LCP.length-1;i>cp2;i--){if(P.x>LCP[i].x){cp2=i;writeSave({stage:curCh==3?'ch3':'ch2',cp2:i});pluck(NOTES[7],.1,2);break}}}
 if(lanternPressed){lanternPressed=0;const L=lanternPos();if(lant.held){const g=groundBelow();if(g&&P.gr){lant.held=false;lant.x=P.x+14*P.face;lant.y=P.y;pluck(196,.12,1.5)}}else if(Math.abs(P.x-lant.x)<46&&Math.abs(P.y-lant.y)<30){lant.held=true;pluck(294,.12,1.5)}}
 P.still=(Math.abs(P.vx)<12&&P.gr)?P.still+dt:0;
-if(P.y>900){deadT+=dt;if(deadT>.45)respawn2()}}
+if(P.y>900){deadT+=dt;if(deadT>.45){if(curCh==3)respawn3();else respawn2()}}}
 function stepY2(dt){
 if(P.x>3020&&R4.st=='idle'){R4.st='chase';Y2.x=Math.max(Y2.x,3950);Y2.vis=1;Y2.diss=0}
 if(R4.st=='idle'){const bound=3460;if(Y2.diss>0){Y2.diss-=dt;if(Y2.diss<=0){Y2.x=clamp(P.x+280,-200,bound);Y2.vis=0}}
@@ -376,15 +384,15 @@ x.save();x.translate(-camX,-camY);
 drawPine(TRUNK.x,200,175,'#0a1416');
 const L=lanternPos();if(L.x<TRUNK.x-2&&Math.abs(L.x-TRUNK.x)<820){const ext=(py)=>{const k=(2200-L.x)/(TRUNK.x-L.x);return[L.x+(TRUNK.x-L.x)*k,L.y+(py-L.y)*k]};const a=ext(TRUNK.y0),b=ext(TRUNK.y1);x.save();x.beginPath();x.rect(TRUNK.x,130,640,130);x.clip();const gg=x.createLinearGradient(0,130,0,260);gg.addColorStop(0,'rgba(0,0,0,0)');gg.addColorStop(1,'rgba(0,0,0,.42)');x.fillStyle=gg;x.beginPath();x.moveTo(TRUNK.x,TRUNK.y0);x.lineTo(a[0],a[1]);x.lineTo(b[0],b[1]);x.lineTo(TRUNK.x,TRUNK.y1);x.fill();x.restore()}
 if(!lant.held&&lant.x>=TRUNK.x){x.strokeStyle=`rgba(255,206,130,${.25+.15*Math.sin(t*3)})`;x.lineWidth=1.2;x.beginPath();x.ellipse(1530,201,22,4,0,0,7);x.stroke()}
-for(const p of PL2){if(p.t=='stone')drawStone(p)}
-for(const p of PL2){if(p.t!='stone')drawPlat2(p,t)}
+for(const p of LVL){if(p.t=='stone')drawStone(p)}
+for(const p of LVL){if(p.t!='stone')drawPlat2(p,t)}
 const open=R4.st=='win'||state=='ch2end';const rc=R4.copies.find(c=>c.real);drawDoor(3720,112,open&&rc&&rc.tx==3720,Math.min(1,R4.winT));drawDoor(4200,112,open&&rc&&rc.tx==4200,Math.min(1,R4.winT));
 if(!lant.held)drawLantern(lant.x,lant.y,true);
 if(R4.st=='idle'||R4.st=='chase'){if(Y2.vis>.02){x.save();x.globalAlpha=Y2.vis;hero('yin',Y2.x,Y2.y,GS,t+.4,Y2.mv,Y2.face);x.restore();if(Math.random()<.35*Y2.vis)drips.push({x:Y2.x-8*Y2.face+(Math.random()-.5)*8,y:Y2.y-4,vx:0,vy:10,l:1})}}
 for(const c of R4.copies){if(c.gone)continue;let al=1;if(c.win){al=clamp(1-R4.winT/1.4,0,1)}x.save();x.globalAlpha=al;hero('yin',c.x,c.y,GS,t+.4,c.mv,c.face);x.restore();if(c.real&&Math.random()<.4*al)drips.push({x:c.x-8*c.face+(Math.random()-.5)*8,y:c.y-4,vx:0,vy:10,l:1})}
 for(const s of R4.smoke){s.x+=s.vx*dt;s.y+=s.vy*dt;s.l-=dt*.9;if(s.l>0){x.fillStyle=`rgba(200,215,212,${.22*s.l})`;E(x,s.x,s.y,6+(1-s.l)*10,6+(1-s.l)*10)}}R4.smoke=R4.smoke.filter(s=>s.l>0);
 halo2(P.x,P.y-40,Math.max(4,P.R),.022);
-x.save();x.beginPath();x.arc(P.x,P.y-40,Math.max(1,P.R),0,7);x.clip();for(const p of PL2){if(p.t=='stone'&&!p.thin&&Math.abs(p.x+p.w/2-P.x)<p.w/2+P.R){x.strokeStyle='rgba(225,245,238,.5)';x.lineWidth=1.4;x.beginPath();for(let k=0;k<p.w;k+=18){x.moveTo(p.x+k,p.y+2);x.arc(p.x+k+9,p.y+2,9,Math.PI,0)}x.stroke()}}x.restore();
+x.save();x.beginPath();x.arc(P.x,P.y-40,Math.max(1,P.R),0,7);x.clip();for(const p of LVL){if(p.t=='stone'&&!p.thin&&Math.abs(p.x+p.w/2-P.x)<p.w/2+P.R){x.strokeStyle='rgba(225,245,238,.5)';x.lineWidth=1.4;x.beginPath();for(let k=0;k<p.w;k+=18){x.moveTo(p.x+k,p.y+2);x.arc(p.x+k+9,p.y+2,9,Math.PI,0)}x.stroke()}}x.restore();
 if(Math.random()<.5)motes.push({x:P.x+(Math.random()-.5)*16,y:P.y-8,vx:(Math.random()-.5)*20-P.vx*.1,vy:-12-Math.random()*16,l:1});
 hero(pick,P.x,P.y,GS,t,Math.abs(P.vx)>15||!P.gr,P.face);
 if(lant.held)drawLantern(P.x+12*P.face,P.y-6,true);
@@ -395,7 +403,90 @@ if(deadT>0){x.fillStyle=`rgba(0,0,0,${clamp(deadT*2.2,0,1)})`;x.fillRect(0,0,CW,
 const ia=state=='ch2'?clamp(Math.min(sT*2,(2.6-sT)*1.5),0,1):0;if(ia>0&&cp2==0){seal(CW/2,CH/2-40,1.6,'二',ia);label('İniş · Çam Ormanı',CW/2,CH/2+20,20,ia*.85)}
 seal(36,36,.8,'二',.85);
 if(state=='ch2end'){const a=clamp((R4.winT-1.2)/1,0,1);if(a>0){x.fillStyle=`rgba(5,8,13,${.5*a})`;x.fillRect(0,0,CW,CH);seal(CW/2,CH/2-30,1.8,'二',a);label('İniş tamamlandı',CW/2,CH/2+36,24,a)}
-if(R4.winT>3.6){writeSave({pick,stage:'ch2done'});setState('end')}}}
+if(R4.winT>3.6){writeSave({pick,stage:'ch2done'});startCh3Level(0)}}}
+
+/* ---------------- CHAPTER 3: BAMBU KAYALIKLARI VE RÜZGAR ---------------- */
+const PL3=[
+{x:-300,y:460,w:1008,h:500,t:'stone'},
+{x:560,y:150,w:18,h:310,t:'inkwall'},{x:690,y:160,w:18,h:300,t:'inkwall'},
+{x:708,y:130,w:500,h:800,t:'stone'},
+{x:1940,y:270,w:60,h:800,t:'stone'},{x:2000,y:200,w:520,h:800,t:'stone'},
+{x:2520,y:200,w:640,h:14,t:'bridge'},
+{x:3160,y:200,w:260,h:800,t:'stone'},
+{x:3420,y:-40,w:18,h:480,t:'inkwall'},{x:3530,y:-40,w:18,h:480,t:'inkwall'},
+{x:3566,y:-86,w:84,h:14,t:'light'},
+{x:3800,y:-20,w:900,h:1000,t:'stone'}
+];
+PL3.forEach((p,i)=>{p.vis=p.t=='stone'?1:0;p.sol=p.t=='stone';const R=rng(i*173+11);p.blobs=[];p.nodes=[];if(p.t=='inkwall')for(let k=p.y+20;k<p.y+p.h;k+=36+R()*18)p.nodes.push(k)});
+const CP3=[{x:60,y:460},{x:740,y:130},{x:2030,y:200},{x:3180,y:200}];
+const YP3=[[-400,460],[530,460],[640,130],[1208,130],[1330,120],[2000,200],[3160,200],[3420,200],[3500,-70],[3700,-110],[3820,-20],[4700,-20]];
+const SPK3=[{x:1208,y:470,w:732,h:40},{x:2520,y:440,w:600,h:40},{x:3438,y:440,w:92,h:40}];
+const UPD3=[{x:1286,w:96,y0:90,y1:470},{x:1526,w:96,y0:90,y1:470},{x:1766,w:96,y0:90,y1:470}];
+const R33={st:'pre',t:0};
+const BAMBOO=[];{const R=rng(91);for(let i=0;i<60;i++)BAMBOO.push({x:i*120+R()*90,w:8+R()*8,h:260+R()*260,ph:R()*6})}
+const wind=[];
+function startCh3Level(i){ensureCh2Obj();curCh=3;LVL=PL3;LCP=CP3;LYP=YP3;cp2=clamp(i|0,0,CP3.length-1);const c=CP3[cp2];
+Object.assign(P,{x:c.x,y:c.y,vx:0,vy:0,gr:true,R:120,face:1,still:0,lock:0,wall:0});R33.st=cp2>=3?'solved':'pre';R33.t=0;
+Object.assign(Y2,{x:c.x+280,y:yinPath2(c.x+280),vis:1,diss:0});camX=P.x-380;camY=clamp(P.y-330,-420,140);motes.length=drips.length=0;wind.length=0;droneOn();ch2T=0;
+writeSave({pick,stage:'ch3',cp2});setState('ch3')}
+function respawn3(){if(state!='ch3')return;const c=CP3[cp2];Object.assign(P,{x:c.x,y:c.y,vx:0,vy:0,lock:0,wall:0});deadT=0;if(R33.st=='valley'){Y2.x=2600}else{Y2.x=c.x+280;Y2.vis=1;Y2.diss=0}pluck(165,.15,2)}
+function stepY3(dt){
+if(R33.st=='pre'&&P.x>2040&&P.gr){R33.st='valley';Y2.x=2600;Y2.y=395;Y2.vis=0;pluck(NOTES[2],.14,2);for(let i=0;i<24;i++)drips.push({x:2600,y:380,vx:(Math.random()-.5)*200,vy:-Math.random()*180,l:1})}
+if(R33.st=='valley'){const onLook=P.x>2360&&P.x<2522&&P.gr&&P.y<=201;const blowR=onLook&&keys.S,blowL=onLook&&dimOn();R33.blowR=blowR;R33.blowL=blowL;
+let v=blowR?190:blowL?-190:-55;if(!blowR&&Y2.x>2770&&Y2.x<2850)v=-90;Y2.x=clamp(Y2.x+v*dt,2545,3090);Y2.mv=Math.abs(v)>60;Y2.face=v>0?1:-1;Y2.vis=Math.min(1,Y2.vis+dt*2);
+const hump=Math.max(0,1-Math.abs(Y2.x-2810)/45)*26;Y2.y=lerp(Y2.y,395-hump,Math.min(1,dt*10));
+if((blowR||blowL)&&Math.random()<.7)wind.push({x:blowR?2510:3110,y:300+Math.random()*120,v:blowR?420:-420,l:1});
+if(Y2.x>=3060){R33.st='solved';R33.t=0;pluck(NOTES[5],.16,2.5);pluck(NOTES[8],.12,3);for(let i=0;i<30;i++)drips.push({x:Y2.x,y:Y2.y-30,vx:(Math.random()-.5)*200,vy:-Math.random()*220,l:1});Y2.x=3300;Y2.y=200;Y2.vis=0}
+return}
+const bound=R33.st=='solved'?4600:2450;if(Y2.diss>0){Y2.diss-=dt;if(Y2.diss<=0){Y2.x=clamp(P.x+280,-200,bound);Y2.vis=0}}
+else{const want=clamp(P.x+280,-200,bound),d=want-Y2.x;Y2.mv=Math.abs(d)>6;if(Math.abs(d)>2)Y2.face=d>0?1:-1;Y2.x+=clamp(d*4,-320,320)*dt;Y2.vis=Math.min(1,Y2.vis+dt*2);
+if(Math.abs(P.x-Y2.x)<16&&Math.abs(P.y-Y2.y)<50){Y2.diss=.9;Y2.vis=0;pluck(98,.18,2)}}
+Y2.y=lerp(Y2.y,yinPath2(Y2.x),Math.min(1,dt*8))}
+function drawInkwall(p,t){p.vis=lerp(p.vis,p.sol?1:0,.2);const v=p.vis;if(p.x-camX>CW+30||p.x+p.w-camX<-30)return;
+if(v>.03){x.fillStyle=`rgba(3,5,6,${v})`;x.fillRect(p.x+2,p.y,p.w-4,p.h);x.fillStyle=`rgba(150,205,198,${.4*v})`;x.fillRect(p.x+2,p.y,1.4,p.h);for(const n of p.nodes){x.fillStyle=`rgba(3,5,6,${v})`;x.fillRect(p.x,n,p.w,4);x.fillStyle=`rgba(150,205,198,${.35*v})`;x.fillRect(p.x,n,p.w,1)}
+x.fillStyle=`rgba(3,5,6,${v})`;for(let k=0;k<3;k++)E(x,p.x+p.w/2+(k%2?10:-10),p.y+6+k*14,10,3,(k%2?.4:-.4))}
+const d=1-v;if(d>.03){x.fillStyle=`rgba(150,205,198,${.22*d})`;for(let yy=p.y;yy<p.y+p.h;yy+=22){const ox=Math.sin(t*1.4+yy*.05)*4;x.fillRect(p.x+p.w/2+ox,yy-d*8,1.6,1.6)}}}
+function drawSpikes(k,t){if(k.x-camX>CW+20||k.x+k.w-camX<-20)return;x.fillStyle='#0b1416';x.fillRect(k.x,k.y+10,k.w,k.h+400);x.save();x.globalCompositeOperation='lighter';x.fillStyle='rgba(244,235,208,.05)';x.fillRect(k.x,k.y-14,k.w,26);x.restore();
+x.fillStyle='#e9f3ee';for(let xx=k.x+4;xx<k.x+k.w;xx+=12){const h=10+((xx*13)%7)+Math.sin(t*3+xx)*1.2;x.beginPath();x.moveTo(xx-4,k.y+12);x.lineTo(xx,k.y+12-h);x.lineTo(xx+4,k.y+12);x.fill()}}
+function drawUpd(u,t){if(u.x-camX>CW+20||u.x+u.w-camX<-20)return;x.save();x.globalCompositeOperation='lighter';const g=x.createLinearGradient(0,u.y0,0,u.y1);g.addColorStop(0,'rgba(200,235,228,0)');g.addColorStop(1,'rgba(200,235,228,.07)');x.fillStyle=g;x.fillRect(u.x,u.y0,u.w,u.y1-u.y0);
+x.strokeStyle='rgba(220,240,234,.22)';x.lineWidth=1.2;for(let i=0;i<7;i++){const yy=u.y1-((t*160+i*61)%(u.y1-u.y0)),xx=u.x+8+((i*29)%(u.w-16))+Math.sin(t*3+i)*4;x.beginPath();x.moveTo(xx,yy);x.lineTo(xx+Math.sin(t*2+i)*3,yy-18);x.stroke()}x.restore()}
+function drawVent(vx,vy,on,paper){x.fillStyle='#0d1a1c';E(x,vx,vy,24,24);x.fillStyle=paper?(on?'#f4ebd0':'#a99f88'):(on?'#2a2440':'#151320');E(x,vx,vy,18,18);x.strokeStyle=paper?'#6a5a40':'rgba(170,150,210,.6)';x.lineWidth=1.5;for(let k=0;k<4;k++){const a=k*Math.PI/4+(on?performance.now()/120:0);x.beginPath();x.moveTo(vx-Math.cos(a)*17,vy-Math.sin(a)*17);x.lineTo(vx+Math.cos(a)*17,vy+Math.sin(a)*17);x.stroke()}}
+function drawBridge(p){const v=p.vis=lerp(p.vis,p.sol?1:0,.08);if(v<.98){x.save();x.setLineDash([5,6]);x.strokeStyle=`rgba(200,235,228,${.18*(1-v)})`;x.strokeRect(p.x,p.y,p.w,p.h);x.restore()}
+if(v>.02){x.save();x.globalAlpha=v;x.fillStyle='#2f4a2c';x.fillRect(p.x,p.y,p.w,p.h);x.fillStyle='#4f7346';for(let k=0;k<p.w;k+=14)x.fillRect(p.x+k,p.y+1,11,p.h-3);x.fillStyle='#1d2f1b';x.fillRect(p.x,p.y+p.h-3,p.w,3);x.restore()}}
+function hints3(t){const H=[[470,360,coarse?'☾ basılı tut: mürekkep bambuya tutun, ⤒ ile sıçra':'S basılı: mürekkep bambuya tutun, zıplayarak tırman'],[1140,40,coarse?'Havada ☾ basılı tut: süzül · akıntılar yukarı taşır':'Havada S basılı: süzül · akıntılar yukarı taşır'],[2280,110,coarse?'Kenarda ☀ basılı tut: rüzgârı aç':'Kenarda Shift basılı: rüzgârı aç'],[3290,90,coarse?'Duvardan sıçrarken ☀: ışık basamağını yakala':'Duvardan sıçrarken Shift: ışık basamağını yakala']];
+for(const[hx,hy,s]of H){const d=Math.abs(P.x-hx);const a=clamp(1-(d-150)/240,0,1)*.65;if(a>.01)label(s,hx,hy,15,a)}}
+function frameCh3(t,dt,now){
+if(state=='ch3'){ch2T+=dt;stepP(dt,now);stepY3(dt);updateSolids2(now);if(P.x>3960&&P.gr){setState('ch3end');R33.t=0;pluck(NOTES[5],.18,3);pluck(NOTES[9],.1,3.5)}}
+else{R33.t+=dt;updateSolids2(now)}
+if(R33.st=='solved')R33.t+=dt;
+const vz=R33.st=='valley'&&P.x>2150&&P.x<2600;camX=lerp(camX,vz?2330:P.x-380,Math.min(1,dt*(vz?2:4)));camY=lerp(camY,vz?120:clamp(P.y-290,-420,140),Math.min(1,dt*3));
+x.save();x.translate(-48,-27+clamp(-(camY-130)*.06,-26,26));x.scale(S2*1.1,S2*1.1);CH2.drawBack(t);x.restore();
+x.fillStyle='rgba(18,55,46,.22)';x.fillRect(0,0,CW,CH);
+for(const b of BAMBOO){const sx=((b.x-camX*.4)%7200+7200)%7200-200;if(sx<-30||sx>CW+30)continue;const base=CH+40-(camY-130)*.2,sway=Math.sin(t*.7+b.ph)*6;x.strokeStyle='rgba(24,62,54,.75)';x.lineWidth=b.w;x.beginPath();x.moveTo(sx,base);x.quadraticCurveTo(sx+sway*.5,base-b.h*.5,sx+sway,base-b.h);x.stroke();x.fillStyle='rgba(24,62,54,.75)';for(let k=1;k<5;k++){const yy=base-b.h*k/5;x.fillRect(sx+sway*k/5-b.w/2-1,yy,b.w+2,3)}for(let k=0;k<3;k++)E(x,sx+sway+(k-1)*14,base-b.h+k*10,16,3,(k-1)*.5)}
+x.fillStyle='rgba(170,215,208,0.06)';for(let i=0;i<3;i++)E(x,((t*18+i*380)%1400)-220,430+i*16,300,16);
+x.save();x.translate(-camX,-camY);
+for(const u of UPD3)drawUpd(u,t);
+for(const k of SPK3)drawSpikes(k,t);
+for(const p of LVL){if(p.t=='stone')drawStone(p)}
+x.fillStyle='#1a2b2c';x.beginPath();x.moveTo(2765,440);x.quadraticCurveTo(2810,398,2855,440);x.fill();
+x.strokeStyle='#2f4a2c';x.lineWidth=4;for(let k=0;k<5;k++){x.beginPath();x.moveTo(3062+k*12,440);x.lineTo(3062+k*12,352);x.stroke()}x.beginPath();x.moveTo(3056,352);x.lineTo(3124,352);x.stroke();
+drawVent(2508,330,R33.blowR,true);drawVent(3112,330,R33.blowL,false);
+for(const w of wind){w.x+=w.v*dt;w.l-=dt*1.1;if(w.l>0){x.strokeStyle=`rgba(225,240,234,${.35*w.l})`;x.lineWidth=1.2;x.beginPath();x.moveTo(w.x,w.y);x.lineTo(w.x-w.v*.06,w.y+Math.sin(w.x*.05)*3);x.stroke()}}while(wind.length&&wind[0].l<=0)wind.shift();
+for(const p of LVL){if(p.t=='inkwall')drawInkwall(p,t);else if(p.t=='bridge')drawBridge(p);else if(p.t!='stone')drawPlat2(p,t)}
+if(Y2.vis>.02&&!(state=='ch3end'&&R33.t>1.2)){x.save();x.globalAlpha=Y2.vis;hero('yin',Y2.x,Y2.y,GS,t+.4,Y2.mv,Y2.face);x.restore();if(Math.random()<.35*Y2.vis)drips.push({x:Y2.x-8*Y2.face+(Math.random()-.5)*8,y:Y2.y-4,vx:0,vy:10,l:1})}
+halo2(P.x,P.y-40,Math.max(4,P.R),.022);
+if(Math.random()<.5)motes.push({x:P.x+(Math.random()-.5)*16,y:P.y-8,vx:(Math.random()-.5)*20-P.vx*.1,vy:-12-Math.random()*16,l:1});
+const glide=!P.gr&&!P.wall&&dimOn()&&P.vy<=90;
+if(glide){x.save();x.fillStyle='rgba(244,240,231,.55)';x.beginPath();x.moveTo(P.x-4,P.y-56);x.quadraticCurveTo(P.x-34-Math.sin(t*14)*4,P.y-52,P.x-30,P.y-30);x.quadraticCurveTo(P.x,P.y-40,P.x+30,P.y-30);x.quadraticCurveTo(P.x+34+Math.sin(t*14)*4,P.y-52,P.x+4,P.y-56);x.fill();x.restore()}
+hero(pick,P.x,P.y,GS,t,Math.abs(P.vx)>15||!P.gr,P.wall?-P.wall:P.face);
+if(dimT>0){x.strokeStyle='rgba(150,205,198,.8)';x.lineWidth=2;x.beginPath();x.arc(P.x,P.y-40,30,-Math.PI/2,-Math.PI/2+Math.PI*2*dimT/DIM);x.stroke()}
+particles(dt);hints3(t);x.restore();
+x.drawImage(grain,0,0,CW,CH);vignette(.45);
+if(deadT>0){x.fillStyle=`rgba(0,0,0,${clamp(deadT*2.2,0,1)})`;x.fillRect(0,0,CW,CH)}
+const ia=state=='ch3'?clamp(Math.min(sT*2,(2.6-sT)*1.5),0,1):0;if(ia>0&&cp2==0){seal(CW/2,CH/2-40,1.6,'三',ia);label('Rüzgar · Bambu Kayalıkları',CW/2,CH/2+20,20,ia*.85)}
+seal(36,36,.8,'三',.85);
+if(state=='ch3end'){const a=clamp((R33.t-1)/1,0,1);if(a>0){x.fillStyle=`rgba(5,8,13,${.5*a})`;x.fillRect(0,0,CW,CH);seal(CW/2,CH/2-30,1.8,'三',a);label('Rüzgar tamamlandı',CW/2,CH/2+36,24,a)}
+if(R33.t>3.6){writeSave({pick,stage:'ch3done'});setState('end')}}}
 
 /* ---------------- STATE MACHINE ---------------- */
 let state='title',sT=0,tStart=0,pick='yangM',hover=null;
@@ -417,22 +508,23 @@ x.fillStyle='#1a2a2e';E(x,380,372,330,46);x.strokeStyle='rgba(155,224,216,.45)';
 x.save();x.translate(380,376);x.scale(1,.14);x.globalAlpha=.35;taijitu(0,0,200);x.restore();
 x.fillStyle='#07080b';x.fillRect(372,326,16,40);x.fillRect(366,318,28,8);x.beginPath();x.moveTo(362,318);x.quadraticCurveTo(380,304,398,318);x.fill();x.fillStyle='rgba(255,200,130,.25)';x.fillRect(376,330,8,8);
 halo2(170,330,90,.022);hero(pick,170,378,1.05,t,true,1);hero('yin',600,378,1.05,t+.6,true,-1);
-x.restore();x.drawImage(grain,0,0,CW,CH);vignette(.55);seal(40,40,.9,'三',.9)});
+x.restore();x.drawImage(grain,0,0,CW,CH);vignette(.55);seal(40,40,.9,'四',.9)});
+renderTo('pC4',()=>{x.save();x.scale(S2,S2);CH2.drawBack(t+60);x.fillStyle='rgba(18,55,46,.25)';x.fillRect(0,0,760,428);for(let i=0;i<9;i++){const bx=40+i*86+(i%3)*14,bh=200+(i*53)%140;x.strokeStyle='rgba(24,62,54,.9)';x.lineWidth=8;x.beginPath();x.moveTo(bx,428);x.lineTo(bx+6,428-bh);x.stroke()}x.fillStyle='#0b1416';x.fillRect(0,372,760,60);x.fillStyle='#e9f3ee';for(let xx=200;xx<560;xx+=10){x.beginPath();x.moveTo(xx-3,376);x.lineTo(xx,366);x.lineTo(xx+3,376);x.fill()}x.fillStyle='#030506';x.fillRect(150,150,14,222);x.fillRect(600,140,14,232);halo2(330,200,90,.024);x.fillStyle='rgba(244,240,231,.55)';x.beginPath();x.moveTo(326,168);x.quadraticCurveTo(300,170,302,190);x.quadraticCurveTo(330,182,358,190);x.quadraticCurveTo(360,170,334,168);x.fill();hero(pick,330,236,.95,t,true,1);hero('yin',520,250,.95,t+.4,true,1);x.restore();x.drawImage(grain,0,0,CW,CH);vignette(.45);seal(40,40,.9,'三',.9)});
 for(const[id,k]of[['pR1','yangM'],['pR2','yangF'],['pR3','yin']])renderTo(id,(w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#24434c');g.addColorStop(1,'#0b1416');x.fillStyle=g;x.fillRect(0,0,w,h);x.fillStyle='rgba(211,235,227,.9)';E(x,w*.5,h*.3,92,92);
 x.fillStyle='#3c6a6d';x.fillRect(0,h*.62,w,h);if(k!='yin')halo2(w/2,h*.55,120,.03);x.fillStyle='#0b1416';x.fillRect(0,h*.9,w,h);hero(k,w/2,h*.9,2.6,t+(k=='yin'?1:0),false,k=='yangF'?-1:1);x.drawImage(grain,0,0,w,h)});
 promoBuilt=true}
-function showPromo(mode){mode=mode||'end';refreshSaveUI(mode);$('pSub').textContent=mode=='end'?"Bölüm 2'yi bitirdin. Yin tapınağın kapısından süzüldü; kovalamaca bambu kayalıklarında sürecek.":'Işık ile gölgenin kovalamacası. Yin ve Yang Çalıştayı \'27 için kısa, felsefi bir bulmaca-platform oyunu.';$('playNow').textContent=mode=='end'?'▶ Baştan oyna':'▶ Oyna';$('again').textContent=mode=='end'?'Baştan oyna':'Oyuna başla';$('pHint').style.display=mode=='end'?'none':'';if(!promoBuilt)buildPromo();else{promoBuilt=false;buildPromo()}const p=$('promo');p.style.display='block';p.scrollTop=0}
-document.querySelectorAll('#promo .go').forEach(el=>el.addEventListener('click',()=>{audioInit();$('promo').style.display='none';const v=loadSave();if(v)pick=v.pick;if(!v&&el.dataset.go=='1'){setState('select');return}if(el.dataset.go=='1')startCh1();else startCh2()}));
+function showPromo(mode){mode=mode||'end';refreshSaveUI(mode);const sv=loadSave()||{};$('pSub').textContent=mode=='end'?(sv.stage=='ch3done'?"Bölüm 3'ü bitirdin. Yin bambu kayalıklarını aştı; kovalamaca fener vadisinde sürecek.":"Bölüm 2'yi bitirdin. Yin tapınağın kapısından süzüldü; kovalamaca bambu kayalıklarında sürecek."):'Işık ile gölgenin kovalamacası. Yin ve Yang Çalıştayı \'27 için kısa, felsefi bir bulmaca-platform oyunu.';$('playNow').textContent=mode=='end'?'▶ Baştan oyna':'▶ Oyna';$('again').textContent=mode=='end'?'Baştan oyna':'Oyuna başla';$('pHint').style.display=mode=='end'?'none':'';if(!promoBuilt)buildPromo();else{promoBuilt=false;buildPromo()}const p=$('promo');p.style.display='block';p.scrollTop=0}
+document.querySelectorAll('#promo .go').forEach(el=>el.addEventListener('click',()=>{audioInit();$('promo').style.display='none';const v=loadSave();if(v)pick=v.pick;if(!v&&el.dataset.go=='1'){setState('select');return}if(el.dataset.go=='1')startCh1();else if(el.dataset.go=='3')startCh3Level(0);else startCh2()}));
 $('contBtn').onclick=continueGame;$('wipe').onclick=e=>{e.preventDefault();try{localStorage.removeItem(SAVE_KEY)}catch(_){}refreshSaveUI('landing')};$('menuBtn').onclick=e=>{e.stopPropagation();toMenu()};
 const goPlay=()=>{audioInit();$('promo').style.display='none';setState('select');pluck(NOTES[4],.16,2.4)};$('again').onclick=goPlay;$('playNow').onclick=goPlay;
 const SAVE_KEY='taiji-save-v1';
 function loadSave(){try{const v=JSON.parse(localStorage.getItem(SAVE_KEY));return v&&v.pick?v:null}catch(e){return null}}
 function writeSave(o){try{localStorage.setItem(SAVE_KEY,JSON.stringify(Object.assign(loadSave()||{},o,{t:Date.now()})))}catch(e){}}
-function saveLabel(v){return v.stage=='ch2done'?'▶ Bölüm 2\'yi tekrar oyna':v.stage=='ch2'?'▶ Devam et · Bölüm 2'+(v.cp2!=null?', '+((v.cp2|0)+1)+'. oda':''):'▶ Devam et · Bölüm 1, '+((v.cp||0)+1)+'. nokta'}
+function saveLabel(v){return v.stage=='ch3done'?'▶ Bölüm 3\'ü tekrar oyna':v.stage=='ch3'?'▶ Devam et · Bölüm 3'+(v.cp2!=null?', '+((v.cp2|0)+1)+'. oda':''):v.stage=='ch2done'?'▶ Bölüm 2\'yi tekrar oyna':v.stage=='ch2'?'▶ Devam et · Bölüm 2'+(v.cp2!=null?', '+((v.cp2|0)+1)+'. oda':''):'▶ Devam et · Bölüm 1, '+((v.cp||0)+1)+'. nokta'}
 function refreshSaveUI(mode){const v=loadSave(),c=$('contBtn'),w=$('wipe'),pn=$('playNow');if(v&&mode!='end'){c.textContent=saveLabel(v);c.style.display='';w.style.display='';pn.textContent='Yeni oyun';pn.classList.add('alt')}else{c.style.display='none';w.style.display='none';pn.classList.remove('alt')}}
-function continueGame(){const v=loadSave();if(!v)return;audioInit();$('promo').style.display='none';pick=v.pick;if(v.stage=='ch2done'){ensureCh2Obj();startCh2Level(0);return}if(v.stage=='ch2'){if(v.cp2!=null){ensureCh2Obj();startCh2Level(v.cp2)}else startCh2();return}startCh1();cp=clamp(v.cp|0,0,CPS.length-1);const c=CPS[cp];yang.x=c.x;yang.y=c.y;yin.x=c.x+260;camX=yang.x-380}
+function continueGame(){const v=loadSave();if(!v)return;audioInit();$('promo').style.display='none';pick=v.pick;if(v.stage=='ch3done'||v.stage=='ch3'){startCh3Level(v.stage=='ch3'?v.cp2|0:0);return}if(v.stage=='ch2done'){startCh3Level(0);return}if(v.stage=='ch2'){if(v.cp2!=null){ensureCh2Obj();startCh2Level(v.cp2)}else startCh2();return}startCh1();cp=clamp(v.cp|0,0,CPS.length-1);const c=CPS[cp];yang.x=c.x;yang.y=c.y;yin.x=c.x+260;camX=yang.x-380}
 function toMenu(){if(state=='landing'||state=='end')return;keys.L=keys.R=keys.J=keys.S=keys.D=0;setState('landing');showPromo('landing')}
-function setState(s){state=s;sT=0;dimT=0;document.body.classList.toggle('playing',s!='landing'&&s!='end');$('menuBtn').style.display=(s=='landing'||s=='end'||s=='title')?'none':'block';if(s!='end'&&s!='landing')$('promo').style.display='none';$('sel').style.display=s=='select'?'flex':'none';const play=s=='ch1'||s=='ch1intro'||s=='ch2walk'||s=='ch2';$('kE').style.display=s=='ch2'?'block':'none';$('pad').style.display=play&&coarse?'block':'none';$('help').style.display=play&&!coarse?'block':'none'}
+function setState(s){state=s;sT=0;dimT=0;document.body.classList.toggle('playing',s!='landing'&&s!='end');$('menuBtn').style.display=(s=='landing'||s=='end'||s=='title')?'none':'block';if(s!='end'&&s!='landing')$('promo').style.display='none';$('sel').style.display=s=='select'?'flex':'none';const play=s=='ch1'||s=='ch1intro'||s=='ch2walk'||s=='ch2'||s=='ch3';$('kE').style.display=s=='ch2'?'block':'none';$('pad').style.display=play&&coarse?'block':'none';$('help').style.display=play&&!coarse?'block':'none'}
 $('bm').onclick=()=>choose('yangM');$('bf').onclick=()=>choose('yangF');
 $('bm').onmouseenter=()=>hover='yangM';$('bf').onmouseenter=()=>hover='yangF';$('bm').onmouseleave=$('bf').onmouseleave=()=>hover=null;
 function choose(k){audioInit();pick=k;writeSave({pick:k,stage:'ch1',cp:0});pluck(NOTES[5],.16,2);pluck(NOTES[8],.1,2.5);startCh1()}
@@ -497,6 +589,7 @@ const fin=1-clamp(c.t/.6,0,1);if(fin>0){x.fillStyle=`rgba(240,248,244,${fin})`;x
 if(c.t>2.4){boom();startCh2()}}
 
 else if(state=='ch2'||state=='ch2end'){frameCh2(t,dt,now)}
+else if(state=='ch3'||state=='ch3end'){frameCh3(t,dt,now)}
 else if(state=='reveal'||state=='ch2walk'||state=='end'){const c=ch2;
 x.save();x.scale(S2,S2);
 const shake=state=='reveal'?Math.max(0,.5-sT)*8:0;x.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
@@ -528,7 +621,7 @@ if(sT>1.4&&$('promo').style.display!='block'){showPromo();pluck(NOTES[5],.12,2.5
 
 requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
-window.__taiji={P,Y2,R4,lant,PL2,startCh2Level,get state(){return state},yang,yin,PL,setState,keys,startCh1,startCh2,choose};
+window.__taiji={startCh3Level,R33,PL3,P,Y2,R4,lant,PL2,startCh2Level,get state(){return state},yang,yin,PL,setState,keys,startCh1,startCh2,choose};
 </script>
 </body>
 </html>
