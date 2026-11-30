@@ -42,6 +42,7 @@
   function isKaptan() { return R().role === "KAPTAN"; }
   function isYetkili() { return R().role === "YETKILI"; }
   function can(p) { return isYetkili() && (R().perms || []).indexOf(p) > -1; }
+  function isSup() { return !!me && ((A.superAdmins || []).map(lower).indexOf(lower(me.email)) > -1 || (demo && me.email === "onizleme@ornek.com")); }
   function isSecurity() { return isGK() || R().role === "GUVENLIK" || (isKaptan() && R().dept === "Saha & Güvenlik") || can("giris") || can("telsiz"); }
   function isCatering() { return isGK() || R().role === "IKRAM" || (isKaptan() && R().dept === "İkram") || can("ikram"); }
   function isMedia() { return isGK() || (isKaptan() && R().dept === "Press") || can("foto"); }
@@ -60,6 +61,7 @@
     { id: "odul", label: "Çekiliş & Ödüller", ok: isGK },
     { id: "ekip", label: "Ekip & Takvim", ok: function () { return isGK() || isKaptan() || isYetkili(); } },
     { id: "foto", label: "Fotoğraflar", ok: isMedia },
+    { id: "agac", label: "Noel Ağacı", ok: isSup },
     { id: "yetki", label: "Yetkiler", ok: function () { return isGK() || isKaptan(); } },
     { id: "ayar", label: "Ayarlar", ok: isGK }
   ];
@@ -185,6 +187,7 @@
     if (isGK()) unsub.push(DB.sub("users", {}, function (l) { D.users = l; rerender(["kayitli"]); }, fail));
     if (isGK()) unsub.push(DB.sub("bans", {}, function (l) { D.bans = l; rerender(["kayitli"]); }, fail));
     if (isGK() || isKaptan() || isYetkili()) unsub.push(DB.sub("team", {}, function (l) { D.team = l; rerender(["ekip"]); }, fail));
+    if (isSup()) subTrees();
     if (isMedia()) unsub.push(DB.sub("photos", { orderBy: ["at", "desc"], limit: 200 }, function (l) { D.photos = l; rerender(["foto"]); }, fail));
   }
 
@@ -408,6 +411,81 @@
 
   /* ---------- Katılımcılar ---------- */
   var pf = { q: "", type: "", where: "" }, pOpen = null;
+  /* ---------- Noel Ağacı (yalnızca süper yetkili): açılan ağaçlar + gelen tüm mesajlar ---------- */
+  var tf = { mode: "agac", q: "", open: null }, TD = { trees: [], notes: [] }, imgCache = {};
+  function tms(v) { return !v ? 0 : typeof v === "number" ? v : v.toMillis ? v.toMillis() : v.seconds ? v.seconds * 1000 : 0; }
+  function subTrees() {
+    if (demo) {
+      var d = {}; try { d = JSON.parse(localStorage.getItem("yy-tree-demo") || "{}"); } catch (e) {}
+      TD.trees = Object.keys(d.trees || {}).map(function (k) { return Object.assign({ id: k }, d.trees[k]); });
+      TD.notes = []; Object.keys(d.notes || {}).forEach(function (t) { Object.keys(d.notes[t]).forEach(function (o) { var n = d.notes[t][o]; if (typeof n.img === "string") imgCache[t + "/" + o] = n.img; TD.notes.push(Object.assign({ id: o, tree: t }, n, { img: !!n.img })); }); });
+      rerender(["agac"]); return;
+    }
+    var fs = F.fs;
+    unsub.push(fs.onSnapshot(fs.collection(F.db, "trees"), function (qs) { TD.trees = []; qs.forEach(function (x) { TD.trees.push(Object.assign({ id: x.id }, x.data())); }); rerender(["agac"]); }, fail));
+    unsub.push(fs.onSnapshot(fs.collectionGroup(F.db, "notes"), function (qs) {
+      TD.notes = []; qs.forEach(function (x) { var p = x.ref.parent.parent; if (p && x.ref.parent.parent.parent.id === "trees") TD.notes.push(Object.assign({ id: x.id, tree: p.id }, x.data())); });
+      rerender(["agac"]);
+    }, fail));
+  }
+  function noteImg(tid, oid) {
+    var k = tid + "/" + oid; if (imgCache[k]) return Promise.resolve(imgCache[k]);
+    if (demo) return Promise.resolve(null);
+    return F.fs.getDoc(F.fs.doc(F.db, "trees", tid, "noteImgs", oid)).then(function (d) { return (imgCache[k] = d.exists() ? d.data().img : null); });
+  }
+  VIEWS.agac = function (el) {
+    var users = {}; D.users.forEach(function (u) { users[u.uid || u.id] = u; }); D.participants.forEach(function (p) { var id = p.uid || p.id; if (!users[id]) users[id] = p; });
+    var treeBy = {}; TD.trees.forEach(function (t) { treeBy[t.id] = t; });
+    var cnt = {}; TD.notes.forEach(function (n) { cnt[n.tree] = (cnt[n.tree] || 0) + 1; });
+    var photos = TD.notes.filter(function (n) { return n.img; }).length;
+    var q = lower(tf.q);
+    function owner(id) { var u = users[id] || {}; return { name: u.name || "", email: u.email || "" }; }
+    function noteCard(n, showTree) {
+      var t = treeBy[n.tree] || {}, o = owner(n.tree);
+      return '<li class="ag-note"><div class="ag-n-top"><b>' + esc(n.from || "Gizli") + '</b><span class="muted"> → ' + (showTree ? esc(t.name || "?") + (o.email ? ' <small>(' + esc(o.email) + ')</small>' : '') : 'bu ağaç') + '</span><small class="muted ag-n-at">' + esc(dt(tms(n.at))) + '</small></div>' +
+        '<p class="ag-n-text">' + esc(n.text || "") + '</p>' +
+        (n.img ? '<button class="btn sm ghost ag-img" data-t="' + esc(n.tree) + '" data-o="' + esc(n.id) + '">📷 Fotoğrafı göster</button>' : '') +
+        '<button class="a-link ag-del" data-t="' + esc(n.tree) + '" data-o="' + esc(n.id) + '">Sil</button></li>';
+    }
+    var head = '<div class="p-stats three">' + stat("Ağaç", TD.trees.length, "açılan") + stat("Mesaj", TD.notes.length, "toplam", "red") + stat("Fotoğraflı", photos, "mesaj") + '</div>' +
+      '<div class="a-tools p-keep"><input type="search" id="ag-q" placeholder="İsim, e-posta ya da mesaj" value="' + esc(tf.q) + '" aria-label="Ara">' +
+      '<select id="ag-m" aria-label="Görünüm"><option value="agac">Ağaçlar</option><option value="mesaj">Tüm mesajlar</option></select></div>' +
+      '<p class="muted" style="font-size:.85rem;margin:6px 0 12px">Bu sekmeyi yalnızca süper yetkili görür. Ağaç sahipleri mesajlarını 1 Ocak 2027\'de okuyabilir.</p>';
+    var body;
+    if (tf.mode === "mesaj") {
+      var ns = TD.notes.filter(function (n) { var t = treeBy[n.tree] || {}, o = owner(n.tree); return !q || (lower(n.from) + " " + lower(n.text) + " " + lower(t.name) + " " + lower(o.email) + " " + lower(o.name)).indexOf(q) > -1; })
+        .sort(function (a, b) { return tms(b.at) - tms(a.at); });
+      body = ns.length ? '<ul class="ag-notes">' + ns.map(function (n) { return noteCard(n, true); }).join("") + '</ul>' : '<p class="muted">Mesaj yok.</p>';
+    } else {
+      var ts = TD.trees.filter(function (t) { var o = owner(t.id); return !q || (lower(t.name) + " " + lower(o.name) + " " + lower(o.email)).indexOf(q) > -1; })
+        .sort(function (a, b) { return tms(b.createdAt) - tms(a.createdAt); });
+      body = ts.length ? '<ul class="ag-trees">' + ts.map(function (t) {
+        var o = owner(t.id), on = tf.open === t.id, mine = TD.notes.filter(function (n) { return n.tree === t.id; }).sort(function (a, b) { return tms(b.at) - tms(a.at); });
+        return '<li class="ag-tree' + (on ? " on" : "") + '"><button class="ag-t-row" data-id="' + esc(t.id) + '" aria-expanded="' + on + '"><span class="ag-t-main"><b>' + esc(t.name) + '</b><small>' + esc(o.name || "—") + (o.email ? ' · ' + esc(o.email) : '') + '</small></span><span class="tag">' + (cnt[t.id] || 0) + ' mesaj</span><small class="muted">' + esc(dt(tms(t.createdAt))) + '</small></button>' +
+          (on ? '<div class="ag-t-body"><a class="btn sm ghost" target="_blank" rel="noopener" href="agac.html?t=' + encodeURIComponent(t.id) + '">Ağacı aç ↗</a>' + (mine.length ? '<ul class="ag-notes">' + mine.map(function (n) { return noteCard(n, false); }).join("") + '</ul>' : '<p class="muted">Henüz mesaj yok.</p>') + '</div>' : '') + '</li>';
+      }).join("") + '</ul>' : '<p class="muted">Henüz açılan ağaç yok.</p>';
+    }
+    el.innerHTML = head + body;
+    $("#ag-m", el).value = tf.mode; $("#ag-m", el).onchange = function (e) { tf.mode = e.target.value; render(); };
+    var qi = $("#ag-q", el); qi.oninput = function () { tf.q = qi.value; var pos = qi.selectionStart; render(); var n = $("#ag-q"); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) {} } };
+    $$(".ag-t-row", el).forEach(function (b) { b.onclick = function () { var id = b.getAttribute("data-id"); tf.open = tf.open === id ? null : id; render(); }; });
+    $$(".ag-img", el).forEach(function (b) { b.onclick = function () {
+      b.disabled = true; b.textContent = "Yükleniyor…";
+      noteImg(b.getAttribute("data-t"), b.getAttribute("data-o")).then(function (src) {
+        if (!src) { b.textContent = "Fotoğraf bulunamadı"; return; }
+        var im = document.createElement("img"); im.className = "ag-photo"; im.src = src; im.alt = "Mesajdaki fotoğraf"; im.onclick = function () { window.open(src, "_blank"); }; b.replaceWith(im);
+      }).catch(function (e) { b.disabled = false; b.textContent = "📷 Fotoğrafı göster"; fail(e); });
+    }; });
+    $$(".ag-del", el).forEach(function (b) { b.onclick = function () {
+      if (!confirm("Bu mesaj (ve süsü) silinsin mi?")) return;
+      var t = b.getAttribute("data-t"), o = b.getAttribute("data-o");
+      if (demo) { toast("Önizlemede silinmez."); return; }
+      var fs = F.fs, bt = fs.writeBatch(F.db);
+      ["ornaments", "notes", "noteImgs"].forEach(function (c) { bt.delete(fs.doc(F.db, "trees", t, c, o)); });
+      bt.commit().then(function () { toast("Silindi."); }, fail);
+    }; });
+  };
+
   /* ---------- Kayıtlılar (GK): siteye giriş yapmış herkes + başvuru durumu ---------- */
   var kf = { q: "", f: "" };
   VIEWS.kayitli = function (el) {

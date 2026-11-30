@@ -133,25 +133,31 @@
       return F.fs.setDoc(ref, { owner: me.uid, name: data.name, color: data.color, topper: data.topper, createdAt: F.fs.serverTimestamp() });
     });
   }
-  function sendGift(id, kind, from, text) {
+  function sendGift(id, kind, from, text, img) {
     if (demo) {
       var d = DEMO.load(); d.orns = d.orns || {}; d.notes = d.notes || {}; var oid = "o" + Date.now();
       (d.orns[id] = d.orns[id] || []).push({ id: oid, kind: kind, from: from, at: Date.now() });
-      (d.notes[id] = d.notes[id] || {})[oid] = { kind: kind, from: from, text: text, at: Date.now() }; DEMO.save(d); return Promise.resolve();
+      (d.notes[id] = d.notes[id] || {})[oid] = Object.assign({ kind: kind, from: from, text: text, at: Date.now() }, img ? { img: img } : {}); DEMO.save(d); return Promise.resolve();
     }
     var fs = F.fs, col = fs.collection(F.db, "trees", id, "ornaments"), oref = fs.doc(col), nref = fs.doc(F.db, "trees", id, "notes", oref.id);
     var b = fs.writeBatch(F.db);
     b.set(oref, { kind: kind, from: from, at: fs.serverTimestamp() });
-    b.set(nref, { kind: kind, from: from, text: text, at: fs.serverTimestamp() });
+    var note = { kind: kind, from: from, text: text, at: fs.serverTimestamp() };
+    if (img) { note.img = true; b.set(fs.doc(F.db, "trees", id, "noteImgs", oref.id), { img: img }); }
+    b.set(nref, note);
     return b.commit();
   }
   function getNote(id, oid) {
     if (demo) { var d = DEMO.load(); return Promise.resolve(((d.notes || {})[id] || {})[oid] || null); }
-    return F.fs.getDoc(F.fs.doc(F.db, "trees", id, "notes", oid)).then(function (s) { return s.exists() ? s.data() : null; });
+    var fs = F.fs;
+    return fs.getDoc(fs.doc(F.db, "trees", id, "notes", oid)).then(function (s) {
+      var n = s.exists() ? s.data() : null; if (!n || n.img !== true) return n;
+      return fs.getDoc(fs.doc(F.db, "trees", id, "noteImgs", oid)).then(function (i) { n.img = i.exists() ? i.data().img : null; return n; }, function () { n.img = null; return n; });
+    });
   }
   function delGift(id, oid) {
     if (demo) { var d = DEMO.load(); d.orns[id] = (d.orns[id] || []).filter(function (o) { return o.id !== oid; }); if (d.notes && d.notes[id]) delete d.notes[id][oid]; DEMO.save(d); watchOrns(id, function (l) { orns = l; drawTree(); }); return Promise.resolve(); }
-    var b = F.fs.writeBatch(F.db); b.delete(F.fs.doc(F.db, "trees", id, "ornaments", oid)); b.delete(F.fs.doc(F.db, "trees", id, "notes", oid)); return b.commit();
+    var b = F.fs.writeBatch(F.db); b.delete(F.fs.doc(F.db, "trees", id, "ornaments", oid)); b.delete(F.fs.doc(F.db, "trees", id, "notes", oid)); b.delete(F.fs.doc(F.db, "trees", id, "noteImgs", oid)); return b.commit();
   }
 
   /* ---------------- Görünümler ---------------- */
@@ -191,7 +197,10 @@
     var o = orns.filter(function (x) { return x.id === oid; })[0]; if (!o) return;
     if (!isOwner() || !opened()) { sheet(lockedCard(o) + (isOwner() ? "" : '<p class="muted t-note">Mesajları yalnızca ağacın sahibi okuyabilir.</p>')); return; }
     var sh = sheet('<div class="t-card"><div class="t-card-orn">' + ornSvg(o.kind, 64) + '</div><p class="t-from">Kimden: <b>' + esc(o.from || "Gizli") + '</b></p><div class="t-msg">Yükleniyor…</div></div><button type="button" class="t-del">Bu mesajı sil</button>');
-    getNote(tree.id, oid).then(function (n) { $(".t-msg", sh).textContent = n ? n.text : "Mesaj bulunamadı."; }).catch(function () { $(".t-msg", sh).textContent = "Mesaj açılamadı."; });
+    getNote(tree.id, oid).then(function (n) {
+      $(".t-msg", sh).textContent = n ? n.text : "Mesaj bulunamadı.";
+      if (n && typeof n.img === "string") { var im = document.createElement("img"); im.className = "t-msg-img"; im.alt = "Mesajdaki fotoğraf"; im.src = n.img; $(".t-msg", sh).after(im); }
+    }).catch(function () { $(".t-msg", sh).textContent = "Mesaj açılamadı."; });
     $(".t-del", sh).onclick = function () { if (!confirm("Bu mesaj silinsin mi?")) return; delGift(tree.id, oid).then(function () { closeSheet(); toast("Silindi."); }); };
   }
 
@@ -307,6 +316,27 @@
       $(".t-cp", s).onclick = function () { (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(function () { toast("Link kopyalandı."); }).catch(function () { window.prompt("Linki kopyala:", url); }); };
     }).catch(function () { $(".muted", s).textContent = "Görsel hazırlanamadı, tekrar dene."; });
   }
+  // Fotoğrafı tarayıcıda küçült: en fazla 1080 px, JPEG, ~600 KB altı
+  function shrinkPhoto(file) {
+    return new Promise(function (res, rej) {
+      if (!file || !/^image\//.test(file.type)) return rej(new Error("type"));
+      var u = URL.createObjectURL(file), im = new Image();
+      im.onload = function () {
+        var max = 1080, w = im.naturalWidth, h = im.naturalHeight, k = Math.min(1, max / Math.max(w, h));
+        var out = null;
+        for (var tries = 0; tries < 6; tries++) {
+          var c = document.createElement("canvas"); c.width = Math.round(w * k); c.height = Math.round(h * k);
+          var x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height);
+          out = c.toDataURL("image/jpeg", tries < 3 ? .82 - tries * .12 : .6);
+          if (out.length < 600000) break;
+          k *= .8;
+        }
+        URL.revokeObjectURL(u); out && out.length < 880000 ? res(out) : rej(new Error("size"));
+      };
+      im.onerror = function () { URL.revokeObjectURL(u); rej(new Error("read")); };
+      im.src = u;
+    });
+  }
   function giftFlow(t) {
     var kinds = Object.keys(ORN), pick = null;
     var s = sheet('<h2 class="t-h2">Bir süs seç</h2><div class="t-orn-grid">' + kinds.map(function (k) { return '<button type="button" class="t-orn" data-k="' + k + '" aria-label="' + esc(ORN[k].n) + '">' + ornSvg(k, 52) + '</button>'; }).join("") + '</div><button type="button" class="btn t-next" disabled>İleri</button>');
@@ -316,14 +346,23 @@
         '<label class="t-lbl">Kimden<input class="t-input" id="t-from" maxlength="30" placeholder="Adını yaz…"></label>' +
         '<label class="t-chk"><input type="checkbox" id="t-anon"> Adımı gizle</label>' +
         '<label class="t-lbl">Mesajın<textarea class="t-input" id="t-text" maxlength="500" rows="6" placeholder="Yeni yıl dileklerini yaz…"></textarea></label><p class="muted t-count"><span id="t-len">0</span>/500</p>' +
+        '<div class="t-photo"><label class="btn sm ghost t-photo-btn">📷 Fotoğraf ekle<input type="file" accept="image/*" id="t-img" hidden></label><span class="muted t-photo-hint">İsteğe bağlı</span><div class="t-photo-prev" hidden><img alt="Eklenen fotoğraf"><button type="button" class="t-photo-x" aria-label="Fotoğrafı kaldır">×</button></div></div>' +
         '<button type="button" class="btn t-send">Gönder 🎁</button><p class="muted t-note">Mesajını yalnızca ' + esc(t.name) + ' sahibi okuyabilir; 1 Ocak 2027\'de açılır.</p>');
+      var img = null, pv = $(".t-photo-prev", f);
+      $("#t-img", f).onchange = function (e) {
+        var file = e.target.files && e.target.files[0]; e.target.value = ""; if (!file) return;
+        $(".t-photo-hint", f).textContent = "Hazırlanıyor…";
+        shrinkPhoto(file).then(function (d) { img = d; $("img", pv).src = d; pv.hidden = false; $(".t-photo-hint", f).textContent = ""; })
+          .catch(function () { img = null; $(".t-photo-hint", f).textContent = "Bu fotoğraf eklenemedi."; });
+      };
+      $(".t-photo-x", f).onclick = function () { img = null; pv.hidden = true; $(".t-photo-hint", f).textContent = "İsteğe bağlı"; };
       var tx = $("#t-text", f); tx.oninput = function () { $("#t-len", f).textContent = tx.value.length; };
       $("#t-anon", f).onchange = function (e) { $("#t-from", f).disabled = e.target.checked; };
       $(".t-send", f).onclick = function () {
         var text = tx.value.trim(), from = $("#t-anon", f).checked ? "" : $("#t-from", f).value.trim().slice(0, 30);
         if (text.length < 2) { toast("Bir mesaj yaz."); tx.focus(); return; }
         var b = this; b.disabled = true; b.textContent = "Gönderiliyor…";
-        sendGift(t.id, pick, from, text.slice(0, 500)).then(function () {
+        sendGift(t.id, pick, from, text.slice(0, 500), img).then(function () {
           if (demo) watchOrns(t.id, function (l) { orns = l; drawTree(); });
           sheet('<div class="t-card"><div class="t-card-orn">' + ornSvg(pick, 72) + '</div><h2 class="t-h2">Süsün ağaçta! 🎄</h2><p class="muted">Mesajın 1 Ocak\'ta açılacak.</p></div><a class="btn" href="agac.html">Sen de kendi ağacını oluştur →</a>');
         }).catch(function (e) { b.disabled = false; b.textContent = "Gönder 🎁"; toast("Gönderilemedi (" + ((e && e.code) || "hata") + ")."); });
