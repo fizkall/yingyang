@@ -57,21 +57,22 @@ canvas{width:100%;height:100%;display:block}
 <button id="kD" style="right:11.5%;bottom:4%"><i id="kDf"></i>☾</button>
 <button id="kS" style="right:1.5%;bottom:22%">☀</button>
 <button id="kJ" style="right:1.5%;bottom:4%">⤒</button>
+<button id="kE" style="right:11.5%;bottom:22%;display:none">⊙</button>
 </div>
 <button id="menuBtn" class="ui" aria-label="Menü">☰</button>
-<div id="help" class="ui">← → / A D yürü · W / Boşluk zıpla · Shift parla · S kısıl · R son noktaya dön · Esc menü</div>
+<div id="help" class="ui">← → / A D yürü · W / Boşluk zıpla · Shift parla · S kısıl · E fener · R son noktaya dön · Esc menü</div>
 </div>
 <div id="promo"><div class="in">
 <canvas id="pHero" width="960" height="540"></canvas>
 <h1>TAIJI</h1>
 <p class="tag">Zıtlar birbirini yok etmez, tamamlar.</p>
 <p class="sub" id="pSub"></p>
-<div class="cta"><button id="contBtn" style="display:none"></button><button id="playNow">▶ Oyna</button><a id="wipe" href="#" style="display:none">Kaydı sil</a><span id="pHint">Yaklaşık 4 dakika · telefonda yatay oynanır</span></div>
+<div class="cta"><button id="contBtn" style="display:none"></button><button id="playNow">▶ Oyna</button><a id="wipe" href="#" style="display:none">Kaydı sil</a><span id="pHint">2 bölüm oynanabilir · yaklaşık 9 dakika · telefonda yatay oynanır</span></div>
 <h2>Oyun hakkında</h2>
 <p class="about">Taiji, Yin ve Yang Çalıştayı '27 için hazırlanan kısa ve felsefi bir bulmaca-platform oyunu. Evrenin ilk anında doğan iki kıvılcım, gece vakti Antik Çin'in sisli dağlarına iner ve insan suretine bürünür. Sen ışığın tarafı Yang'sın; gölgenin prensesi Yin'in peşindesin. Işığın bir yolu açarken bir başkasını kapatır. Zıtların birbirini yok etmediğini, tamamladığını keşfedeceksin.</p>
 <div class="facts">
 <div><small>TÜR</small>Bulmaca-platform</div>
-<div><small>SÜRE</small>Bölüm 1 ≈ 4 dk · tam oyun ≈ 15 dk</div>
+<div><small>SÜRE</small>Bölüm 1–2 ≈ 9 dk · 8 bölümlük tam oyun ≈ 40 dk</div>
 <div><small>PLATFORM</small>Bilgisayar ve telefon tarayıcısı, kurulum yok</div>
 <div><small>KAYIT</small>Otomatik, bu cihazda saklanır</div>
 <div><small>ANLATIM</small>Metinsiz; ışık, gölge ve müzikle</div>
@@ -86,8 +87,8 @@ canvas{width:100%;height:100%;display:block}
 <h2>Bölümler</h2>
 <div class="grid">
 <div class="card go" data-go="1"><canvas id="pC1" width="960" height="540"></canvas><b><span class="sl">一</span>Başlangıç<span class="st play">▶ Oyna</span></b><p>Kozmik boşlukta iki kıvılcım: ışık köprüleri, mürekkep basamakları ve ilk çekim.</p></div>
-<div class="card go" data-go="2"><canvas id="pC2" width="960" height="540"></canvas><b><span class="sl">二</span>İniş<span class="st play">▶ İnişi oyna</span></b><p>Gece vakti Antik Çin. Bulutların ritmi, çamın gölgesi ve Yin'i aynalayan ay gölü.</p></div>
-<div class="card"><canvas id="pC3" width="960" height="540"></canvas><b><span class="sl">三</span>Bir<span class="st soon">Yakında</span></b><p>Tapınakta sonsuz kovalamaca. Kovaladıkça kaçar; durduğunda yanına gelir.</p></div>
+<div class="card go" data-go="2"><canvas id="pC2" width="960" height="540"></canvas><b><span class="sl">二</span>İniş<span class="st play">▶ Oyna</span></b><p>Gece vakti Antik Çin: bulut saati, çamın gölgesi, nefes alan adımlar ve ilk yanılsama.</p></div>
+<div class="card"><canvas id="pC3" width="960" height="540"></canvas><b><span class="sl">三</span>Bölüm 3–8<span class="st soon">Yakında</span></b><p>Rüzgar, İvme, Yansıma, Kırılma, Denge ve Bir: bambu kayalıkları, fener kancaları, ayna gölleri ve sonsuz avlu.</p></div>
 </div>
 <h2>Karakterler</h2>
 <div class="grid roster">
@@ -127,9 +128,10 @@ let lastNote=0;function softNote(now){if(now-lastNote<.18)return;lastNote=now;pl
 /* ---------------- INPUT ---------------- */
 const keys={L:0,R:0,J:0,S:0,D:0};let jumpPressed=0,anyKey=0;
 const KM={ArrowLeft:'L',KeyA:'L',ArrowRight:'R',KeyD:'R',ArrowUp:'J',KeyW:'J',Space:'J',ShiftLeft:'S',ShiftRight:'S',ArrowDown:'D',KeyS:'D'};
-addEventListener('keydown',e=>{audioInit();const k=KM[e.code];if(k){if(k=='J'&&!keys.J)jumpPressed=.12;keys[k]=1;e.preventDefault()}if(e.code=='KeyR')respawn();if(e.code=='Escape')toMenu();if(e.code=='Enter'||e.code=='Space')anyKey=1});
+addEventListener('keydown',e=>{audioInit();const k=KM[e.code];if(k){if(k=='J'&&!keys.J)jumpPressed=.12;keys[k]=1;e.preventDefault()}if(e.code=='KeyR')respawn();if(e.code=='Escape')toMenu();if(e.code=='KeyE')lanternPressed=1;if(e.code=='Enter'||e.code=='Space')anyKey=1});
 addEventListener('keyup',e=>{const k=KM[e.code];if(k)keys[k]=0});
 let dimT=0;const DIM=3.5;const dimOn=()=>keys.D||dimT>0;
+$('kE').addEventListener('pointerdown',e=>{e.preventDefault();audioInit();lanternPressed=1});
 $('kD').addEventListener('pointerdown',e=>{e.preventDefault();audioInit();dimT=dimT>0?0:DIM;pluck(dimT>0?165:247.5,.1,1.2)});
 for(const[id,k]of[['kL','L'],['kR','R'],['kJ','J'],['kS','S']]){const b=$(id);const on=e=>{e.preventDefault();audioInit();if(k=='J'&&!keys.J)jumpPressed=.12;keys[k]=1;b.classList.add('on')};const off=e=>{e.preventDefault();keys[k]=0;b.classList.remove('on')};b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);b.addEventListener('pointerleave',off)}
 let tapPos=null;cv.addEventListener('pointerdown',e=>{audioInit();const r=cv.getBoundingClientRect();tapPos=[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]});
@@ -234,7 +236,7 @@ function distRect(px,py,p){const dx=Math.max(p.x-px,0,px-(p.x+p.w)),dy=Math.max(
 function overlapYang(p){return yang.x+10>p.x&&yang.x-10<p.x+p.w&&yang.y+10>p.y&&yang.y-10<p.y+p.h}
 function lit(p){if(distRect(yang.x,yang.y,p)>=yang.R)return false;if(yin.vis>.5&&distRect(yin.x,yin.y,p)<76)return false;return true}
 function updateSolids(now){for(const p of PL){let s=p.t=='solid'?true:p.t=='light'?lit(p):!lit(p);if(s&&p.t!='solid'&&overlapYang(p))s=false;if(s&&!p.sol&&p.t!='solid'&&Math.abs(p.x+p.w/2-yang.x)<260)softNote(now);p.sol=s}}
-function respawn(){if(state!='ch1')return;const c=CPS[cp];yang.x=c.x;yang.y=c.y;yang.vx=yang.vy=0;deadT=0;yin.x=c.x+260;yin.vis=1;yin.diss=0;pluck(165,.15,2)}
+function respawn(){if(state=='ch2'){respawn2();return}if(state!='ch1')return;const c=CPS[cp];yang.x=c.x;yang.y=c.y;yang.vx=yang.vy=0;deadT=0;yin.x=c.x+260;yin.vis=1;yin.diss=0;pluck(165,.15,2)}
 function stepYang(dt,now){const want=keys.S?230:dimOn()?0:120;yang.R=lerp(yang.R,want,Math.min(1,dt*(want<yang.R?16:7)));
 const dir=(keys.R?1:0)-(keys.L?1:0);if(dir)yang.face=dir;yang.vx+=(dir*230-yang.vx)*Math.min(1,dt*(yang.gr?14:9));
 yang.vy+=1500*dt;if(!keys.J&&yang.vy<-150)yang.vy+=1700*dt;yang.vy=Math.min(yang.vy,900);
@@ -276,6 +278,125 @@ if(Math.random()<.3*a)drips.push({x:px+(Math.random()-.5)*8,y:py+8,vx:(Math.rand
 function particles(dt){for(const m of motes){m.x+=m.vx*dt;m.y+=m.vy*dt;m.l-=dt*1.1;if(m.l>0){x.fillStyle=`rgba(240,250,244,${.8*m.l})`;x.fillRect(m.x,m.y,1.7,1.7)}}while(motes.length&&motes[0].l<=0)motes.shift();
 for(const d of drips){d.vy+=300*dt;d.x+=d.vx*dt;d.y+=d.vy*dt;d.l-=dt*1.3;if(d.l>0){x.fillStyle=`rgba(2,3,5,${.9*d.l})`;E(x,d.x,d.y,2.2*d.l+.4,2.6*d.l+.4)}}while(drips.length&&drips[0].l<=0)drips.shift();if(drips.length>300)drips.splice(0,drips.length-300);if(motes.length>300)motes.splice(0,motes.length-300)}
 
+/* ---------------- CHAPTER 2: GECE İNİŞİ VE ÇAM ORMANI ---------------- */
+const GS=.62,TRUNK={x:1600,y0:30,y1:200},LANT0={x:1250,y:200};
+const PL2=[
+{x:-300,y:460,w:720,h:500,t:'stone'},
+{x:452,y:412,w:70,h:12,t:'moon'},{x:560,y:366,w:70,h:12,t:'moon'},
+{x:664,y:330,w:110,h:500,t:'stone'},
+{x:806,y:292,w:70,h:12,t:'moon'},{x:912,y:252,w:70,h:12,t:'moon'},{x:1016,y:214,w:70,h:12,t:'moon'},
+{x:1110,y:200,w:600,h:600,t:'stone'},
+{x:1712,y:204,w:62,h:14,t:'shade'},{x:1778,y:204,w:62,h:14,t:'shade'},{x:1844,y:204,w:62,h:14,t:'shade'},{x:1910,y:204,w:62,h:14,t:'shade'},{x:1976,y:204,w:64,h:14,t:'shade'},
+{x:2044,y:200,w:310,h:600,t:'stone'},
+{x:2394,y:200,w:80,h:14,t:'light'},{x:2514,y:196,w:80,h:16,t:'ink'},{x:2634,y:200,w:80,h:14,t:'light'},{x:2754,y:196,w:80,h:16,t:'ink'},{x:2874,y:200,w:80,h:14,t:'light'},
+{x:2994,y:200,w:1416,h:600,t:'stone'},
+{x:3660,y:112,w:120,h:14,t:'stone',thin:1},{x:4140,y:112,w:120,h:14,t:'stone',thin:1},
+{x:4410,y:-300,w:300,h:1100,t:'stone'}
+];
+PL2.forEach((p,i)=>{p.vis=p.t=='stone'?1:0;p.sol=p.t=='stone';const R=rng(i*131+7);p.blobs=[];if(p.t=='ink'||p.t=='shade'){const n=Math.max(3,p.w/14|0);for(let k=0;k<n;k++)p.blobs.push([p.x+(k+.5)*p.w/n+(R()-.5)*4,p.y+p.h*.5+(R()-.5)*3,p.w/n*.75+R()*4,p.h*.5+R()*2,(R()-.5)*.3,R()])}});
+const CP2=[{x:60,y:460},{x:1140,y:200},{x:2080,y:200},{x:3010,y:200}];
+const YP2=[[-400,460],[420,460],[452,412],[664,330],[780,330],[1100,200],[4420,200]];
+function yinPath2(px){for(let i=0;i<YP2.length-1;i++){const a=YP2[i],b=YP2[i+1];if(px<=b[0]){const u=clamp((px-a[0])/(b[0]-a[0]),0,1);return lerp(a[1],b[1],u)}}return 200}
+const P={x:60,y:460,vx:0,vy:0,gr:false,coy:0,R:120,face:1,still:0};
+const Y2={x:340,y:460,vis:1,diss:0,mv:false,face:1};
+const lant={x:LANT0.x,y:LANT0.y,held:false};
+const R4={st:'idle',copies:[],smoke:[],winT:0};
+const PINES=[];{const R=rng(77);for(let i=0;i<40;i++)PINES.push({x:i*190+R()*120,h:120+R()*120,w:40+R()*40})}
+let cp2=0,lanternPressed=0,ch2T=0,moonOn=true,moonA=1,ch2Hint=0;
+function boxHit(p){return P.x+9>p.x&&P.x-9<p.x+p.w&&P.y>p.y&&P.y-60<p.y+p.h}
+function haloLit(p){return distRect(P.x,P.y-40,p)<P.R}
+function lanternPos(){return lant.held?{x:P.x+10*P.face,y:P.y-30}:{x:lant.x,y:lant.y-22}}
+function segX(ax,ay,bx,by,X,y0,y1){if((ax-X)*(bx-X)>0||ax==bx)return false;const y=ay+(by-ay)*(X-ax)/(bx-ax);return y>=y0&&y<=y1}
+function shadowed(p){const L=lanternPos(),cx=p.x+p.w/2,cy=p.y+3;if(Math.hypot(cx-L.x,cy-L.y)>820)return false;return segX(L.x,L.y,cx,cy,TRUNK.x,TRUNK.y0,TRUNK.y1)}
+function updateSolids2(now){for(const p of PL2){let s;if(p.t=='stone')s=true;else if(p.t=='moon')s=moonOn;else if(p.t=='light')s=haloLit(p);else if(p.t=='ink')s=!haloLit(p);else s=shadowed(p);
+if(s&&!p.sol&&p.t!='stone'&&Math.abs(p.x+p.w/2-P.x)<300)softNote(now);p.sol=s}}
+function ensureCh2Obj(){if(!ch2)ch2={yx:330,ix:900,mv:false,face:1,vx:0,jy:0,jv:0,revealT:0,fled:true,inks:[],motes:[]}}
+function startCh2Level(i){ensureCh2Obj();cp2=clamp(i|0,0,CP2.length-1);const c=CP2[cp2];Object.assign(P,{x:c.x,y:c.y,vx:0,vy:0,gr:true,R:120,face:1,still:0});Object.assign(Y2,{x:c.x+280,y:yinPath2(c.x+280),vis:1,diss:0});
+lant.held=false;lant.x=LANT0.x;lant.y=LANT0.y;R4.st='idle';R4.copies=[];R4.smoke=[];R4.winT=0;camX=P.x-380;camY=clamp(P.y-330,-150,140);motes.length=drips.length=0;droneOn();ch2T=0;
+writeSave({pick,stage:'ch2',cp2});setState('ch2')}
+function respawn2(){if(state!='ch2')return;const c=CP2[cp2];Object.assign(P,{x:c.x,y:c.y,vx:0,vy:0});deadT=0;if(cp2<=1&&!lant.held&&lant.x>1700){lant.x=LANT0.x;lant.y=LANT0.y}if(lant.held&&cp2<2){}Y2.x=c.x+280;Y2.vis=1;Y2.diss=0;if(R4.st!='idle'&&R4.st!='win'){R4.st='chase';R4.copies=[];Y2.x=3950}pluck(165,.15,2)}
+function groundBelow(){let best=null;for(const p of PL2){if(p.t!='stone')continue;if(P.x>p.x&&P.x<p.x+p.w&&Math.abs(P.y-p.y)<2)best=p}return best}
+function stepP(dt,now){const want=keys.S?230:dimOn()?0:120;P.R=lerp(P.R,want,Math.min(1,dt*(want<P.R?16:7)));
+const dir=(keys.R?1:0)-(keys.L?1:0);if(dir)P.face=dir;P.vx+=(dir*210-P.vx)*Math.min(1,dt*(P.gr?14:9));
+P.vy+=1500*dt;if(!keys.J&&P.vy<-150)P.vy+=1700*dt;P.vy=Math.min(P.vy,900);
+if(jumpPressed>0&&(P.gr||P.coy>0)){P.vy=-620;P.gr=false;P.coy=0;jumpPressed=0;pluck(NOTES[3+(Math.random()*4|0)],.08,1)}
+P.x+=P.vx*dt;for(const p of PL2){if(!p.sol||p.t!='stone'||p.thin)continue;if(boxHit(p)){if(P.gr&&p.y>=P.y-10&&p.y<=P.y){P.y=p.y;continue}if(P.vx>0)P.x=p.x-9;else if(P.vx<0)P.x=p.x+p.w+9;P.vx=0}}
+const prevY=P.y;P.gr=false;P.y+=P.vy*dt;for(const p of PL2){if(!p.sol)continue;const oneWay=p.t!='stone'||p.thin;if(!boxHit(p))continue;
+if(oneWay){if(P.vy>=0&&prevY<=p.y+1){P.y=p.y;P.gr=true;P.vy=0}continue}
+if(P.vy>0){P.y=p.y;P.gr=true}else P.y=p.y+p.h+60;P.vy=0}
+P.coy=P.gr?.1:Math.max(0,P.coy-dt);
+if(P.gr){for(let i=CP2.length-1;i>cp2;i--){if(P.x>CP2[i].x){cp2=i;writeSave({stage:'ch2',cp2:i});pluck(NOTES[7],.1,2);break}}}
+if(lanternPressed){lanternPressed=0;const L=lanternPos();if(lant.held){const g=groundBelow();if(g&&P.gr){lant.held=false;lant.x=P.x+14*P.face;lant.y=P.y;pluck(196,.12,1.5)}}else if(Math.abs(P.x-lant.x)<46&&Math.abs(P.y-lant.y)<30){lant.held=true;pluck(294,.12,1.5)}}
+P.still=(Math.abs(P.vx)<12&&P.gr)?P.still+dt:0;
+if(P.y>900){deadT+=dt;if(deadT>.45)respawn2()}}
+function stepY2(dt){
+if(P.x>3020&&R4.st=='idle'){R4.st='chase';Y2.x=Math.max(Y2.x,3950);Y2.vis=1;Y2.diss=0}
+if(R4.st=='idle'){const bound=3460;if(Y2.diss>0){Y2.diss-=dt;if(Y2.diss<=0){Y2.x=clamp(P.x+280,-200,bound);Y2.vis=0}}
+else{const want=clamp(P.x+280,-200,bound),d=want-Y2.x;Y2.mv=Math.abs(d)>6;if(Math.abs(d)>2)Y2.face=d>0?1:-1;Y2.x+=clamp(d*4,-300,300)*dt;Y2.vis=Math.min(1,Y2.vis+dt*2);
+if(Math.abs(P.x-Y2.x)<16&&Math.abs(P.y-Y2.y)<50){Y2.diss=.9;Y2.vis=0;pluck(98,.18,2);for(let i=0;i<24;i++)drips.push({x:Y2.x,y:Y2.y-30,vx:(Math.random()-.5)*220,vy:-Math.random()*200,l:1})}}
+Y2.y=lerp(Y2.y,yinPath2(Y2.x),Math.min(1,dt*8));return}
+if(R4.st=='chase'){Y2.vis=Math.min(1,Y2.vis+dt*2);const dx=Y2.x-P.x;let v=0;if(Math.abs(dx)<300)v=Math.sign(dx||1)*250;Y2.x=clamp(Y2.x+v*dt,3480,4392);Y2.mv=v!=0;Y2.face=v?Math.sign(v):(dx>0?-1:1);Y2.y=200;
+const corner=(Y2.x<=3482||Y2.x>=4390)&&Math.abs(dx)<120;if(corner||(P.still>2&&Math.abs(dx)<650))split();return}
+if(R4.st=='split'){for(const c of R4.copies){if(c.gone)continue;const ox=c.x;c.x=lerp(c.x,c.tx,Math.min(1,dt*1.8));c.y=lerp(c.y,c.ty-Math.sin(clamp((c.tx-c.x)/(c.tx-c.sx||1),0,1)*Math.PI)*60*0,Math.min(1,dt*2.2));c.mv=Math.abs(c.x-ox)>.4;c.face=c.tx>c.x?1:-1;if(!c.mv)c.face=P.x>c.x?1:-1;
+const d=Math.hypot(P.x-c.x,P.y-c.y),dc=Math.hypot(P.x-c.x,P.y-40-(c.y-30));
+if(!c.real){if(P.R>180&&dc<P.R){evap(c,false)}else if(d<70){evap(c,true);return}}
+else if(d<64&&P.gr&&P.y<=120){R4.st='win';R4.winT=0;c.win=1;pluck(NOTES[5],.18,3);pluck(NOTES[8],.12,3);pluck(NOTES[9],.1,3.5);return}}}}
+function split(){R4.st='split';const r=Math.random()<.5?0:1;R4.copies=[{x:Y2.x,y:200,sx:Y2.x,tx:3720,ty:112,real:r==0},{x:Y2.x,y:200,sx:Y2.x,tx:4200,ty:112,real:r==1}];Y2.vis=0;pluck(NOTES[1],.14,2);pluck(NOTES[6],.1,2);for(let i=0;i<20;i++)R4.smoke.push({x:Y2.x+(Math.random()-.5)*30,y:170+(Math.random()-.5)*40,vx:(Math.random()-.5)*40,vy:-20-Math.random()*20,l:1})}
+function evap(c,reset){c.gone=true;pluck(523,.1,1.2);for(let i=0;i<30;i++)R4.smoke.push({x:c.x+(Math.random()-.5)*24,y:c.y-30+(Math.random()-.5)*50,vx:(Math.random()-.5)*60,vy:-30-Math.random()*30,l:1});
+if(reset){setTimeout(()=>{if(R4.st=='split'){R4.st='chase';R4.copies=[];Y2.x=3950;Y2.vis=0;pluck(110,.15,2)}},700)}}
+function drawPine(px,base,h,col){x.fillStyle=col;x.fillRect(px-7,base-h,14,h);const tiers=[[.96,70],[.8,92],[.63,110],[.45,84],[.3,60]];for(const[tt,w]of tiers){const ty=base-h*tt;E(x,px+8,ty,w,12,-.04);E(x,px-12,ty+7,w*.62,9,.07)}}
+function drawLantern(lx,ly,lit){x.fillStyle='#0b1416';x.fillRect(lx-6,ly-14,12,14);x.fillRect(lx-9,ly-18,18,4);x.fillRect(lx-5,ly-30,10,12);x.beginPath();x.moveTo(lx-11,ly-30);x.quadraticCurveTo(lx,ly-40,lx+11,ly-30);x.fill();
+const f=.85+.15*Math.sin(performance.now()/90)*Math.sin(performance.now()/260);x.fillStyle=`rgba(255,206,130,${.95*f})`;x.fillRect(lx-3.5,ly-28,7,8);
+x.save();x.globalCompositeOperation='lighter';for(let r=5;r>0;r--){x.fillStyle=`rgba(255,200,120,${.035*f})`;x.beginPath();x.arc(lx,ly-24,r*30,0,7);x.fill()}x.restore()}
+function drawDoor(dx,dy,open,glow){x.fillStyle='#0d1a1c';x.fillRect(dx-38,dy-58,6,58);x.fillRect(dx+32,dy-58,6,58);x.beginPath();x.moveTo(dx-56,dy-56);x.quadraticCurveTo(dx,dy-74,dx+56,dy-56);x.lineTo(dx+48,dy-50);x.lineTo(dx-48,dy-50);x.fill();
+x.fillStyle=open?`rgba(244,235,208,${.55+.3*glow})`:'#4a1a1a';x.fillRect(dx-32,dy-50,64,50);if(!open){x.strokeStyle='#2a0e0e';x.lineWidth=2;x.beginPath();x.moveTo(dx,dy-50);x.lineTo(dx,dy);x.stroke();x.fillStyle='#b08a3c';E(x,dx-5,dy-24,1.6,1.6);E(x,dx+5,dy-24,1.6,1.6)}else{halo2(dx,dy-26,80,.03*glow)}}
+function drawStone(p){if(p.x-camX>CW+20||p.x+p.w-camX<-20)return;if(p.thin){x.fillStyle='#1c3438';x.fillRect(p.x,p.y,p.w,p.h);x.fillStyle='#2b4a4f';for(let k=0;k<p.w;k+=12)x.fillRect(p.x+k,p.y,8,4);x.strokeStyle='rgba(155,224,216,.6)';x.lineWidth=1.2;x.beginPath();x.moveTo(p.x,p.y);x.lineTo(p.x+p.w,p.y);x.stroke();return}
+if(p.h>1000){x.fillStyle='#3a1e1c';x.fillRect(p.x,p.y,p.w,p.h);x.fillStyle='rgba(0,0,0,.25)';for(let yy=p.y;yy<p.y+p.h;yy+=26)for(let xx=p.x+((yy/26|0)%2)*20;xx<p.x+p.w;xx+=40)x.fillRect(xx,yy,38,24);x.fillStyle='#1c3438';x.fillRect(p.x-14,180,p.w+28,20);x.strokeStyle='rgba(155,224,216,.5)';x.beginPath();x.moveTo(p.x-14,180);x.lineTo(p.x+p.w+14,180);x.stroke();x.fillStyle='#14090a';x.fillRect(p.x,200,8,p.h);return}const g=x.createLinearGradient(0,p.y,0,p.y+160);g.addColorStop(0,'#1a2f33');g.addColorStop(1,'#0a1315');x.fillStyle=g;x.fillRect(p.x,p.y,p.w,p.h);
+x.fillStyle='#22393d';for(let k=0;k<p.w;k+=18){x.beginPath();x.arc(p.x+k+9,p.y+2,9,Math.PI,0);x.fill()}x.strokeStyle='rgba(155,224,216,.55)';x.lineWidth=1.2;x.beginPath();for(let k=0;k<p.w;k+=18){x.moveTo(p.x+k,p.y+2);x.arc(p.x+k+9,p.y+2,9,Math.PI,0)}x.stroke();
+x.fillStyle='rgba(155,224,216,.05)';for(let k=13;k<p.w;k+=41)x.fillRect(p.x+k,p.y+24+((k*7)%40),2,2)}
+function drawPlat2(p,t){p.vis=lerp(p.vis,p.sol?1:0,.2);const v=p.vis;
+if(p.t=='moon'){const warn=(p.sol&&ch2Hint>3.3&&ch2Hint<4)?(.5+.5*Math.sin(t*40)):1;if(v<.98){x.save();x.setLineDash([4,5]);x.strokeStyle=`rgba(244,235,208,${.32*(1-v)})`;x.strokeRect(p.x,p.y,p.w,p.h);x.restore()}
+if(v>.02){x.save();x.globalAlpha=v*warn;x.globalCompositeOperation='lighter';x.fillStyle='rgba(220,240,232,.07)';for(let r=1;r<4;r++)x.fillRect(p.x-r*6,p.y-r*5,p.w+r*12,p.h+r*10);x.restore();x.save();x.globalAlpha=v*warn;x.fillStyle='#dcefe8';x.fillRect(p.x,p.y,p.w,p.h);x.fillStyle='#9fd3cb';x.fillRect(p.x,p.y,p.w,2);x.restore()}}
+else if(p.t=='light'){if(v<.98){x.save();x.setLineDash([4,5]);x.strokeStyle=`rgba(233,223,199,${.3*(1-v)})`;x.strokeRect(p.x,p.y,p.w,p.h);x.restore()}
+if(v>.02){x.save();x.globalAlpha=v;x.fillStyle='#e9dfc7';x.fillRect(p.x,p.y,p.w,p.h);x.fillStyle='#c9a24a';x.fillRect(p.x,p.y,p.w,2);x.fillStyle='rgba(120,100,70,.25)';for(let k=6;k<p.w;k+=11)x.fillRect(p.x+k,p.y+4,5,1);x.restore()}}
+else{const rim=p.t=='shade'?'170,150,210':'150,205,198';for(const bb of p.blobs){if(v>.03){x.fillStyle=`rgba(3,4,6,${v})`;E(x,bb[0],bb[1],bb[2],bb[3],bb[4]);x.strokeStyle=`rgba(${rim},${.5*v})`;x.lineWidth=1;x.beginPath();x.ellipse(bb[0],bb[1],bb[2],bb[3],bb[4],Math.PI*1.05,Math.PI*1.95);x.stroke()}
+const d=1-v;if(d>.03){x.fillStyle=`rgba(${rim},${.25*d})`;for(let k=0;k<3;k++){const ox=Math.sin(t*1.3+bb[5]*9+k*2)*bb[2]*.7,oy=-d*12-k*4+Math.cos(t+bb[5]*5+k)*2;x.fillRect(bb[0]+ox,bb[1]+oy,1.6,1.6)}}}}}
+function hints2(t){const H=[[300,380,'Bulut geçerken bekle; ay ışığı dönünce tırman'],[1250,120,coarse?'⊙  feneri al / bırak':'E  feneri al / bırak'],[1460,100,'Çamın gölgesi uçurumun üstüne düşmeli'],[2300,110,coarse?'Havada ☾ dokun: nefes al, nefes ver':'Havada S bas / bırak: nefes al, nefes ver'],[3150,100,'Gerçek olan iz bırakır']];
+for(const[hx,hy,s]of H){const d=Math.abs(P.x-hx);const a=clamp(1-(d-140)/240,0,1)*.65;if(a>.01)label(s,hx,hy,15,a)}}
+function frameCh2(t,dt,now){
+if(state=='ch2'){ch2T+=dt;ch2Hint=P.x<1110?(ch2T%6):0;moonOn=P.x<1110?ch2Hint<4:true;stepP(dt,now);stepY2(dt);updateSolids2(now);if(R4.st=='win'){setState('ch2end')}}
+else{R4.winT+=dt;updateSolids2(now)}
+moonA=lerp(moonA,moonOn?1:0,Math.min(1,dt*5));
+camX=lerp(camX,P.x-380,Math.min(1,dt*4));camY=lerp(camY,clamp(P.y-330,-150,140),Math.min(1,dt*3));
+x.save();x.translate(-48,-27+clamp(-(camY-130)*.08,-24,24));x.scale(S2*1.1,S2*1.1);CH2.drawBack(t);x.restore();
+if(moonA<.99){const a=1-moonA;x.fillStyle=`rgba(4,9,14,${.4*a})`;x.fillRect(0,0,CW,CH);x.save();x.globalAlpha=a;for(let i=0;i<5;i++){x.fillStyle='rgba(30,50,56,.9)';E(x,505+i*40-80,190+(i%2)*14,120,30)}x.restore()}
+x.fillStyle='#0f2226';for(const pn of PINES){const sx=((pn.x-camX*.45)%7600+7600)%7600-200;if(sx<-150||sx>CW+150)continue;const base=CH+30-(camY-130)*.25;x.globalAlpha=.55;drawPine(sx,base,pn.h,'#1d3a3f');x.globalAlpha=1}
+x.fillStyle='rgba(170,215,208,0.06)';for(let i=0;i<3;i++)E(x,((t*14+i*380)%1400)-220,430+i*16,300,16);
+x.save();x.translate(-camX,-camY);
+drawPine(TRUNK.x,200,175,'#0a1416');
+const L=lanternPos();if(L.x<TRUNK.x-2&&Math.abs(L.x-TRUNK.x)<820){const ext=(py)=>{const k=(2200-L.x)/(TRUNK.x-L.x);return[L.x+(TRUNK.x-L.x)*k,L.y+(py-L.y)*k]};const a=ext(TRUNK.y0),b=ext(TRUNK.y1);x.save();x.beginPath();x.rect(TRUNK.x,130,640,130);x.clip();const gg=x.createLinearGradient(0,130,0,260);gg.addColorStop(0,'rgba(0,0,0,0)');gg.addColorStop(1,'rgba(0,0,0,.42)');x.fillStyle=gg;x.beginPath();x.moveTo(TRUNK.x,TRUNK.y0);x.lineTo(a[0],a[1]);x.lineTo(b[0],b[1]);x.lineTo(TRUNK.x,TRUNK.y1);x.fill();x.restore()}
+if(!lant.held&&lant.x>=TRUNK.x){x.strokeStyle=`rgba(255,206,130,${.25+.15*Math.sin(t*3)})`;x.lineWidth=1.2;x.beginPath();x.ellipse(1530,201,22,4,0,0,7);x.stroke()}
+for(const p of PL2){if(p.t=='stone')drawStone(p)}
+for(const p of PL2){if(p.t!='stone')drawPlat2(p,t)}
+const open=R4.st=='win'||state=='ch2end';const rc=R4.copies.find(c=>c.real);drawDoor(3720,112,open&&rc&&rc.tx==3720,Math.min(1,R4.winT));drawDoor(4200,112,open&&rc&&rc.tx==4200,Math.min(1,R4.winT));
+if(!lant.held)drawLantern(lant.x,lant.y,true);
+if(R4.st=='idle'||R4.st=='chase'){if(Y2.vis>.02){x.save();x.globalAlpha=Y2.vis;hero('yin',Y2.x,Y2.y,GS,t+.4,Y2.mv,Y2.face);x.restore();if(Math.random()<.35*Y2.vis)drips.push({x:Y2.x-8*Y2.face+(Math.random()-.5)*8,y:Y2.y-4,vx:0,vy:10,l:1})}}
+for(const c of R4.copies){if(c.gone)continue;let al=1;if(c.win){al=clamp(1-R4.winT/1.4,0,1)}x.save();x.globalAlpha=al;hero('yin',c.x,c.y,GS,t+.4,c.mv,c.face);x.restore();if(c.real&&Math.random()<.4*al)drips.push({x:c.x-8*c.face+(Math.random()-.5)*8,y:c.y-4,vx:0,vy:10,l:1})}
+for(const s of R4.smoke){s.x+=s.vx*dt;s.y+=s.vy*dt;s.l-=dt*.9;if(s.l>0){x.fillStyle=`rgba(200,215,212,${.22*s.l})`;E(x,s.x,s.y,6+(1-s.l)*10,6+(1-s.l)*10)}}R4.smoke=R4.smoke.filter(s=>s.l>0);
+halo2(P.x,P.y-40,Math.max(4,P.R),.022);
+x.save();x.beginPath();x.arc(P.x,P.y-40,Math.max(1,P.R),0,7);x.clip();for(const p of PL2){if(p.t=='stone'&&!p.thin&&Math.abs(p.x+p.w/2-P.x)<p.w/2+P.R){x.strokeStyle='rgba(225,245,238,.5)';x.lineWidth=1.4;x.beginPath();for(let k=0;k<p.w;k+=18){x.moveTo(p.x+k,p.y+2);x.arc(p.x+k+9,p.y+2,9,Math.PI,0)}x.stroke()}}x.restore();
+if(Math.random()<.5)motes.push({x:P.x+(Math.random()-.5)*16,y:P.y-8,vx:(Math.random()-.5)*20-P.vx*.1,vy:-12-Math.random()*16,l:1});
+hero(pick,P.x,P.y,GS,t,Math.abs(P.vx)>15||!P.gr,P.face);
+if(lant.held)drawLantern(P.x+12*P.face,P.y-6,true);
+if(dimT>0){x.strokeStyle='rgba(150,205,198,.8)';x.lineWidth=2;x.beginPath();x.arc(P.x,P.y-40,30,-Math.PI/2,-Math.PI/2+Math.PI*2*dimT/DIM);x.stroke()}
+particles(dt);hints2(t);x.restore();
+x.drawImage(grain,0,0,CW,CH);vignette(.45);
+if(deadT>0){x.fillStyle=`rgba(0,0,0,${clamp(deadT*2.2,0,1)})`;x.fillRect(0,0,CW,CH)}
+const ia=state=='ch2'?clamp(Math.min(sT*2,(2.6-sT)*1.5),0,1):0;if(ia>0&&cp2==0){seal(CW/2,CH/2-40,1.6,'二',ia);label('İniş · Çam Ormanı',CW/2,CH/2+20,20,ia*.85)}
+seal(36,36,.8,'二',.85);
+if(state=='ch2end'){const a=clamp((R4.winT-1.2)/1,0,1);if(a>0){x.fillStyle=`rgba(5,8,13,${.5*a})`;x.fillRect(0,0,CW,CH);seal(CW/2,CH/2-30,1.8,'二',a);label('İniş tamamlandı',CW/2,CH/2+36,24,a)}
+if(R4.winT>3.6){writeSave({pick,stage:'ch2done'});setState('end')}}}
+
 /* ---------------- STATE MACHINE ---------------- */
 let state='title',sT=0,tStart=0,pick='yangM',hover=null;
 let spiral=null,comet=null,ch2=null,flash=0;
@@ -300,18 +421,18 @@ x.restore();x.drawImage(grain,0,0,CW,CH);vignette(.55);seal(40,40,.9,'三',.9)})
 for(const[id,k]of[['pR1','yangM'],['pR2','yangF'],['pR3','yin']])renderTo(id,(w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#24434c');g.addColorStop(1,'#0b1416');x.fillStyle=g;x.fillRect(0,0,w,h);x.fillStyle='rgba(211,235,227,.9)';E(x,w*.5,h*.3,92,92);
 x.fillStyle='#3c6a6d';x.fillRect(0,h*.62,w,h);if(k!='yin')halo2(w/2,h*.55,120,.03);x.fillStyle='#0b1416';x.fillRect(0,h*.9,w,h);hero(k,w/2,h*.9,2.6,t+(k=='yin'?1:0),false,k=='yangF'?-1:1);x.drawImage(grain,0,0,w,h)});
 promoBuilt=true}
-function showPromo(mode){mode=mode||'end';refreshSaveUI(mode);$('pSub').textContent=mode=='end'?"Bölüm 1'i bitirdin. Yin ve Yang yeryüzüne indi; hikâye ay ışığında devam ediyor.":'Işık ile gölgenin kovalamacası. Yin ve Yang Çalıştayı \'27 için kısa, felsefi bir bulmaca-platform oyunu.';$('playNow').textContent=mode=='end'?'▶ Baştan oyna':'▶ Oyna';$('again').textContent=mode=='end'?'Baştan oyna':'Oyuna başla';$('pHint').style.display=mode=='end'?'none':'';if(!promoBuilt)buildPromo();else{promoBuilt=false;buildPromo()}const p=$('promo');p.style.display='block';p.scrollTop=0}
+function showPromo(mode){mode=mode||'end';refreshSaveUI(mode);$('pSub').textContent=mode=='end'?"Bölüm 2'yi bitirdin. Yin tapınağın kapısından süzüldü; kovalamaca bambu kayalıklarında sürecek.":'Işık ile gölgenin kovalamacası. Yin ve Yang Çalıştayı \'27 için kısa, felsefi bir bulmaca-platform oyunu.';$('playNow').textContent=mode=='end'?'▶ Baştan oyna':'▶ Oyna';$('again').textContent=mode=='end'?'Baştan oyna':'Oyuna başla';$('pHint').style.display=mode=='end'?'none':'';if(!promoBuilt)buildPromo();else{promoBuilt=false;buildPromo()}const p=$('promo');p.style.display='block';p.scrollTop=0}
 document.querySelectorAll('#promo .go').forEach(el=>el.addEventListener('click',()=>{audioInit();$('promo').style.display='none';const v=loadSave();if(v)pick=v.pick;if(!v&&el.dataset.go=='1'){setState('select');return}if(el.dataset.go=='1')startCh1();else startCh2()}));
 $('contBtn').onclick=continueGame;$('wipe').onclick=e=>{e.preventDefault();try{localStorage.removeItem(SAVE_KEY)}catch(_){}refreshSaveUI('landing')};$('menuBtn').onclick=e=>{e.stopPropagation();toMenu()};
 const goPlay=()=>{audioInit();$('promo').style.display='none';setState('select');pluck(NOTES[4],.16,2.4)};$('again').onclick=goPlay;$('playNow').onclick=goPlay;
 const SAVE_KEY='taiji-save-v1';
 function loadSave(){try{const v=JSON.parse(localStorage.getItem(SAVE_KEY));return v&&v.pick?v:null}catch(e){return null}}
 function writeSave(o){try{localStorage.setItem(SAVE_KEY,JSON.stringify(Object.assign(loadSave()||{},o,{t:Date.now()})))}catch(e){}}
-function saveLabel(v){return v.stage=='ch2'?'▶ Devam et · Bölüm 2':'▶ Devam et · Bölüm 1, '+((v.cp||0)+1)+'. nokta'}
+function saveLabel(v){return v.stage=='ch2done'?'▶ Bölüm 2\'yi tekrar oyna':v.stage=='ch2'?'▶ Devam et · Bölüm 2'+(v.cp2!=null?', '+((v.cp2|0)+1)+'. oda':''):'▶ Devam et · Bölüm 1, '+((v.cp||0)+1)+'. nokta'}
 function refreshSaveUI(mode){const v=loadSave(),c=$('contBtn'),w=$('wipe'),pn=$('playNow');if(v&&mode!='end'){c.textContent=saveLabel(v);c.style.display='';w.style.display='';pn.textContent='Yeni oyun';pn.classList.add('alt')}else{c.style.display='none';w.style.display='none';pn.classList.remove('alt')}}
-function continueGame(){const v=loadSave();if(!v)return;audioInit();$('promo').style.display='none';pick=v.pick;if(v.stage=='ch2'){startCh2();return}startCh1();cp=clamp(v.cp|0,0,CPS.length-1);const c=CPS[cp];yang.x=c.x;yang.y=c.y;yin.x=c.x+260;camX=yang.x-380}
+function continueGame(){const v=loadSave();if(!v)return;audioInit();$('promo').style.display='none';pick=v.pick;if(v.stage=='ch2done'){ensureCh2Obj();startCh2Level(0);return}if(v.stage=='ch2'){if(v.cp2!=null){ensureCh2Obj();startCh2Level(v.cp2)}else startCh2();return}startCh1();cp=clamp(v.cp|0,0,CPS.length-1);const c=CPS[cp];yang.x=c.x;yang.y=c.y;yin.x=c.x+260;camX=yang.x-380}
 function toMenu(){if(state=='landing'||state=='end')return;keys.L=keys.R=keys.J=keys.S=keys.D=0;setState('landing');showPromo('landing')}
-function setState(s){state=s;sT=0;dimT=0;document.body.classList.toggle('playing',s!='landing'&&s!='end');$('menuBtn').style.display=(s=='landing'||s=='end'||s=='title')?'none':'block';if(s!='end'&&s!='landing')$('promo').style.display='none';$('sel').style.display=s=='select'?'flex':'none';const play=s=='ch1'||s=='ch1intro'||s=='ch2walk';$('pad').style.display=play&&coarse?'block':'none';$('help').style.display=play&&!coarse?'block':'none'}
+function setState(s){state=s;sT=0;dimT=0;document.body.classList.toggle('playing',s!='landing'&&s!='end');$('menuBtn').style.display=(s=='landing'||s=='end'||s=='title')?'none':'block';if(s!='end'&&s!='landing')$('promo').style.display='none';$('sel').style.display=s=='select'?'flex':'none';const play=s=='ch1'||s=='ch1intro'||s=='ch2walk'||s=='ch2';$('kE').style.display=s=='ch2'?'block':'none';$('pad').style.display=play&&coarse?'block':'none';$('help').style.display=play&&!coarse?'block':'none'}
 $('bm').onclick=()=>choose('yangM');$('bf').onclick=()=>choose('yangF');
 $('bm').onmouseenter=()=>hover='yangM';$('bf').onmouseenter=()=>hover='yangF';$('bm').onmouseleave=$('bf').onmouseleave=()=>hover=null;
 function choose(k){audioInit();pick=k;writeSave({pick:k,stage:'ch1',cp:0});pluck(NOTES[5],.16,2);pluck(NOTES[8],.1,2.5);startCh1()}
@@ -375,6 +496,7 @@ CH2.drawFront(t);x.restore();x.drawImage(grain,0,0,CW,CH);
 const fin=1-clamp(c.t/.6,0,1);if(fin>0){x.fillStyle=`rgba(240,248,244,${fin})`;x.fillRect(0,0,CW,CH)}
 if(c.t>2.4){boom();startCh2()}}
 
+else if(state=='ch2'||state=='ch2end'){frameCh2(t,dt,now)}
 else if(state=='reveal'||state=='ch2walk'||state=='end'){const c=ch2;
 x.save();x.scale(S2,S2);
 const shake=state=='reveal'?Math.max(0,.5-sT)*8:0;x.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
@@ -389,7 +511,7 @@ else{
 if(state=='ch2walk'){const dir=(keys.R?1:0)-(keys.L?1:0);if(dir)c.face=dir;c.vx=lerp(c.vx,dir*120,Math.min(1,dt*10));c.yx=clamp(c.yx+c.vx*dt,20,750);c.mv=Math.abs(c.vx)>15;
 if(jumpPressed>0&&c.jy==0){c.jv=-260;jumpPressed=0}if(c.jy<0||c.jv<0){c.jv+=900*dt;c.jy=Math.min(0,c.jy+c.jv*dt);if(c.jy==0)c.jv=0}
 const want=c.yx+150;if(!c.fled){c.ix=lerp(c.ix,Math.min(want,820),Math.min(1,dt*2.2));if(c.ix>790)c.fled=true}else c.ix+=200*dt;
-if(c.yx>700&&c.fled)setState('end')}
+if(c.yx>700&&c.fled)startCh2Level(0)}
 const R=keys.S?150:dimOn()?30:100;halo2(c.yx,gy-40+c.jy,R,.022);
 x.save();x.beginPath();x.arc(c.yx,gy-40+c.jy,R,0,7);x.clip();x.strokeStyle='rgba(210,240,232,0.55)';x.lineWidth=1.3;for(let i=-9;i<778;i+=18){x.beginPath();x.arc(i+9,368,9.5,Math.PI,0);x.stroke()}x.restore();
 if(Math.random()<.5)c.motes.push({x:c.yx+(Math.random()-.5)*20,y:gy-8+c.jy,l:1,vx:(Math.random()-.5)*.6});for(const m of c.motes){m.x+=m.vx-.2;m.y-=.35;m.l-=.014;x.fillStyle=`rgba(240,250,244,${.8*m.l})`;x.fillRect(m.x,m.y,1.7,1.7)}while(c.motes.length&&c.motes[0].l<=0)c.motes.shift();
@@ -406,7 +528,7 @@ if(sT>1.4&&$('promo').style.display!='block'){showPromo();pluck(NOTES[5],.12,2.5
 
 requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
-window.__taiji={get state(){return state},yang,yin,PL,setState,keys,startCh1,startCh2,choose};
+window.__taiji={P,Y2,R4,lant,PL2,startCh2Level,get state(){return state},yang,yin,PL,setState,keys,startCh1,startCh2,choose};
 </script>
 </body>
 </html>
