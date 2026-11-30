@@ -92,7 +92,7 @@ service cloud.firestore {
         && request.resource.data.name is string && request.resource.data.name.size() <= 200
         && request.resource.data.rows is list && request.resource.data.rows.size() <= 80;
       allow update: if (isGK() || myDeptApp()) && changed(['status','score','note','updatedAt','updatedBy']);
-      allow delete: if isGK();
+      allow delete: if isSuper();   // başvuruyu yalnızca süper yetkili (fizkall34en@gmail.com) silebilir
     }
 
     // ---------- Siteye kayıtlı (giriş yapmış) kullanıcılar ----------

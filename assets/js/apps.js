@@ -186,7 +186,7 @@
       '<span class="a-saved muted" aria-live="polite"></span></div>' +
       '<textarea class="a-note" rows="3" placeholder="Kurul notu (yalnızca adminler görür)">' + esc(it.note || "") + '</textarea><button class="btn sm a-save-note">Notu kaydet</button></div></div>' +
       '<p class="a-contact">İletişim: ' + (em ? '<a href="mailto:' + esc(em) + '">' + esc(em) + '</a>' : '') + (ph ? ' · <a href="tel:+' + phoneDigits(ph) + '">' + esc(ph) + '</a> · <a href="https://wa.me/' + phoneDigits(ph) + '" target="_blank" rel="noopener">WhatsApp</a>' : '') + '</p>' +
-      '<p class="a-ref muted">' + esc(it.ref) + ' · ' + esc(it.when) + '</p></article>';
+      '<p class="a-ref muted">' + esc(it.ref) + ' · ' + esc(it.when) + (ctx.isSuper ? ' · <button type="button" class="a-link a-del">Başvuruyu sil</button>' : '') + '</p></article>';
   }
   function filtered() {
     var q = state.q.toLocaleLowerCase("tr-TR");
@@ -222,6 +222,13 @@
     $$(".a-seg button", card).forEach(function (b) { b.onclick = function () { save(it, card, { status: b.getAttribute("data-s") }); }; });
     $(".a-score-in", card).onchange = function (e) { save(it, card, { score: e.target.value }); };
     $(".a-save-note", card).onclick = function () { save(it, card, { note: $(".a-note", card).value }); };
+    var del = $(".a-del", card);
+    if (del) del.onclick = function () {
+      if (!window.confirm((f(it, "Ad Soyad") || it.ref) + " başvurusu kalıcı olarak silinsin mi? Bu geri alınamaz.")) return;
+      var done = function () { state.items = state.items.filter(function (x) { return x !== it; }); if (demo) demoSave(); route(); };
+      if (demo) { done(); return; }
+      F.fs.deleteDoc(F.fs.doc(F.db, "applications", it.id)).then(done).catch(function (e) { window.alert("Silinemedi: " + ((e && e.code) || "hata")); });
+    };
   }
   function save(it, card, patch) {
     var msg = $(".a-saved", card); msg.textContent = "Kaydediliyor…";
