@@ -42,7 +42,7 @@ service cloud.firestore {
 
     // ---------- Ayarlar ----------
     function settingsPath() { return /databases/$(database)/documents/settings/event; }
-    function appOpen(t) { return !exists(settingsPath()) || !('apps' in get(settingsPath()).data) || get(settingsPath()).data.apps[t] != false; }
+    function appOpen(t) { return !exists(settingsPath()) || get(settingsPath()).data.get('apps', {}).get(t, true) != false; }
     function quota(k) { return get(settingsPath()).data.quota[k]; }
 
     function onlyKeys(keys) { return request.resource.data.keys().hasOnly(keys); }
