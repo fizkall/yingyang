@@ -907,3 +907,8 @@ html.is-banned body>*:not(.ban-wall){visibility:hidden}
 .k-list li .btn.k-ban{flex:none;background:#2a0907;border:1px solid #d91b14;color:#ffb4ae;padding:8px 14px}
 .k-list li.is-ban{border-color:rgba(217,27,20,.55)}
 .tag.ban{background:#d91b14;color:#fff;border-color:transparent}
+
+.k-imp{cursor:pointer}
+.k-help{margin:4px 0 14px;font-size:.88rem}
+.k-help summary{cursor:pointer;color:var(--mist)}
+.k-help code{font-size:.8rem;background:rgba(255,255,255,.06);padding:2px 5px;border-radius:5px;word-break:break-all}

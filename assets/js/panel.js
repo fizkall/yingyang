@@ -431,7 +431,8 @@
     el.innerHTML = '<div class="p-h"><h1>Kayıtlılar</h1><p class="muted">Siteye giriş yapmış herkes. <b>' + rows.length + '</b> kayıtlı · <b>' + applied + '</b> başvurdu · <b>' + (rows.length - applied) + '</b> henüz başvurmadı</p></div>' +
       '<div class="a-tools p-keep"><input type="search" id="kk-q" placeholder="İsim ya da e-posta" value="' + esc(kf.q) + '" aria-label="Ara">' +
       '<select id="kk-f" aria-label="Durum"><option value="">Herkes</option><option value="yes">Başvurdu</option><option value="no">Henüz başvurmadı</option><option value="ban">Banlılar (' + D.bans.length + ')</option></select>' +
-      '<button class="btn sm ghost" id="kk-csv">CSV</button></div>' +
+      '<button class="btn sm ghost" id="kk-csv">CSV</button><label class="btn sm ghost k-imp">Firebase\'den içe aktar<input type="file" id="kk-imp" accept=".json,application/json" hidden></label></div>' +
+      '<details class="k-help"><summary>Firebase\'deki herkes neden burada yok?</summary><p class="muted">Bu liste, Kayıtlılar özelliği eklendikten sonra siteye giriş yapanları kendiliğinden toplar; o kişiler bir sonraki girişlerinde buraya düşer. Firebase Authentication\'daki eski hesapların hepsini hemen görmek için bilgisayarda <code>firebase auth:export kullanicilar.json --project yingyang-eb49b</code> komutunu çalıştır ve çıkan dosyayı "Firebase\'den içe aktar" ile yükle.</p></details>' +
       '<ul class="p-team k-list">' + list.slice(0, 400).map(function (r) {
         var tags = r.types.length ? r.types.map(function (t) { return '<span class="tag in">' + esc(TN[t] || t) + '</span>'; }).join("") : '<span class="tag">Başvuru yok</span>';
         var bn = banned[r.id];
@@ -441,6 +442,21 @@
           '<br>Kayıt: ' + fmt(r.createdAt) + ' · Son giriş: ' + fmt(r.lastLogin) + '</small><div class="pc-tags">' + tags + '</div></div>' + btn + '</li>';
       }).join("") + '</ul>' + (list.length > 400 ? '<p class="muted">İlk 400 kişi gösteriliyor; aramayı daralt.</p>' : '') + (!list.length ? '<p class="muted">Kimse yok.</p>' : '');
     $("#kk-f", el).value = kf.f;
+    $("#kk-imp", el).onchange = function (e) {
+      var file = e.target.files && e.target.files[0]; if (!file) return;
+      file.text().then(function (txt) {
+        var arr = (JSON.parse(txt).users) || [], have = {}, n = 0, jobs = [];
+        D.users.forEach(function (u) { have[u.uid || u.id] = 1; });
+        arr.forEach(function (x) {
+          if (!x.localId || have[x.localId]) return;
+          var prov = (x.providerUserInfo && x.providerUserInfo[0] && x.providerUserInfo[0].providerId) || (x.passwordHash ? "password" : "");
+          jobs.push(DB.set("users", x.localId, { uid: x.localId, name: x.displayName || "", email: (x.email || "").toLowerCase(), provider: prov,
+            createdAt: +x.createdAt || 0, lastLogin: +x.lastSignedInAt || 0, page: "(içe aktarıldı)" }, false)); n++;
+        });
+        return Promise.all(jobs).then(function () { toast(n ? n + " kişi içe aktarıldı." : "Yeni kişi yok, hepsi zaten listede."); });
+      }).catch(function (err) { toast("Dosya okunamadı: " + ((err && err.code) || (err && err.message) || "hata"), "err"); });
+      e.target.value = "";
+    };
     $$("[data-ban]", el).forEach(function (b) { b.onclick = function () {
       var r = byU[b.getAttribute("data-ban")]; if (!r) return;
       var why = window.prompt((r.name || r.email) + " banlansın mı? Siteye erişimi engellenecek ve başvuru yapamayacak.\n\nGerekçe (isteğe bağlı):", "");

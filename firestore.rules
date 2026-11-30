@@ -110,7 +110,7 @@ service cloud.firestore {
         && request.resource.data.name is string && request.resource.data.name.size() <= 120;
       allow update: if signedIn() && request.auth.uid == uid && changed(['name','lastLogin','page'])
         && request.resource.data.name is string && request.resource.data.name.size() <= 120;
-      allow delete: if isGK();
+      allow write: if isGK();   // GK: Firebase Authentication dışa aktarımından içe aktarma
     }
 
     // ---------- Katılımcılar + 8 haneli kodlar ----------
