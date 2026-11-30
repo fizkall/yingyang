@@ -978,3 +978,4 @@ html.is-banned body>*:not(.ban-wall){visibility:hidden}
 .t-story{display:block;width:62%;max-width:300px;margin:0 auto 14px;border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,.6)}
 .t-orn-grid{max-height:52svh;overflow:auto;padding:2px}
 .ban-out{margin-top:18px;min-width:200px}
+.id-out-box{margin:26px auto 6px;text-align:center;border-top:1px solid rgba(243,230,200,.12);padding-top:18px}.id-out-box p{margin:0 0 10px;font-size:.92rem}

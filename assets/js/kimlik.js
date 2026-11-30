@@ -15,8 +15,8 @@
   function render() {
     if (!P) {
       box.innerHTML = '<div class="panel" style="text-align:center"><h2 class="k-h">Henüz kaydın yok</h2><p class="muted">Dijital kimliğin ve 8 haneli Yin-Yang kodun, başvurunu tamamladığında otomatik oluşturulur.</p>' +
-        '<div class="cta-row"><a class="btn" href="index.html#basvuru">Başvurulara git</a></div></div>';
-      return;
+        '<div class="cta-row"><a class="btn" href="index.html#basvuru">Başvurulara git</a></div>' + outHtml() + '</div>';
+      bindOut(); return;
     }
     var q = S.quota || {}, u = live.usage || {}, pr = live.presence || {}, ch = live.checks || {};
     var kits = S.kitItems || [], ses = S.sessions || [];
@@ -39,7 +39,7 @@
       (ses.length ? '<section class="id-sec"><h3>Oturum yoklaması</h3><ul class="id-list">' + ses.map(function (s) { var on = ch.sessions && ch.sessions[s.id]; return '<li class="' + (on ? "ok" : "") + '">' + (on ? "✓" : "○") + ' ' + esc(s.name) + '<small>' + (on ? "katıldın" : "—") + '</small></li>'; }).join("") + '</ul></section>' : '') +
       (live.prizes.length ? '<section class="id-sec"><h3>Ödüllerin</h3><ul class="id-list">' + live.prizes.map(function (x) { return '<li class="ok">★ ' + esc(x.title) + (x.value ? ' <code>' + esc(x.value) + '</code> <button class="a-link" data-copy="' + esc(x.value) + '">Kopyala</button>' : '') + '</li>'; }).join("") + '</ul></section>' : '') +
       (live.role ? '<section class="id-sec"><h3>Görevin</h3><p><b>' + esc((C.roles || {})[live.role.role] || live.role.role) + '</b>' + (live.role.dept ? ' · ' + esc(live.role.dept) : '') + (live.role.task ? '<br>' + esc(live.role.task) : '') + '</p><a class="btn sm ghost" href="panel.html">Yetkili paneline git</a></section>' : '') +
-      '<p class="id-foot"><button class="a-link" id="id-out">Çıkış yap</button></p>';
+      outHtml();
     $("#id-png").onclick = function () {
       YYCode.png(P.code, 720, P.name).then(function (blob) {
         var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "yvycal27-kod-" + P.code + ".png"; document.body.appendChild(a); a.click(); a.remove();
@@ -53,7 +53,15 @@
       if (o.requestFullscreen) o.requestFullscreen().catch(function () {});
     };
     $$("[data-copy]").forEach(function (b) { b.onclick = function () { (navigator.clipboard ? navigator.clipboard.writeText(b.getAttribute("data-copy")) : Promise.reject()).then(function () { b.textContent = "Kopyalandı"; }).catch(function () {}); }; });
-    $("#id-out").onclick = function () { if (window.YYauth) YYauth.signOut(); };
+    bindOut();
+  }
+  function outHtml() {
+    var u = window.YYauth && YYauth.user, em = u && u.email;
+    return '<div class="id-out-box">' + (em ? '<p class="muted">Giriş yapılan hesap: <b>' + esc(em) + '</b></p>' : '') + '<button type="button" class="btn ghost" id="id-out">Hesabımdan çık</button></div>';
+  }
+  function bindOut() {
+    var b = $("#id-out"); if (!b) return;
+    b.onclick = function () { b.disabled = true; b.textContent = "Çıkış yapılıyor…"; if (window.YYauth) YYauth.signOut(); else location.reload(); };
   }
 
   function loadReal(user) {
