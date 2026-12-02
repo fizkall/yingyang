@@ -1000,3 +1000,7 @@ html.is-banned body>*:not(.ban-wall){visibility:hidden}
 .game-shot img{display:block;width:100%;height:auto}
 .game-shot:hover{transform:translateY(-4px);border-color:rgba(243,230,200,.4)}
 .game-sec .recruit-title{font-size:clamp(2.4rem,5vw,4rem)!important;white-space:nowrap}
+.a-decision{margin:10px 0 4px;padding:10px 12px;border-radius:12px;border:1px solid rgba(70,170,110,.45);background:rgba(70,170,110,.1)}
+.a-decision .a-dec-h{font-size:.86rem}.a-decision p{margin:6px 0 0;white-space:pre-wrap;word-break:break-word}
+.a-accept{margin:10px 0;padding:12px;border-radius:12px;border:1px solid rgba(70,170,110,.5);background:rgba(70,170,110,.08);display:grid;gap:8px}
+.a-accept textarea{width:100%;box-sizing:border-box}.a-acc-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.a-acc-err{color:#ff7a70;font-size:.85rem}

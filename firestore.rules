@@ -90,7 +90,21 @@ service cloud.firestore {
         && request.resource.data.createdAt == request.time
         && request.resource.data.name is string && request.resource.data.name.size() <= 200
         && request.resource.data.rows is list && request.resource.data.rows.size() <= 80;
-      allow update: if (isGK() || myDeptApp()) && changed(['status','score','note','updatedAt','updatedBy']);
+      // Kabul edilirken açıklama zorunlu; kabul edenin e-postası kaydedilir
+      function okDecision() {
+        return !('decision' in request.resource.data.diff(resource.data).affectedKeys())
+          || (request.resource.data.decision.keys().hasOnly(['by','name','note','at'])
+              && request.resource.data.decision.by == request.auth.token.email
+              && request.resource.data.decision.note is string
+              && request.resource.data.decision.note.size() >= 10 && request.resource.data.decision.note.size() <= 600
+              && request.resource.data.decision.at == request.time);
+      }
+      function acceptHasDecision() {
+        return request.resource.data.get('status', '') != 'Kabul' || resource.data.get('status', '') == 'Kabul'
+          || 'decision' in request.resource.data.diff(resource.data).affectedKeys();
+      }
+      allow update: if (isGK() || myDeptApp()) && changed(['status','score','note','updatedAt','updatedBy','decision'])
+        && okDecision() && acceptHasDecision();
       allow delete: if isSuper();   // başvuruyu yalnızca süper yetkili (fizkall34en@gmail.com) silebilir
     }
 

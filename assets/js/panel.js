@@ -225,7 +225,7 @@
   /* ---------- Başvurular ---------- */
   VIEWS.basvuru = function (el) {
     el.innerHTML = '<div class="p-keep" id="apps-root"></div>';
-    YYApps.mount($("#apps-root", el), { F: demo ? null : F, dept: isGK() ? null : R().dept, isGK: isGK(), isSuper: (A.superAdmins || []).map(lower).indexOf(lower(me.email)) > -1 || (demo && me.email === "onizleme@ornek.com") });
+    YYApps.mount($("#apps-root", el), { F: demo ? null : F, dept: isGK() ? null : R().dept, isGK: isGK(), me: { email: me.email, name: (R() && R().name) || me.name || me.displayName || "" }, isSuper: (A.superAdmins || []).map(lower).indexOf(lower(me.email)) > -1 || (demo && me.email === "onizleme@ornek.com") });
   };
 
   /* ---------- Katılımcı kartı (ortak) ---------- */

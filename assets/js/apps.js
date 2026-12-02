@@ -36,6 +36,7 @@
       qs.forEach(function (d) {
         var x = d.data(), ts = x.createdAt && x.createdAt.toDate ? x.createdAt.toDate() : new Date();
         out.push({ id: d.id, ts: ts.getTime(), code: x.code || "", dept: x.dept || "", ref: x.ref || d.id, type: x.type, committee: x.committee || "", when: fmtDate(ts), status: x.status || "Yeni", score: x.score || "", note: x.note || "",
+          decision: x.decision ? { by: x.decision.by || "", name: x.decision.name || "", note: x.decision.note || "", when: x.decision.at && x.decision.at.toDate ? fmtDate(x.decision.at.toDate()) : "" } : null,
           provider: x.provider || "", fields: (x.rows || []).map(function (r) { return [r.q, r.a]; }).filter(function (r) { return r[1] !== ""; }) });
       });
       out.sort(function (a, b) { return b.ts - a.ts; });
@@ -44,7 +45,8 @@
   }
   function fbUpdate(it, patch) {
     var fs = F.fs, data = {};
-    for (var k in patch) if (patch[k] !== undefined) data[k] = String(patch[k]);
+    for (var k in patch) if (patch[k] !== undefined && k !== "decision") data[k] = String(patch[k]);
+    if (patch.decision) data.decision = { by: patch.decision.by, name: patch.decision.name, note: patch.decision.note, at: fs.serverTimestamp() };
     data.updatedAt = fs.serverTimestamp(); data.updatedBy = (F.auth.currentUser && F.auth.currentUser.email) || "";
     return fs.updateDoc(fs.doc(F.db, "applications", it.id), data);
   }
@@ -176,17 +178,25 @@
     return '<article class="a-card" data-ref="' + esc(it.ref) + '">' +
       '<header class="a-card-h"><span class="a-av" aria-hidden="true">' + esc(initials(name)) + '</span><div class="a-who"><b>' + esc(name) + '</b><span class="muted">' + (ig ? "@" + esc(ig) + " · " : "") + esc(shortDate(it.when)) + '</span></div>' +
       '<div class="a-st"><span class="a-status ' + ST_CLASS[it.status] + '">' + esc(ST_LABEL[it.status] || it.status) + '</span>' + (it.score ? '<span class="a-score">' + esc(it.score) + '/10</span>' : '') + '</div></header>' +
+      decisionHtml(it) +
       (summaryText(it) ? '<p class="a-sum">' + esc(summaryText(it)) + '</p>' : '') +
       '<div class="a-chips">' + chips(it) + '</div>' +
       (meta ? '<p class="a-meta">' + esc(meta) + '</p>' : '') +
       '<button class="a-toggle" aria-expanded="false">Form yanıtları (' + ans.length + ')</button>' +
       '<div class="a-more" hidden><dl class="a-ans">' + ans.map(function (x) { return '<div><dt>' + esc(x[0]) + '</dt><dd>' + linkify(x[1]) + '</dd></div>'; }).join("") + '</dl>' +
       '<div class="a-eval"><b>Değerlendirme</b><div class="a-seg" role="group" aria-label="Durum">' + STATUSES.map(function (s) { return '<button type="button" data-s="' + esc(s) + '" class="' + (s === it.status ? "on " : "") + ST_CLASS[s] + '">' + esc(s) + '</button>'; }).join("") + '</div>' +
+      '<div class="a-accept" hidden><label for="acc-' + esc(it.ref) + '"><b>Kabul açıklaması</b> <span class="muted">(zorunlu · kimin kabul ettiği kaydedilir)</span></label>' +
+      '<textarea id="acc-' + esc(it.ref) + '" class="a-acc-note" rows="3" maxlength="600" placeholder="Neden kabul ediyorsun? Örn. deneyimi güçlü, mülakatta çok iyiydi…"></textarea>' +
+      '<div class="a-acc-row"><button type="button" class="btn sm a-acc-ok">Kabul et</button><button type="button" class="btn sm ghost a-acc-x">Vazgeç</button><span class="a-acc-err" role="alert"></span></div></div>' +
       '<div class="a-eval-row"><label>Puan <select class="a-score-in"><option value="">—</option>' + [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(function (n) { return '<option' + (String(n) === String(it.score) ? " selected" : "") + '>' + n + '</option>'; }).join("") + '</select></label>' +
       '<span class="a-saved muted" aria-live="polite"></span></div>' +
       '<textarea class="a-note" rows="3" placeholder="Kurul notu (yalnızca adminler görür)">' + esc(it.note || "") + '</textarea><button class="btn sm a-save-note">Notu kaydet</button></div></div>' +
       '<p class="a-contact">İletişim: ' + (em ? '<a href="mailto:' + esc(em) + '">' + esc(em) + '</a>' : '') + (ph ? ' · <a href="tel:+' + phoneDigits(ph) + '">' + esc(ph) + '</a> · <a href="https://wa.me/' + phoneDigits(ph) + '" target="_blank" rel="noopener">WhatsApp</a>' : '') + '</p>' +
       '<p class="a-ref muted">' + esc(it.ref) + ' · ' + esc(it.when) + (ctx.isSuper ? ' · <button type="button" class="a-link a-del">Başvuruyu sil</button>' : '') + '</p></article>';
+  }
+  function decisionHtml(it) {
+    var d = it.decision; if (!d || it.status !== "Kabul") return "";
+    return '<div class="a-decision"><span class="a-dec-h">✓ Kabul eden: <b>' + esc(d.name || d.by) + '</b>' + (d.name && d.by ? ' <span class="muted">(' + esc(d.by) + ')</span>' : '') + (d.when ? ' · <span class="muted">' + esc(d.when) + '</span>' : '') + '</span><p>' + esc(d.note) + '</p></div>';
   }
   function filtered() {
     var q = state.q.toLocaleLowerCase("tr-TR");
@@ -219,7 +229,24 @@
     var it = state.items.filter(function (i) { return i.ref === card.getAttribute("data-ref"); })[0];
     var t = $(".a-toggle", card), more = $(".a-more", card);
     t.onclick = function () { var o = more.hidden; more.hidden = !o; t.setAttribute("aria-expanded", o); t.textContent = (o ? "Form yanıtlarını gizle" : "Form yanıtları (" + $$(".a-ans > div", card).length + ")"); };
-    $$(".a-seg button", card).forEach(function (b) { b.onclick = function () { save(it, card, { status: b.getAttribute("data-s") }); }; });
+    var acc = $(".a-accept", card);
+    $$(".a-seg button", card).forEach(function (b) { b.onclick = function () {
+      var s = b.getAttribute("data-s");
+      if (s === "Kabul" && it.status !== "Kabul") { acc.hidden = false; $(".a-acc-note", card).focus(); return; }
+      acc.hidden = true; save(it, card, { status: s });
+    }; });
+    $(".a-acc-x", card).onclick = function () { acc.hidden = true; $(".a-acc-err", card).textContent = ""; };
+    $(".a-acc-ok", card).onclick = function () {
+      var note = $(".a-acc-note", card).value.trim();
+      if (note.length < 10) { $(".a-acc-err", card).textContent = "Açıklama en az 10 karakter olmalı."; return; }
+      var me = ctx.me || {}, email = (F && F.auth.currentUser && F.auth.currentUser.email) || me.email || "";
+      var dec = { by: email, name: me.name || (F && F.auth.currentUser && F.auth.currentUser.displayName) || "", note: note };
+      save(it, card, { status: "Kabul", decision: dec }, function () {
+        it.decision = { by: dec.by, name: dec.name, note: dec.note, when: fmtDate(new Date()) };
+        acc.hidden = true; var old = $(".a-decision", card); if (old) old.remove();
+        $(".a-card-h", card).insertAdjacentHTML("afterend", decisionHtml(it));
+      });
+    };
     $(".a-score-in", card).onchange = function (e) { save(it, card, { score: e.target.value }); };
     $(".a-save-note", card).onclick = function () { save(it, card, { note: $(".a-note", card).value }); };
     var del = $(".a-del", card);
@@ -230,7 +257,7 @@
       F.fs.deleteDoc(F.fs.doc(F.db, "applications", it.id)).then(done).catch(function (e) { window.alert("Silinemedi: " + ((e && e.code) || "hata")); });
     };
   }
-  function save(it, card, patch) {
+  function save(it, card, patch, after) {
     var msg = $(".a-saved", card); msg.textContent = "Kaydediliyor…";
     var apply = function () {
       for (var k in patch) it[k] = patch[k];
@@ -239,6 +266,8 @@
       var st = $(".a-status", card); st.className = "a-status " + ST_CLASS[it.status]; st.textContent = ST_LABEL[it.status];
       var sc = $(".a-score", card); if (it.score) { if (!sc) { sc = document.createElement("span"); sc.className = "a-score"; $(".a-st", card).appendChild(sc); } sc.textContent = it.score + "/10"; } else if (sc) sc.remove();
       $$(".a-seg button", card).forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-s") === it.status); });
+      if (it.status !== "Kabul") { var od = $(".a-decision", card); if (od) od.remove(); }
+      if (after) after();
       // filtre sayaçlarını tazele
       var c = counts(state.items.filter(function (i) { return inSection(i, state.section); }));
       $$(".a-fchip", root).forEach(function (b) { var k = b.getAttribute("data-f"); $("span", b).textContent = k === "all" ? c.all : c[k]; });
@@ -251,7 +280,7 @@
     var cols = ["Başvuru No", "Zaman", "Tür", "Komite", "Durum", "Puan", "Admin Notu"], seen = {};
     list.forEach(function (i) { i.fields.forEach(function (x) { if (!seen[x[0]]) { seen[x[0]] = 1; cols.push(x[0]); } }); });
     var q = function (v) { v = String(v == null ? "" : v); return '"' + v.replace(/"/g, '""') + '"'; };
-    var meta = function (i) { return { "Başvuru No": i.ref, "Zaman": i.when, "Tür": i.type === "akas" ? "AKAS" : "Moderatör", "Komite": i.committee, "Durum": i.status, "Puan": i.score, "Admin Notu": i.note }; };
+    var meta = function (i) { return { "Başvuru No": i.ref, "Zaman": i.when, "Tür": i.type === "akas" ? "AKAS" : "Moderatör", "Komite": i.committee, "Durum": i.status, "Puan": i.score, "Admin Notu": i.note, "Kabul Eden": i.decision && i.status === "Kabul" ? (i.decision.name || i.decision.by) : "", "Kabul Açıklaması": i.decision && i.status === "Kabul" ? i.decision.note : "" }; };
     var rows = [cols.map(q).join(";")].concat(list.map(function (i) { var m = meta(i); return cols.map(function (c) { return q(c in m ? m[c] : f(i, c)); }).join(";"); }));
     var blob = new Blob(["﻿" + rows.join("\n")], { type: "text/csv;charset=utf-8" });
     var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "yvycal27-" + (state.section || "all").replace("m:", "") + ".csv"; document.body.appendChild(a); a.click(); a.remove();
