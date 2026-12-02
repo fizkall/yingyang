@@ -103,8 +103,14 @@ service cloud.firestore {
         return request.resource.data.get('status', '') != 'Kabul' || resource.data.get('status', '') == 'Kabul'
           || 'decision' in request.resource.data.diff(resource.data).affectedKeys();
       }
-      allow update: if (isGK() || myDeptApp()) && changed(['status','score','note','updatedAt','updatedBy','decision'])
-        && okDecision() && acceptHasDecision();
+      // "Enes onaylı üye" rozetini yalnızca süper yetkili verip kaldırabilir
+      function okEnes() {
+        return !('enesOk' in request.resource.data.diff(resource.data).affectedKeys())
+          || (isSuper() && request.resource.data.enesOk.keys().hasOnly(['ok','at'])
+              && request.resource.data.enesOk.ok is bool && request.resource.data.enesOk.at == request.time);
+      }
+      allow update: if (isGK() || myDeptApp()) && changed(['status','score','note','updatedAt','updatedBy','decision','enesOk'])
+        && okDecision() && acceptHasDecision() && okEnes();
       allow delete: if isSuper();   // başvuruyu yalnızca süper yetkili (fizkall34en@gmail.com) silebilir
     }
 

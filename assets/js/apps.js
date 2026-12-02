@@ -36,6 +36,7 @@
       qs.forEach(function (d) {
         var x = d.data(), ts = x.createdAt && x.createdAt.toDate ? x.createdAt.toDate() : new Date();
         out.push({ id: d.id, ts: ts.getTime(), code: x.code || "", dept: x.dept || "", ref: x.ref || d.id, type: x.type, committee: x.committee || "", when: fmtDate(ts), status: x.status || "Yeni", score: x.score || "", note: x.note || "",
+          enes: !!(x.enesOk && x.enesOk.ok), enesWhen: x.enesOk && x.enesOk.at && x.enesOk.at.toDate ? fmtDate(x.enesOk.at.toDate()) : "",
           decision: x.decision ? { by: x.decision.by || "", name: x.decision.name || "", note: x.decision.note || "", when: x.decision.at && x.decision.at.toDate ? fmtDate(x.decision.at.toDate()) : "" } : null,
           provider: x.provider || "", fields: (x.rows || []).map(function (r) { return [r.q, r.a]; }).filter(function (r) { return r[1] !== ""; }) });
       });
@@ -45,7 +46,8 @@
   }
   function fbUpdate(it, patch) {
     var fs = F.fs, data = {};
-    for (var k in patch) if (patch[k] !== undefined && k !== "decision") data[k] = String(patch[k]);
+    for (var k in patch) if (patch[k] !== undefined && k !== "decision" && k !== "enes") data[k] = String(patch[k]);
+    if ("enes" in patch) data.enesOk = { ok: !!patch.enes, at: fs.serverTimestamp() };
     if (patch.decision) data.decision = { by: patch.decision.by, name: patch.decision.name, note: patch.decision.note, at: fs.serverTimestamp() };
     data.updatedAt = fs.serverTimestamp(); data.updatedBy = (F.auth.currentUser && F.auth.currentUser.email) || "";
     return fs.updateDoc(fs.doc(F.db, "applications", it.id), data);
@@ -177,7 +179,7 @@
     var ans = it.fields.filter(function (x) { return HIDE.indexOf(x[0]) === -1; });
     return '<article class="a-card" data-ref="' + esc(it.ref) + '">' +
       '<header class="a-card-h"><span class="a-av" aria-hidden="true">' + esc(initials(name)) + '</span><div class="a-who"><b>' + esc(name) + '</b><span class="muted">' + (ig ? "@" + esc(ig) + " · " : "") + esc(shortDate(it.when)) + '</span></div>' +
-      '<div class="a-st"><span class="a-status ' + ST_CLASS[it.status] + '">' + esc(ST_LABEL[it.status] || it.status) + '</span>' + (it.score ? '<span class="a-score">' + esc(it.score) + '/10</span>' : '') + '</div></header>' +
+      '<div class="a-st">' + (it.enes ? '<span class="a-enes" title="Enes onaylı üye">✔ Enes onaylı</span>' : '') + '<span class="a-status ' + ST_CLASS[it.status] + '">' + esc(ST_LABEL[it.status] || it.status) + '</span>' + (it.score ? '<span class="a-score">' + esc(it.score) + '/10</span>' : '') + '</div></header>' +
       decisionHtml(it) +
       (summaryText(it) ? '<p class="a-sum">' + esc(summaryText(it)) + '</p>' : '') +
       '<div class="a-chips">' + chips(it) + '</div>' +
@@ -185,6 +187,7 @@
       '<button class="a-toggle" aria-expanded="false">Form yanıtları (' + ans.length + ')</button>' +
       '<div class="a-more" hidden><dl class="a-ans">' + ans.map(function (x) { return '<div><dt>' + esc(x[0]) + '</dt><dd>' + linkify(x[1]) + '</dd></div>'; }).join("") + '</dl>' +
       '<div class="a-eval"><b>Değerlendirme</b><div class="a-seg" role="group" aria-label="Durum">' + STATUSES.map(function (s) { return '<button type="button" data-s="' + esc(s) + '" class="' + (s === it.status ? "on " : "") + ST_CLASS[s] + '">' + esc(s) + '</button>'; }).join("") + '</div>' +
+      (ctx.isSuper ? '<div class="a-enes-row"><button type="button" class="btn sm ' + (it.enes ? 'ghost' : '') + ' a-enes-btn">' + (it.enes ? 'Enes onayını kaldır' : '✔ Enes onaylı üye yap') + '</button><span class="muted">Bu butonu yalnızca sen görürsün; rozet herkese görünür.</span></div>' : '') +
       '<div class="a-accept" hidden><label for="acc-' + esc(it.ref) + '"><b>Kabul açıklaması</b> <span class="muted">(zorunlu · kimin kabul ettiği kaydedilir)</span></label>' +
       '<textarea id="acc-' + esc(it.ref) + '" class="a-acc-note" rows="3" maxlength="600" placeholder="Neden kabul ediyorsun? Örn. deneyimi güçlü, mülakatta çok iyiydi…"></textarea>' +
       '<div class="a-acc-row"><button type="button" class="btn sm a-acc-ok">Kabul et</button><button type="button" class="btn sm ghost a-acc-x">Vazgeç</button><span class="a-acc-err" role="alert"></span></div></div>' +
@@ -229,6 +232,14 @@
     var it = state.items.filter(function (i) { return i.ref === card.getAttribute("data-ref"); })[0];
     var t = $(".a-toggle", card), more = $(".a-more", card);
     t.onclick = function () { var o = more.hidden; more.hidden = !o; t.setAttribute("aria-expanded", o); t.textContent = (o ? "Form yanıtlarını gizle" : "Form yanıtları (" + $$(".a-ans > div", card).length + ")"); };
+    var eb = $(".a-enes-btn", card);
+    if (eb) eb.onclick = function () {
+      var nv = !it.enes; eb.disabled = true;
+      save(it, card, { enes: nv }, function () {
+        eb.disabled = false; eb.textContent = it.enes ? "Enes onayını kaldır" : "✔ Enes onaylı üye yap"; eb.classList.toggle("ghost", it.enes);
+        var bd = $(".a-enes", card); if (it.enes && !bd) $(".a-st", card).insertAdjacentHTML("afterbegin", '<span class="a-enes" title="Enes onaylı üye">✔ Enes onaylı</span>'); else if (!it.enes && bd) bd.remove();
+      });
+    };
     var acc = $(".a-accept", card);
     $$(".a-seg button", card).forEach(function (b) { b.onclick = function () {
       var s = b.getAttribute("data-s");
@@ -280,7 +291,7 @@
     var cols = ["Başvuru No", "Zaman", "Tür", "Komite", "Durum", "Puan", "Admin Notu"], seen = {};
     list.forEach(function (i) { i.fields.forEach(function (x) { if (!seen[x[0]]) { seen[x[0]] = 1; cols.push(x[0]); } }); });
     var q = function (v) { v = String(v == null ? "" : v); return '"' + v.replace(/"/g, '""') + '"'; };
-    var meta = function (i) { return { "Başvuru No": i.ref, "Zaman": i.when, "Tür": i.type === "akas" ? "AKAS" : "Moderatör", "Komite": i.committee, "Durum": i.status, "Puan": i.score, "Admin Notu": i.note, "Kabul Eden": i.decision && i.status === "Kabul" ? (i.decision.name || i.decision.by) : "", "Kabul Açıklaması": i.decision && i.status === "Kabul" ? i.decision.note : "" }; };
+    var meta = function (i) { return { "Başvuru No": i.ref, "Zaman": i.when, "Tür": i.type === "akas" ? "AKAS" : "Moderatör", "Komite": i.committee, "Durum": i.status, "Puan": i.score, "Admin Notu": i.note, "Enes Onaylı": i.enes ? "Evet" : "", "Kabul Eden": i.decision && i.status === "Kabul" ? (i.decision.name || i.decision.by) : "", "Kabul Açıklaması": i.decision && i.status === "Kabul" ? i.decision.note : "" }; };
     var rows = [cols.map(q).join(";")].concat(list.map(function (i) { var m = meta(i); return cols.map(function (c) { return q(c in m ? m[c] : f(i, c)); }).join(";"); }));
     var blob = new Blob(["﻿" + rows.join("\n")], { type: "text/csv;charset=utf-8" });
     var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "yvycal27-" + (state.section || "all").replace("m:", "") + ".csv"; document.body.appendChild(a); a.click(); a.remove();
