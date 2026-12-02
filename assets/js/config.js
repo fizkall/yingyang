@@ -133,10 +133,26 @@ window.YY = {
       ]
     },
     {
-      id: "it", name: "IT", tag: "Web · uygulama · teknik destek",
-      desc: "Web sitesi, başvuru sistemi, saha uygulaması ve etkinlik günü teknik destek.",
-      questions: [
-        { id: "q1", type: "textarea", min: 100, max: 1500, label: "Etkinlik günü site yavaşladı ve kod okutma sistemi çalışmıyor. İlk 10 dakikada neler yaparsın?" }
+      id: "it", name: "IT", tag: "Site · yazılım · tasarım",
+      desc: "Web sitesi, başvuru sistemi ve teknik destek ya da afiş, sosyal medya görselleri ve tasarım.",
+      questions: [],
+      /* IT içinde alan seçimi: seçilen alana göre sorular değişir */
+      trackLabel: "IT'de hangi alanda yer almak istiyorsun?",
+      tracks: [
+        {
+          id: "site", name: "Site / Yazılım", desc: "Web sitesi, başvuru sistemi, saha uygulaması ve etkinlik günü teknik destek.",
+          questions: [
+            { id: "q1", type: "textarea", min: 100, max: 1500, label: "Hangi web teknolojilerini biliyorsun (HTML/CSS/JS, bir framework, Firebase vb.)? Daha önce yaptığın bir site ya da projeyi kısaca anlat." },
+            { id: "q2", type: "url", required: false, label: "Projelerinden örnek (GitHub, yayındaki site vb.)", help: "İsteğe bağlı ama çok faydalı." }
+          ]
+        },
+        {
+          id: "tasarim", name: "Tasarım", desc: "Afiş, sosyal medya görselleri, hikâye şablonları ve çalıştayın görsel kimliği.",
+          questions: [
+            { id: "q1", type: "textarea", min: 100, max: 1500, label: "Hangi tasarım araçlarını kullanıyorsun (Figma, Canva, Photoshop, Illustrator vb.)? Bir duyuru afişi hazırlarken nasıl bir süreç izlersin?" },
+            { id: "q2", type: "url", required: false, label: "Tasarımlarından örnekler (portfolyo, Behance, Instagram, Drive linki)", help: "İsteğe bağlı ama çok faydalı." }
+          ]
+        }
       ]
     }
   ],

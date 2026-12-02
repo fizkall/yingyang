@@ -187,13 +187,19 @@
     var d0 = deptById(val("departman"));
     var keep = {}; (s.fields || []).forEach(function (f) { keep[f.id] = val(f.id); });
     if (!d0) { s.fields = []; $(".dyn", s.el).innerHTML = '<p class="muted">Önce bir departman seçmelisin.</p>'; return; }
-    s.fields = d0.questions.map(function (q) { var o = {}; for (var k in q) o[k] = q[k]; o.id = "d_" + d0.id + "_" + q.id; o.required = q.required !== false; o.half = false; return o; });
+    function mk(q, pre, show) { var o = {}; for (var k in q) o[k] = q[k]; o.id = pre + q.id; o.required = q.required !== false; o.half = false; if (show) o.showIf = show; return o; }
+    s.fields = (d0.questions || []).map(function (q) { return mk(q, "d_" + d0.id + "_"); });
+    if (d0.tracks && d0.tracks.length) {
+      var tid = "d_" + d0.id + "_alan";
+      s.fields.unshift({ id: tid, label: d0.trackLabel || "Alanın", type: "radio", options: d0.tracks.map(function (t) { return t.name; }), required: true });
+      d0.tracks.forEach(function (t) { t.questions.forEach(function (q) { s.fields.push(mk(q, "d_" + d0.id + "_" + t.id + "_", [tid, t.name])); }); });
+    }
     $(".dyn", s.el).innerHTML = '' +
       '<h3 style="font-family:var(--serif);font-weight:500;font-size:1.6rem;margin:0 0 6px">' + esc(d0.name) + '</h3><p class="muted" style="margin:0 0 16px">' + esc(d0.desc) + '</p>' +
       '<div class="fields">' + s.fields.map(fieldHtml).join("") + '</div>';
     var dr = loadDraft();
     s.fields.forEach(function (f) { var v = keep[f.id] || (dr && dr[f.id]); if (v) setVal(f.id, v); });
-    bindFields($(".dyn", s.el));
+    bindFields($(".dyn", s.el)); applyShowIf();
   }
   function renderCommitteeQuestions() {
     renderDeptQuestions();
@@ -286,8 +292,9 @@
     var groups = [[0, [["Ad Soyad", val("adSoyad")], ["E-posta", val("eposta")], ["Telefon", val("telefon")], ["Okul", val("okul") + (val("sinif") ? " · " + val("sinif") : "")]]]];
     if (kind === "ekip") {
       var dd = deptById(val("departman"));
-      groups.push([1, [["Departman", dd ? dd.name : "—"]]]);
-      var dq = steps[2].fields || [];
+      var alan = dd && dd.tracks ? val("d_" + dd.id + "_alan") : "";
+      groups.push([1, [["Departman", dd ? dd.name + (alan ? " · " + alan : "") : "—"]]]);
+      var dq = (steps[2].fields || []).filter(isVisible);
       groups.push([2, [["Departman soruları", dq.filter(function (f) { return val(f.id); }).length + " / " + dq.length + " yanıtlandı"]]]);
     } else if (kind === "delege") {
       groups.push([1, [["Birinci tercih", c ? c.name : "—"], ["İkinci tercih", val("komite2") || "—"], ["Deneyim", val("delegeDeneyim") || "—"]]]);
