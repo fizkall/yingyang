@@ -101,7 +101,11 @@ async function readMail(which, uid) {
   } finally { await client.logout().catch(() => {}); }
 }
 
-async function sendMail(b, sender) {
+/* Panelden seçilebilen sabit ekler: yalnızca bu liste, sitenin kendi dosyalarından çekilir */
+const ATTACH = {
+  tanitim: { path: "/assets/docs/yvycal-tanitim-dosyasi.pdf", filename: "Yin_ve_Yang_Calistayi_Tanitim_Dosyasi.pdf", contentType: "application/pdf" }
+};
+async function sendMail(b, sender, origin) {
   const to = String(b.to || "").trim(), subject = String(b.subject || "").slice(0, 300), text = String(b.text || "");
   if (!/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+(\s*,\s*[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+){0,9}$/.test(to)) { const e = new Error("BAD_TO"); e.http = 400; throw e; }
   if (!text.trim() || text.length > 50000) { const e = new Error("BAD_TEXT"); e.http = 400; throw e; }
@@ -109,6 +113,15 @@ async function sendMail(b, sender) {
   const msg = { from, to, subject, text };
   if (b.inReplyTo) { msg.inReplyTo = String(b.inReplyTo).slice(0, 500); msg.references = (String(b.references || "") + " " + msg.inReplyTo).trim().slice(0, 2000); }
   msg.headers = { "X-YVYCAL-Sender": sender };
+  const want = Array.isArray(b.attach) ? b.attach.filter((k) => ATTACH[k]).slice(0, 3) : [];
+  if (want.length) {
+    msg.attachments = [];
+    for (const k of want) {
+      const a = ATTACH[k], r = await fetch(origin + a.path);
+      if (!r.ok) { const e = new Error("ATTACH_FAILED"); e.http = 502; throw e; }
+      msg.attachments.push({ filename: a.filename, content: Buffer.from(await r.arrayBuffer()), contentType: a.contentType });
+    }
+  }
   const tx = nodemailer.createTransport({
     host: process.env.MAIL_SMTP_HOST || "smtp.hostinger.com", port: 465, secure: true,
     auth: { user: process.env.MAIL_USER, pass: process.env.MAIL_PASS }
@@ -142,7 +155,11 @@ module.exports = async (req, res) => {
       const m = await readMail(which, uid); if (!m) { res.status(404).json({ code: "NOT_FOUND" }); return; }
       res.status(200).json(m); return;
     }
-    if (b.action === "send") { res.status(200).json(await sendMail(b, email)); return; }
+    if (b.action === "send") {
+      const host = String(req.headers["x-forwarded-host"] || req.headers.host || "www.yvycal.online");
+      const origin = /^(www\.)?yvycal\.online$|\.vercel\.app$/.test(host) ? "https://" + host : "https://www.yvycal.online";
+      res.status(200).json(await sendMail(b, email, origin)); return;
+    }
     res.status(400).json({ code: "BAD_ACTION" });
   } catch (e) {
     const code = e.authenticationFailed ? "MAIL_LOGIN_FAILED" : (e.message || "ERROR");

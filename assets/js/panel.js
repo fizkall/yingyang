@@ -456,6 +456,23 @@
       MS.open = m; if (MS.list) MS.list.items.forEach(function (x) { if (x.uid === uid) x.seen = true; });
     }, function (e) { MS.open = { uid: uid, error: mailErr(e) }; }).then(function () { if (tab === "mail") render(); });
   }
+  /* Hazır mail şablonları (Yeni mail ekranında seçilir) */
+  var MAIL_TPL = [{
+    id: "universite", name: "Üniversite iş birliği ve görüşme talebi", attach: ["tanitim"],
+    subject: "Yin ve Yang Çalıştayı · İş Birliği ve Görüşme Talebi",
+    text: "Sayın Yetkili,\n\n" +
+      "Bizler, gençlerin akademik, sosyal ve entelektüel gelişimine katkı sağlamayı amaçlayan Yin ve Yang Çalıştayı Organizasyon Ekibi olarak sizlere ulaşmaktayız. Yin ve Yang Çalıştayı, gençlerin yalnızca belirli konular hakkında bilgi edinmesini değil; farklı bakış açıları geliştirmesini, fikirlerini özgürce ifade etmesini, tartışma kültürü kazanmasını ve yeni bağlantılar kurmasını hedefleyen bir organizasyondur. Temel amacımız, gençleri yalnızca eğitim odaklı bir gelişim sürecine değil, aynı zamanda dış dünyada yaşanan toplumsal, kültürel, teknolojik ve düşünsel meseleler üzerine fikir üretmeye, sorgulamaya ve kendi düşüncelerini ifade etmeye teşvik etmektir. Bu yılki çalıştayımızın ana teması “Zıtlık” olarak belirlenmiştir. İnsan düşüncesinin, toplumların ve dünyanın karşıtlıklar üzerinden şekillenen yapısını farklı disiplinler aracılığıyla ele almayı amaçlıyoruz.\n\n" +
+      "Çalıştayımız kapsamında yer alacak komiteler ve ele alacakları temel kavramları, organizasyonumuz hakkında fikir edinmenizi sağlamak amacıyla aşağıda bilgilerinize sunmak isteriz:\n\n" +
+      "• Kriminoloji: İyi – Kötü, Suç – Ceza\n• Psikoloji: Akıl – Duygu, Bilinç – Bilinçaltı\n• Sanat ve Edebiyat: Gerçek – Hayal, Gelenek – Yenilik\n• Medya ve Teknoloji: Özgürlük – Kontrol, Gerçek – Sanal\n• Teoloji: İnanç – Şüphe, Kader – Özgür İrade\n• Tarih: Savaş – Barış, Değişim – Süreklilik\n\n" +
+      "Bunların yanı sıra katılımcılarımızın analitik düşünme, kriz yönetimi, hızlı karar alma ve ekip çalışması becerilerini geliştirmeyi amaçlayan Odyssey ve Hannibal isimli iki ayrı kriz simülasyonuna da yer vereceğiz.\n\n" +
+      "Organizasyonumuzun temel amacı, alışılmış etkinlik anlayışının ötesine geçerek gençlerin öğrenirken eğlenebildiği, tartışırken gelişebildiği ve farklı çevrelerden insanlarla bir araya gelebildiği nitelikli bir akademik ortam oluşturmaktır. Bu noktada üniversitenizin akademik birikimini, öğrencilere sunduğu imkânları ve gençlerin gelişimine sağladığı katkıyı oldukça değerli buluyoruz. Bir üniversitenin yalnızca eğitim verilen bir kurum olmanın ötesinde, gençlerin fikirlerini geliştirebildiği, farklı düşüncelerle tanışabildiği ve kendilerini akademik ve sosyal açıdan ilerletebildiği bir ortam sunduğuna inanıyoruz. Bu nedenle YVY Çalıştayı’nı üniversitenizin ev sahipliğinde gerçekleştirme ihtimalini bizim için oldukça kıymetli görüyor; üniversitenizle kurulabilecek bir iş birliğinin organizasyonumuza önemli katkılar sağlayacağına inanıyoruz.\n\n" +
+      "Çalıştayımızda yaklaşık 180 delege ve 70–80 kişilik organizasyon ekibi olmak üzere toplamda 250–260 kişilik bir katılımcı kitlesi öngörmekteyiz. Bu doğrultuda üniversitenizin fiziki ve akademik imkânlarından yararlanabilmek, olası iş birliği koşullarını değerlendirmek ve organizasyonumuzun detaylarını sizlerle paylaşmak isteriz.\n\n" +
+      "Bu sebeple, uygun görmeniz hâlinde üniversitenizin ilgili yetkilileriyle bir araya gelebileceğimiz, çalıştayımızı daha kapsamlı tanıtabileceğimiz ve karşılıklı fikir alışverişinde bulunabileceğimiz bir görüşme için randevu talep ediyoruz.\n\n" +
+      "Organizasyonumuzun içeriği, hedefleri ve planlamasına ilişkin daha ayrıntılı bilgilere ekte tarafınıza ilettiğimiz tanıtım dosyamız aracılığıyla ulaşabilirsiniz.\n\n" +
+      "Talebimizi değerlendirmenizi rica eder, uygun olduğunuz bir tarih ve saatte gerçekleştirebileceğimiz görüşme için geri dönüşünüzü bekleriz.\n\n" +
+      "İlginiz ve zamanınız için teşekkür ederiz.\n\nSaygılarımızla,\n\nYin ve Yang Çalıştayı Organizasyon Ekibi\nyvycal.online · info@yvycal.online"
+  }];
+  var ATTACH_NAME = { tanitim: "Yin_ve_Yang_Calistayi_Tanitim_Dosyasi.pdf (3 MB)" };
   function mailDate(iso) { var d = new Date(iso); return isNaN(d) ? "" : dt(d.getTime()); }
   VIEWS.mail = function (el) {
     if (!MS.list && !MS.busy && !MS.err) { setTimeout(mailLoad, 0); }
@@ -465,9 +482,12 @@
     var body = "";
     if (MS.compose) {
       var c = MS.compose;
-      body = '<form class="mx-comp p-keep" id="mx-form"><label>Kime<input id="mx-to" type="text" value="' + esc(c.to || "") + '" placeholder="ornek@mail.com" required></label>' +
+      body = '<form class="mx-comp p-keep" id="mx-form">' +
+        (!c.inReplyTo ? '<label>Şablon<select id="mx-tpl"><option value="">Boş mail</option>' + MAIL_TPL.map(function (t) { return '<option value="' + t.id + '"' + (c.tpl === t.id ? " selected" : "") + '>' + esc(t.name) + '</option>'; }).join("") + '</select></label>' : '') +
+        '<label>Kime<input id="mx-to" type="text" value="' + esc(c.to || "") + '" placeholder="ornek@mail.com" required></label>' +
         '<label>Konu<input id="mx-sub" type="text" value="' + esc(c.subject || "") + '"></label>' +
         '<label>Mesaj<textarea id="mx-txt" rows="12" required>' + esc(c.text || "") + '</textarea></label>' +
+        ((c.attach || []).length ? '<div class="mx-atts">' + c.attach.map(function (k) { return '<span class="mx-chip">📎 ' + esc(ATTACH_NAME[k] || k) + ' <button type="button" class="mx-unatt" data-k="' + k + '" aria-label="Eki kaldır">×</button></span>'; }).join("") + '</div>' : '') +
         '<div class="mx-row"><button class="btn" type="submit" id="mx-send">Gönder</button><button class="btn ghost" type="button" id="mx-cancel">Vazgeç</button><span class="mx-err" role="alert"></span></div>' +
         '<p class="muted" style="font-size:.8rem">"Yin ve Yang Çalıştayı &lt;info@yvycal.online&gt;" adıyla gider; gönderen olarak senin hesabın kayda geçer.</p></form>';
     } else if (MS.open) {
@@ -500,13 +520,22 @@
       MS.compose = { to: (m.replyTo.match(/<([^>]+)>/) || [0, m.replyTo])[1], subject: sub, text: quote, inReplyTo: m.messageId, references: m.references };
       render(); var t = $("#mx-txt"); if (t) { t.focus(); t.setSelectionRange(0, 0); }
     };
+    function keepForm() { var c = MS.compose; if (!c) return; var g = function (id) { var x = $(id, el); return x ? x.value : ""; }; c.to = g("#mx-to"); c.subject = g("#mx-sub"); c.text = g("#mx-txt"); }
+    var tp = $("#mx-tpl", el); if (tp) tp.onchange = function () {
+      keepForm(); var t = MAIL_TPL.filter(function (x) { return x.id === tp.value; })[0], c = MS.compose;
+      if (t) { if (c.text.trim() && c.text !== (MS.lastTpl || "") && !window.confirm("Yazdığın metin şablonla değiştirilsin mi?")) { tp.value = c.tpl || ""; return; }
+        c.tpl = t.id; c.subject = t.subject; c.text = t.text; c.attach = t.attach.slice(); MS.lastTpl = t.text; }
+      else { c.tpl = ""; c.attach = []; }
+      render();
+    };
+    $$(".mx-unatt", el).forEach(function (b) { b.onclick = function () { keepForm(); var k = b.getAttribute("data-k"); MS.compose.attach = (MS.compose.attach || []).filter(function (x) { return x !== k; }); render(); }; });
     var cc = $("#mx-cancel", el); if (cc) cc.onclick = function () { MS.compose = null; render(); };
     var fm = $("#mx-form", el); if (fm) fm.onsubmit = function (ev) {
       ev.preventDefault();
       var c = MS.compose, btn = $("#mx-send", el), er = $(".mx-err", el);
       c.to = $("#mx-to", el).value.trim(); c.subject = $("#mx-sub", el).value; c.text = $("#mx-txt", el).value;
       btn.disabled = true; btn.textContent = "Gönderiliyor…"; er.textContent = "";
-      mailApi({ action: "send", to: c.to, subject: c.subject, text: c.text, inReplyTo: c.inReplyTo || "", references: c.references || "" })
+      mailApi({ action: "send", to: c.to, subject: c.subject, text: c.text, inReplyTo: c.inReplyTo || "", references: c.references || "", attach: c.attach || [] })
         .then(function () { toast("Mail gönderildi."); MS.compose = null; MS.open = null; if (MS.box === "sent") mailLoad(); else render(); },
           function (e) { btn.disabled = false; btn.textContent = "Gönder"; er.textContent = mailErr(e); });
     };
