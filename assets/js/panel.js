@@ -62,7 +62,7 @@
     { id: "ekip", label: "Ekip & Takvim", ok: function () { return isGK() || isKaptan() || isYetkili(); } },
     { id: "foto", label: "Fotoğraflar", ok: isMedia },
     { id: "agac", label: "Noel Ağacı", ok: isSup },
-    { id: "mail", label: "Mail", ok: isGK },
+    { id: "mail", label: "Mail", ok: function () { return isGK() || ((isKaptan() || isYetkili()) && R().dept === "Organizasyon"); } },
     { id: "yetki", label: "Yetkiler", ok: function () { return isGK() || isKaptan(); } },
     { id: "ayar", label: "Ayarlar", ok: isGK }
   ];
@@ -461,7 +461,7 @@
     if (!MS.list && !MS.busy && !MS.err) { setTimeout(mailLoad, 0); }
     var head = '<div class="mx-top p-keep"><div class="mx-tabs"><button class="' + (MS.box === "inbox" ? "on" : "") + '" data-box="inbox">Gelen</button><button class="' + (MS.box === "sent" ? "on" : "") + '" data-box="sent">Gönderilen</button></div>' +
       '<div class="mx-acts"><button class="btn sm ghost" id="mx-ref">Yenile</button><button class="btn sm" id="mx-new">Yeni mail</button></div></div>' +
-      '<p class="muted mx-who">info@yvycal.online · Yalnızca GK ve süper yetkili görür.</p>';
+      '<p class="muted mx-who">info@yvycal.online · GK ve Organizasyon ekibi görür.</p>';
     var body = "";
     if (MS.compose) {
       var c = MS.compose;

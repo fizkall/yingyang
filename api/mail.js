@@ -6,7 +6,7 @@
  * Vercel → Settings → Environment Variables:
  *   MAIL_USER    info@yvycal.online
  *   MAIL_PASS    kutunun şifresi
- *   MAIL_ADMINS  (isteğe bağlı) erişebilecek ek e-postalar, virgülle. Süper yetkili ve GK rolündekiler her zaman erişir.
+ *   MAIL_ADMINS  (isteğe bağlı) erişebilecek ek e-postalar, virgülle. Süper yetkili, GK ve Organizasyon departmanı her zaman erişir.
  *   MAIL_IMAP_HOST / MAIL_SMTP_HOST (isteğe bağlı; varsayılan imap.hostinger.com / smtp.hostinger.com)
  *
  * Erişim: tarayıcı Firebase kimlik jetonunu gönderir; e-posta jetondan doğrulanır,
@@ -35,7 +35,9 @@ async function allowed(email, token) {
     { headers: { Authorization: "Bearer " + token } });
   if (!r.ok) return false;
   const d = await r.json();
-  return !!(d.fields && d.fields.role && d.fields.role.stringValue === "GK");
+  const f = d.fields || {}, role = f.role && f.role.stringValue, dept = f.dept && f.dept.stringValue;
+  // GK + Organizasyon departmanındaki herkes (başkan ve üyeler)
+  return role === "GK" || (dept === "Organizasyon" && (role === "KAPTAN" || role === "YETKILI"));
 }
 
 function imapClient() {
