@@ -101,6 +101,66 @@ async function readMail(which, uid) {
   } finally { await client.logout().catch(() => {}); }
 }
 
+/* ---------- YVYÇAL'27 kurumsal HTML mail şablonu ----------
+ * Siyah zemin, krem yazı, kırmızı vurgu; tablo düzeni ve satır içi stiller (Gmail, Outlook, iOS Mail uyumlu).
+ * Panelde yazılan düz metin otomatik biçimlenir: boş satır = paragraf, "• " / "- " = liste, "> " = alıntı. */
+const SITE = "https://www.yvycal.online";
+const C = { bg: "#050505", card: "#0f0e0d", line: "#2a2621", cream: "#f3e6c8", mute: "#a99f8c", red: "#d91b14" };
+const escH = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+function linkify(t) {
+  return escH(t).replace(/\b(https?:\/\/[^\s<]+[^\s<.,;:!?)])/g, '<a href="$1" style="color:' + C.cream + ';text-decoration:underline">$1</a>')
+    .replace(/\b([A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,})\b/g, '<a href="mailto:$1" style="color:' + C.cream + ';text-decoration:underline">$1</a>')
+    .replace(/(^|[\s(])((?:www\.)?yvycal\.online)(?![\w/@])/g, '$1<a href="' + SITE + '" style="color:' + C.cream + ';text-decoration:underline">$2</a>');
+}
+function bodyHtml(text) {
+  const P = 'margin:0 0 16px;font:16px/1.7 Georgia,\'Times New Roman\',serif;color:' + C.cream;
+  const blocks = String(text).replace(/\r/g, "").split(/\n{2,}/);
+  return blocks.map((b) => {
+    const lines = b.split("\n").filter((l) => l.trim() !== "");
+    if (!lines.length) return "";
+    if (lines.every((l) => /^\s*>/.test(l)))
+      return '<div style="margin:6px 0 16px;padding:4px 0 4px 14px;border-left:2px solid ' + C.line + ';font:14px/1.6 Arial,sans-serif;color:' + C.mute + '">' + lines.map((l) => linkify(l.replace(/^\s*>\s?/, ""))).join("<br>") + "</div>";
+    if (lines.every((l) => /^\s*(•|-|\*)\s+/.test(l)))
+      return '<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin:0 0 18px">' + lines.map((l) => {
+        const t = l.replace(/^\s*(•|-|\*)\s+/, ""), m = t.match(/^([^:]{1,40}):\s*(.+)$/);
+        return '<tr><td width="22" valign="top" style="padding:6px 0;color:' + C.red + ';font:16px/1.5 Georgia,serif">◆</td><td style="padding:6px 0;border-bottom:1px solid ' + C.line + ';font:15px/1.5 Arial,sans-serif;color:' + C.cream + '">' +
+          (m ? '<b style="color:' + C.cream + '">' + linkify(m[1]) + '</b><span style="color:' + C.mute + '"> · ' + linkify(m[2]) + "</span>" : linkify(t)) + "</td></tr>";
+      }).join("") + "</table>";
+    return '<p style="' + P + '">' + lines.map(linkify).join("<br>") + "</p>";
+  }).join("");
+}
+function mailHtml(subject, text, opts) {
+  const o = opts || {}, title = escH(subject || "Yin ve Yang Çalıştayı");
+  const pre = escH(String(text).replace(/\s+/g, " ").slice(0, 120));
+  const attach = (o.attachNames || []).map((n) => '<tr><td style="padding:12px 16px;border:1px solid ' + C.line + ';border-radius:12px;font:14px/1.4 Arial,sans-serif;color:' + C.cream + '">📎&nbsp; ' + escH(n) + ' <span style="color:' + C.mute + '">· ekte</span></td></tr>').join("");
+  return '<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark light"><meta name="supported-color-schemes" content="dark light"><title>' + title + '</title></head>' +
+    '<body style="margin:0;padding:0;background:' + C.bg + '" bgcolor="' + C.bg + '">' +
+    '<div style="display:none;max-height:0;overflow:hidden;opacity:0">' + pre + '</div>' +
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="' + C.bg + '" style="background:' + C.bg + '"><tr><td align="center" style="padding:28px 12px">' +
+    '<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px">' +
+    // üst bant
+    '<tr><td align="center" style="padding:8px 0 22px"><a href="' + SITE + '" style="text-decoration:none"><img src="' + SITE + '/assets/img/logo-400-v2.png" width="76" height="76" alt="YVYÇAL\'27" style="display:block;border:0;border-radius:50%"></a>' +
+    '<div style="margin-top:12px;font:11px/1 Arial,sans-serif;letter-spacing:5px;color:' + C.mute + '">YİN VE YANG ÇALIŞTAYI 2027</div></td></tr>' +
+    // kart
+    '<tr><td bgcolor="' + C.card + '" style="background:' + C.card + ';border:1px solid ' + C.line + ';border-radius:20px;padding:36px 34px 30px">' +
+    '<div style="width:46px;height:3px;background:' + C.red + ';margin:0 0 18px"></div>' +
+    '<h1 style="margin:0 0 22px;font:700 28px/1.25 Georgia,\'Times New Roman\',serif;color:' + C.cream + '">' + title + '</h1>' +
+    bodyHtml(text) +
+    (attach ? '<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin:8px 0 6px">' + attach + "</table>" : "") +
+    '<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:22px 0 4px"><tr><td bgcolor="' + C.red + '" style="border-radius:999px;background:' + C.red + '">' +
+    '<a href="' + SITE + '" style="display:inline-block;padding:14px 28px;font:600 15px/1 Arial,sans-serif;color:#ffffff;text-decoration:none;border-radius:999px">yvycal.online\'u ziyaret et →</a></td></tr></table>' +
+    "</td></tr>" +
+    // alt bilgi
+    '<tr><td align="center" style="padding:26px 16px 8px;font:12px/1.7 Arial,sans-serif;color:' + C.mute + '">' +
+    '<div style="font:italic 18px/1.2 Georgia,serif;color:' + C.red + ';margin-bottom:10px">Zıtlıkların uyumu</div>' +
+    'Bu e-posta Yin ve Yang Çalıştayı Organizasyon Ekibi tarafından gönderilmiştir.<br>' +
+    '<a href="' + SITE + '" style="color:' + C.cream + ';text-decoration:none">yvycal.online</a> &nbsp;·&nbsp; ' +
+    '<a href="https://instagram.com/yvycal" style="color:' + C.cream + ';text-decoration:none">@yvycal</a> &nbsp;·&nbsp; ' +
+    '<a href="mailto:info@yvycal.online" style="color:' + C.cream + ';text-decoration:none">info@yvycal.online</a>' +
+    '<div style="margin-top:12px;color:#6d665a">© 2026 YVYÇAL\'27</div></td></tr>' +
+    "</table></td></tr></table></body></html>";
+}
+
 /* Panelden seçilebilen sabit ekler: yalnızca bu liste, sitenin kendi dosyalarından çekilir */
 const ATTACH = {
   tanitim: { path: "/assets/docs/yvycal-tanitim-dosyasi.pdf", filename: "Yin_ve_Yang_Calistayi_Tanitim_Dosyasi.pdf", contentType: "application/pdf" }
@@ -122,6 +182,7 @@ async function sendMail(b, sender, origin) {
       msg.attachments.push({ filename: a.filename, content: Buffer.from(await r.arrayBuffer()), contentType: a.contentType });
     }
   }
+  msg.html = mailHtml(subject, text, { attachNames: want.map((k) => ATTACH[k].filename) });
   const tx = nodemailer.createTransport({
     host: process.env.MAIL_SMTP_HOST || "smtp.hostinger.com", port: 465, secure: true,
     auth: { user: process.env.MAIL_USER, pass: process.env.MAIL_PASS }
@@ -166,3 +227,5 @@ module.exports = async (req, res) => {
     res.status(e.http || (e.authenticationFailed ? 502 : 500)).json({ code: code });
   }
 };
+
+module.exports.mailHtml = mailHtml;
