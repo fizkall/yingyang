@@ -131,7 +131,7 @@
   var TABS_OK = [];
   function navIds() {
     var ids = TABS_OK.map(function (t) { return t.id; });
-    var pref = ["ozet", "basvuru", "giris", "katilimci", "telsiz", "bildirim", "mail", "ikram", "foto", "ekip"];
+    var pref = ["ozet", "basvuru", "mail", "giris", "katilimci", "telsiz", "bildirim", "ikram", "foto", "ekip"];
     return pref.filter(function (i) { return ids.indexOf(i) > -1; }).slice(0, 4);
   }
   function labelOf(id) { if (id === "menu") return "Menü"; var t = TABS_OK.filter(function (x) { return x.id === id; })[0]; return t ? t.label : ""; }
