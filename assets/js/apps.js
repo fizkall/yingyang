@@ -188,6 +188,7 @@
       '<div class="a-more" hidden><dl class="a-ans">' + ans.map(function (x) { return '<div><dt>' + esc(x[0]) + '</dt><dd>' + linkify(x[1]) + '</dd></div>'; }).join("") + '</dl>' +
       '<div class="a-eval"><b>Değerlendirme</b><div class="a-seg" role="group" aria-label="Durum">' + STATUSES.map(function (s) { return '<button type="button" data-s="' + esc(s) + '" class="' + (s === it.status ? "on " : "") + ST_CLASS[s] + '">' + esc(s) + '</button>'; }).join("") + '</div>' +
       (ctx.isSuper ? '<div class="a-enes-row"><button type="button" class="btn sm ' + (it.enes ? 'ghost' : '') + ' a-enes-btn">' + (it.enes ? 'Enes onayını kaldır' : '✔ Enes onaylı üye yap') + '</button><span class="muted">Bu butonu yalnızca sen görürsün; rozet herkese görünür.</span></div>' : '') +
+      (!demo && it.id ? '<div class="a-omx" hidden><b>OrtamMix</b> <span class="a-omx-st muted">—</span> <button type="button" class="btn sm ghost a-omx-check">Durumu getir</button> <button type="button" class="btn sm ghost a-omx-send" hidden>OrtamMix\'e gönder</button></div>' : '') +
       '<div class="a-accept" hidden><label for="acc-' + esc(it.ref) + '"><b>Kabul açıklaması</b> <span class="muted">(zorunlu · kimin kabul ettiği kaydedilir)</span></label>' +
       '<textarea id="acc-' + esc(it.ref) + '" class="a-acc-note" rows="3" maxlength="600" placeholder="Neden kabul ediyorsun? Örn. deneyimi güçlü, mülakatta çok iyiydi…"></textarea>' +
       '<div class="a-acc-row"><button type="button" class="btn sm a-acc-ok">Kabul et</button><button type="button" class="btn sm ghost a-acc-x">Vazgeç</button><span class="a-acc-err" role="alert"></span></div></div>' +
@@ -196,6 +197,12 @@
       '<textarea class="a-note" rows="3" placeholder="Kurul notu (yalnızca adminler görür)">' + esc(it.note || "") + '</textarea><button class="btn sm a-save-note">Notu kaydet</button></div></div>' +
       '<p class="a-contact">İletişim: ' + (em ? '<a href="mailto:' + esc(em) + '">' + esc(em) + '</a>' : '') + (ph ? ' · <a href="tel:+' + phoneDigits(ph) + '">' + esc(ph) + '</a> · <a href="https://wa.me/' + phoneDigits(ph) + '" target="_blank" rel="noopener">WhatsApp</a>' : '') + '</p>' +
       '<p class="a-ref muted">' + esc(it.ref) + ' · ' + esc(it.when) + (ctx.isSuper ? ' · <button type="button" class="a-link a-del">Başvuruyu sil</button>' : '') + '</p></article>';
+  }
+  var omxP = null;
+  function omxInfo() {
+    if (demo) return Promise.resolve({ enabled: false });
+    if (!omxP) omxP = fetch("/api/ortammix", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : { enabled: false }; }).catch(function () { return { enabled: false }; });
+    return omxP;
   }
   function decisionHtml(it) {
     var d = it.decision; if (!d || it.status !== "Kabul") return "";
@@ -232,6 +239,25 @@
     var it = state.items.filter(function (i) { return i.ref === card.getAttribute("data-ref"); })[0];
     var t = $(".a-toggle", card), more = $(".a-more", card);
     t.onclick = function () { var o = more.hidden; more.hidden = !o; t.setAttribute("aria-expanded", o); t.textContent = (o ? "Form yanıtlarını gizle" : "Form yanıtları (" + $$(".a-ans > div", card).length + ")"); };
+    var om = $(".a-omx", card);
+    if (om) omxInfo().then(function (i) {
+      if (!i.enabled || (i.types || []).indexOf(it.type) < 0) return;
+      om.hidden = false;
+      var st = $(".a-omx-st", om), sb = $(".a-omx-send", om);
+      var LBL = { pending: "Beklemede", waitlisted: "Yedek listede", approved: "Onaylandı", rejected: "Reddedildi" };
+      function call(action) {
+        st.textContent = "…";
+        return F.auth.currentUser.getIdToken().then(function (t) {
+          return fetch("/api/ortammix", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + t }, body: JSON.stringify({ action: action, appId: it.id }) });
+        }).then(function (r) { return r.json().then(function (d) { if (!r.ok) throw d; return d; }); })
+          .then(function (d) {
+            if (d.sent === false) { st.textContent = "Gönderilmemiş"; sb.hidden = false; return; }
+            sb.hidden = true; st.textContent = (LBL[d.status] || d.status || "Gönderildi") + (d.rejectReason ? " · " + d.rejectReason : "");
+          }).catch(function (e) { st.textContent = "Hata: " + ((e && (e.detail || e.code)) || "bağlantı"); });
+      }
+      $(".a-omx-check", om).onclick = function () { call("status"); };
+      sb.onclick = function () { if (window.confirm("Bu başvuru OrtamMix'e gönderilsin mi?")) call("submit"); };
+    });
     var eb = $(".a-enes-btn", card);
     if (eb) eb.onclick = function () {
       var nv = !it.enes; eb.disabled = true;

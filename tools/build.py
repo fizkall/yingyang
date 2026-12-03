@@ -318,6 +318,7 @@ priv = """<main id="main" class="prose"><div class="panel">
 <p>KVKK m.5/2-c (bir sözleşmenin kurulması veya ifasıyla doğrudan ilgili olması) ve m.5/2-f (meşru menfaat) ile, gerekli hâllerde başvuru formunda verdiğin açık rıza.</p>
 <h2>5. Aktarım</h2>
 <p>Verilerin yalnızca Akademi kurulu üyeleriyle paylaşılır; reklam ya da pazarlama amacıyla üçüncü kişilere aktarılmaz. Başvurular ve giriş bilgileri Google Firebase (Firestore ve Authentication) altyapısında saklanır; bu nedenle verilerin, hizmet sağlayıcının yurt dışındaki sunucularında barındırılabilir (KVKK m.9).</p>
+<p><b>OrtamMix:</b> Başvuruların değerlendirme ve katılım süreçlerinin yönetimi için başvuru formunda bildirilmesi hâlinde ad-soyad, e-posta, telefon ve form yanıtların etkinlik platformu OrtamMix'e de iletilebilir. Bu aktarım yalnızca başvurunun değerlendirilmesi amacıyla yapılır; dosya ya da kimlik belgesi gönderilmez.</p>
 <h2>6. Saklama süresi</h2>
 <p>Başvuru verileri çalıştayın tamamlanmasından itibaren en geç 6 ay içinde silinir veya anonim hâle getirilir; seçilen ekip üyelerinin iletişim bilgileri görev süresi boyunca saklanır.</p>
 <h2>7. Haklarınız</h2>

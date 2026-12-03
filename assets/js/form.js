@@ -402,7 +402,31 @@
           rows: payload.rows.map(function (r) { return { q: String(r[0]), a: String(r[1] == null ? "" : r[1]) }; }),
           status: "Yeni", score: "", note: "", createdAt: fs.serverTimestamp()
         });
-      }).catch(tag);
+      }).catch(tag).then(function (r) { sendOrtamMix(u, kind + "_" + u.uid); return r; });
+    });
+  }
+
+  /* OrtamMix: Vercel fonksiyonu açıksa başvuruyu arka planda iletir (anahtar sunucuda). Hata başvuruyu etkilemez; yetkili panelden tekrar gönderebilir. */
+  var omxInfo = null;
+  function omxEnabled() {
+    if (!omxInfo) omxInfo = fetch("/api/ortammix", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : { enabled: false }; }).catch(function () { return { enabled: false }; });
+    return omxInfo;
+  }
+  function sendOrtamMix(u, appId) {
+    omxEnabled().then(function (i) {
+      if (!i.enabled || (i.types || []).indexOf(kind) < 0) return;
+      return u.getIdToken().then(function (t) {
+        return fetch("/api/ortammix", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + t }, body: JSON.stringify({ action: "submit", appId: appId }), keepalive: true });
+      });
+    }).catch(function () {});
+  }
+  function omxNotice() {
+    omxEnabled().then(function (i) {
+      if (!i.enabled || (i.types || []).indexOf(kind) < 0 || !form || $(".omx-note", form)) return;
+      var k = $('[data-field="kvkk"]', form); if (!k) return;
+      var p = document.createElement("p"); p.className = "omx-note muted";
+      p.textContent = "Başvurun, değerlendirme süreci için etkinlik platformu OrtamMix'e de iletilir (ad, e-posta, telefon ve form yanıtların).";
+      k.parentNode.insertBefore(p, k);
     });
   }
 
@@ -413,6 +437,7 @@
     form = $("#app-form"); if (!form) return;
     form.hidden = false;
     kind = form.getAttribute("data-form"); def = FORMS[kind]; steps = def.steps();
+    setTimeout(omxNotice, 0);
     draftKey = "yy-draft-" + kind + (authUser ? "-" + authUser.uid : "");
 
     var closed = !C.applicationsOpen || (C.deadline && Date.now() > new Date(C.deadline).getTime()) || (liveSettings && liveSettings.apps && liveSettings.apps[kind] === false);

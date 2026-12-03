@@ -1006,3 +1006,5 @@ html.is-banned body>*:not(.ban-wall){visibility:hidden}
 .a-accept textarea{width:100%;box-sizing:border-box}.a-acc-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.a-acc-err{color:#ff7a70;font-size:.85rem}
 .a-enes{display:inline-flex;align-items:center;gap:4px;margin-right:6px;padding:3px 9px;border-radius:999px;font-size:.75rem;font-weight:700;color:#0b1a2e;background:linear-gradient(135deg,#7cc4ff,#3d8bfd);box-shadow:0 0 0 1px rgba(125,196,255,.6)}
 .a-enes-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:10px 0;padding:10px;border-radius:12px;border:1px dashed rgba(125,196,255,.5)}.a-enes-row .muted{font-size:.8rem}
+.omx-note{font-size:.85rem;margin:0 0 8px;padding:8px 10px;border-left:2px solid rgba(217,27,20,.6);background:rgba(255,255,255,.03)}
+.a-omx{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0;padding:10px;border-radius:12px;border:1px solid rgba(243,230,200,.16)}
