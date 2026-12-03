@@ -154,6 +154,7 @@ function mailHtml(subject, text, opts) {
     '<tr><td align="center" style="padding:26px 16px 8px;font:12px/1.7 Arial,sans-serif;color:' + C.mute + '">' +
     '<div style="font:italic 18px/1.2 Georgia,serif;color:' + C.red + ';margin-bottom:10px">Zıtlıkların uyumu</div>' +
     'Bu e-posta Yin ve Yang Çalıştayı Organizasyon Ekibi tarafından gönderilmiştir.<br>' +
+    (o.footNote ? escH(o.footNote) + '<br>' : '') +
     '<a href="' + SITE + '" style="color:' + C.cream + ';text-decoration:none">yvycal.online</a> &nbsp;·&nbsp; ' +
     '<a href="https://instagram.com/yvycal" style="color:' + C.cream + ';text-decoration:none">@yvycal</a> &nbsp;·&nbsp; ' +
     '<a href="mailto:info@yvycal.online" style="color:' + C.cream + ';text-decoration:none">info@yvycal.online</a>' +
@@ -232,6 +233,61 @@ async function rejectNotify(appId, token, sender) {
   return { ok: true, to: email };
 }
 
+/* ---------- Toplu mail: siteye kayıtlı herkese (yalnızca süper yetkili) ----------
+ * Alıcılar tarayıcıdan gelmez; sunucu users koleksiyonunu çağıranın jetonuyla okur, banlıları çıkarır.
+ * Gizlilik için herkes BCC'de, 40'arlı gruplar hâlinde gönderilir (kimse diğerlerinin adresini görmez). */
+async function fsListAll(col, token, mask) {
+  const out = []; let page = "";
+  for (let i = 0; i < 40; i++) {
+    const u = "https://firestore.googleapis.com/v1/projects/" + PROJECT + "/databases/(default)/documents/" + col + "?pageSize=300" +
+      (mask ? "&mask.fieldPaths=" + mask : "") + (page ? "&pageToken=" + encodeURIComponent(page) : "");
+    const r = await fetch(u, { headers: { Authorization: "Bearer " + token } });
+    if (!r.ok) { const e = new Error("FIRESTORE_" + r.status); e.http = r.status === 403 ? 403 : 502; throw e; }
+    const d = await r.json();
+    (d.documents || []).forEach((x) => out.push(x));
+    if (!d.nextPageToken) break; page = d.nextPageToken;
+  }
+  return out;
+}
+async function recipients(token) {
+  const users = await fsListAll("users", token, "email");
+  const bans = new Set((await fsListAll("bans", token, "uid").catch(() => [])).map((d) => d.name.split("/").pop()));
+  const seen = new Set(), list = [];
+  users.forEach((d) => {
+    const uid = d.name.split("/").pop(), em = String((d.fields && d.fields.email && d.fields.email.stringValue) || "").trim().toLowerCase();
+    if (!em || bans.has(uid) || seen.has(em) || !/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(em)) return;
+    seen.add(em); list.push(em);
+  });
+  return list;
+}
+async function bulk(b, token, sender, origin) {
+  const list = await recipients(token);
+  if (b.dry) return { count: list.length };
+  const subject = String(b.subject || "").slice(0, 300), text = String(b.text || "");
+  if (!subject.trim() || !text.trim() || text.length > 50000) { const e = new Error("BAD_TEXT"); e.http = 400; throw e; }
+  if (Number(b.expect) !== list.length) { const e = new Error("COUNT_CHANGED"); e.http = 409; throw e; }
+  const want = Array.isArray(b.attach) ? b.attach.filter((k) => ATTACH[k]).slice(0, 3) : [];
+  const attachments = [];
+  for (const k of want) { const a = ATTACH[k], r = await fetch(origin + a.path); if (!r.ok) { const e = new Error("ATTACH_FAILED"); e.http = 502; throw e; } attachments.push({ filename: a.filename, content: Buffer.from(await r.arrayBuffer()), contentType: a.contentType }); }
+  const html = mailHtml(subject, text, { attachNames: want.map((k) => ATTACH[k].filename), footNote: "Bu e-postayı yvycal.online'a kayıtlı olduğun için aldın." });
+  const tx = nodemailer.createTransport({ host: process.env.MAIL_SMTP_HOST || "smtp.hostinger.com", port: 465, secure: true, pool: true, maxConnections: 2,
+    auth: { user: process.env.MAIL_USER, pass: process.env.MAIL_PASS } });
+  const from = { name: "Yin ve Yang Çalıştayı", address: process.env.MAIL_USER };
+  let sent = 0, failed = 0;
+  for (let i = 0; i < list.length; i += 40) {
+    const group = list.slice(i, i + 40);
+    try { await tx.sendMail({ from, to: from, bcc: group, subject, text, html, attachments, headers: { "X-YVYCAL-Sender": sender, "X-YVYCAL-Bulk": "1" } }); sent += group.length; }
+    catch (e) { failed += group.length; }
+  }
+  tx.close();
+  try {
+    const raw = await new Promise((res, rej) => nodemailer.createTransport({ streamTransport: true, buffer: true }).sendMail({ from, to: "Tüm kayıtlılar (" + list.length + " kişi) <" + process.env.MAIL_USER + ">", subject, text, html, attachments }, (err, i) => err ? rej(err) : res(i.message)));
+    const client = imapClient(); await client.connect();
+    try { await client.append(await boxPath(client, "sent"), raw, ["\\Seen"]); } finally { await client.logout().catch(() => {}); }
+  } catch (e) {}
+  return { ok: true, sent, failed, total: list.length };
+}
+
 module.exports = async (req, res) => {
   res.setHeader("Cache-Control", "no-store");
   try {
@@ -249,6 +305,12 @@ module.exports = async (req, res) => {
       const uid = parseInt(b.uid, 10); if (!(uid > 0)) { res.status(400).json({ code: "BAD_UID" }); return; }
       const m = await readMail(which, uid); if (!m) { res.status(404).json({ code: "NOT_FOUND" }); return; }
       res.status(200).json(m); return;
+    }
+    if (b.action === "bulk") {
+      if (!SUPERS.includes(email)) { res.status(403).json({ code: "SUPER_ONLY" }); return; }
+      const host = String(req.headers["x-forwarded-host"] || req.headers.host || "www.yvycal.online");
+      const origin = /^(www\.)?yvycal\.online$|\.vercel\.app$/.test(host) ? "https://" + host : "https://www.yvycal.online";
+      res.status(200).json(await bulk(b, token, email, origin)); return;
     }
     if (b.action === "send") {
       const host = String(req.headers["x-forwarded-host"] || req.headers.host || "www.yvycal.online");

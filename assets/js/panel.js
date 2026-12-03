@@ -442,7 +442,7 @@
       return fetch("/api/mail", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + t }, body: JSON.stringify(body) });
     }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { if (!r.ok) throw d; return d; }); });
   }
-  var MAIL_ERR = { NOT_CONFIGURED: "Mail kutusu henüz bağlanmadı (Vercel'e MAIL_USER ve MAIL_PASS eklenmeli).", MAIL_LOGIN_FAILED: "Mail sunucusuna giriş yapılamadı; şifreyi kontrol et.",
+  var MAIL_ERR = { SUPER_ONLY: "Toplu maili yalnızca süper yetkili gönderebilir.", NOT_CONFIGURED: "Mail kutusu henüz bağlanmadı (Vercel'e MAIL_USER ve MAIL_PASS eklenmeli).", MAIL_LOGIN_FAILED: "Mail sunucusuna giriş yapılamadı; şifreyi kontrol et.",
     FORBIDDEN: "Bu kutuya erişim yetkin yok.", DEMO: "Önizlemede mail kutusu çalışmaz.", BAD_TO: "Alıcı adresi geçersiz.", BAD_TEXT: "Mesaj boş olamaz." };
   function mailErr(e) { var c = (e && e.code) || "bağlantı"; return MAIL_ERR[c] || ("Hata: " + c); }
   function mailLoad() {
@@ -484,7 +484,9 @@
       var c = MS.compose;
       body = '<form class="mx-comp p-keep" id="mx-form">' +
         (!c.inReplyTo ? '<label>Şablon<select id="mx-tpl"><option value="">Boş mail</option>' + MAIL_TPL.map(function (t) { return '<option value="' + t.id + '"' + (c.tpl === t.id ? " selected" : "") + '>' + esc(t.name) + '</option>'; }).join("") + '</select></label>' : '') +
-        '<label>Kime<input id="mx-to" type="text" value="' + esc(c.to || "") + '" placeholder="ornek@mail.com" required></label>' +
+        (isSup() && !c.inReplyTo ? '<div class="mx-mode" role="radiogroup" aria-label="Alıcı"><button type="button" data-m="one" class="' + (c.bulk ? "" : "on") + '">Tek kişi</button><button type="button" data-m="all" class="' + (c.bulk ? "on" : "") + '">Tüm kayıtlılar' + (c.count != null ? " (" + c.count + ")" : "") + '</button></div>' : '') +
+        (c.bulk ? '<p class="mx-bulk">📣 Siteye kayıtlı <b>' + (c.count != null ? c.count + " kişiye" : "herkese") + '</b> gidecek (banlılar hariç). Herkes gizli alıcı (BCC) olur, kimse diğerlerinin adresini görmez.</p>'
+          : '<label>Kime<input id="mx-to" type="text" value="' + esc(c.to || "") + '" placeholder="ornek@mail.com" required></label>') +
         '<label>Konu<input id="mx-sub" type="text" value="' + esc(c.subject || "") + '"></label>' +
         '<label>Mesaj<textarea id="mx-txt" rows="12" required>' + esc(c.text || "") + '</textarea></label>' +
         ((c.attach || []).length ? '<div class="mx-atts">' + c.attach.map(function (k) { return '<span class="mx-chip">📎 ' + esc(ATTACH_NAME[k] || k) + ' <button type="button" class="mx-unatt" data-k="' + k + '" aria-label="Eki kaldır">×</button></span>'; }).join("") + '</div>' : '') +
@@ -520,7 +522,11 @@
       MS.compose = { to: (m.replyTo.match(/<([^>]+)>/) || [0, m.replyTo])[1], subject: sub, text: quote, inReplyTo: m.messageId, references: m.references };
       render(); var t = $("#mx-txt"); if (t) { t.focus(); t.setSelectionRange(0, 0); }
     };
-    function keepForm() { var c = MS.compose; if (!c) return; var g = function (id) { var x = $(id, el); return x ? x.value : ""; }; c.to = g("#mx-to"); c.subject = g("#mx-sub"); c.text = g("#mx-txt"); }
+    function keepForm() { var c = MS.compose; if (!c) return; var g = function (id, d) { var x = $(id, el); return x ? x.value : d; }; c.to = g("#mx-to", c.to || ""); c.subject = g("#mx-sub", ""); c.text = g("#mx-txt", ""); }
+    $$(".mx-mode button", el).forEach(function (b) { b.onclick = function () {
+      keepForm(); var c = MS.compose; c.bulk = b.getAttribute("data-m") === "all"; render();
+      if (c.bulk && c.count == null) mailApi({ action: "bulk", dry: true }).then(function (d) { c.count = d.count; if (tab === "mail" && MS.compose === c) { keepForm(); render(); } }, function (e) { toast(mailErr(e), "err"); });
+    }; });
     var tp = $("#mx-tpl", el); if (tp) tp.onchange = function () {
       keepForm(); var t = MAIL_TPL.filter(function (x) { return x.id === tp.value; })[0], c = MS.compose;
       if (t) { if (c.text.trim() && c.text !== (MS.lastTpl || "") && !window.confirm("Yazdığın metin şablonla değiştirilsin mi?")) { tp.value = c.tpl || ""; return; }
@@ -533,7 +539,17 @@
     var fm = $("#mx-form", el); if (fm) fm.onsubmit = function (ev) {
       ev.preventDefault();
       var c = MS.compose, btn = $("#mx-send", el), er = $(".mx-err", el);
-      c.to = $("#mx-to", el).value.trim(); c.subject = $("#mx-sub", el).value; c.text = $("#mx-txt", el).value;
+      keepForm(); c.to = (c.to || "").trim();
+      if (c.bulk) {
+        if (c.count == null) { er.textContent = "Alıcı sayısı hesaplanıyor, birazdan tekrar dene."; return; }
+        if (!c.subject.trim()) { er.textContent = "Toplu mailde konu zorunlu."; return; }
+        if (!window.confirm(c.count + " kayıtlı kişiye bu mail gönderilsin mi? Bu işlem geri alınamaz.")) return;
+        btn.disabled = true; btn.textContent = "Gönderiliyor… (" + c.count + " kişi)"; er.textContent = "";
+        mailApi({ action: "bulk", subject: c.subject, text: c.text, attach: c.attach || [], expect: c.count })
+          .then(function (d) { toast(d.sent + " kişiye gönderildi" + (d.failed ? " · " + d.failed + " başarısız" : "") + "."); MS.compose = null; render(); },
+            function (e) { btn.disabled = false; btn.textContent = "Gönder"; er.textContent = e && e.code === "COUNT_CHANGED" ? "Bu arada yeni kayıt oldu; sayıyı güncellemek için 'Tüm kayıtlılar'a tekrar bas." : mailErr(e); });
+        return;
+      }
       btn.disabled = true; btn.textContent = "Gönderiliyor…"; er.textContent = "";
       mailApi({ action: "send", to: c.to, subject: c.subject, text: c.text, inReplyTo: c.inReplyTo || "", references: c.references || "", attach: c.attach || [] })
         .then(function () { toast("Mail gönderildi."); MS.compose = null; MS.open = null; if (MS.box === "sent") mailLoad(); else render(); },

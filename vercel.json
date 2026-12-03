@@ -1,5 +1,5 @@
 {
   "functions": {
-    "api/mail.js": { "maxDuration": 30 }
+    "api/mail.js": { "maxDuration": 60 }
   }
 }
