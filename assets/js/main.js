@@ -348,6 +348,32 @@
       });
     }).catch(function () {});
   }
+  /* ---------- Yetkili bildirimi: rolü olan biri siteye girince panele kısa yol ---------- */
+  function staffPrompt() {
+    if (document.body.classList.contains("page-panel") || !window.YYfb || !window.YYfbReady) return;
+    try { if (sessionStorage.getItem("yy-staff-x")) return; } catch (e) {}
+    YYfb().then(function (F) {
+      F.au.onAuthStateChanged(F.auth, function (u) {
+        var old = document.querySelector(".staff-note"); if (old) old.remove();
+        if (!u || !u.email) return;
+        F.fs.getDoc(F.fs.doc(F.db, "roles", u.email.toLowerCase())).then(function (s) {
+          if (!s.exists()) return;
+          var r = s.data() || {}, NAMES = { GK: "Genel Koordinasyon", KAPTAN: "Departman Başkanı", YETKILI: "Ekip Üyesi", GUVENLIK: "Güvenlik", IKRAM: "İkram" };
+          var el = document.createElement("aside");
+          el.className = "staff-note"; el.setAttribute("role", "status");
+          el.innerHTML = '<span class="sn-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>' +
+            '<a class="sn-txt" href="' + (document.documentElement.getAttribute("data-root") || "") + 'panel.html" data-track="staff_panel"><b>Yetkili paneline git</b><span>' +
+            (NAMES[r.role] || "Yetkili") + (r.dept && r.role !== "GK" ? " · " + String(r.dept).replace(/[<>&"]/g, "") : "") + '</span></a>' +
+            '<svg class="sn-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg><button type="button" class="sn-x" aria-label="Kapat">×</button>';
+          document.body.appendChild(el);
+          var place = function () { var an = document.querySelector(".promo.on"); el.style.top = an ? Math.round(an.getBoundingClientRect().bottom + 10) + "px" : ""; };
+          place(); var pt = setInterval(function () { if (!document.body.contains(el)) return clearInterval(pt); place(); }, 800);
+          requestAnimationFrame(function () { el.classList.add("on"); });
+          el.querySelector(".sn-x").onclick = function () { try { sessionStorage.setItem("yy-staff-x", "1"); } catch (e) {} el.classList.remove("on"); setTimeout(function () { el.remove(); }, 400); };
+        }).catch(function () {});
+      });
+    }).catch(function () {});
+  }
   /* ---------- BumperMedia tanıtım bildirimi: 7. sn gelir, 10 sn kalır ---------- */
   function promo() {
     if (document.body.classList.contains("page-panel")) return;
@@ -376,7 +402,7 @@
 
   document.addEventListener("DOMContentLoaded", function () {
     showInstallEntries(); maybeToast(); applySettings();
-    buildBackground(); header(); richContact(); contact(); committees(); deptGrid(); timeline(); countdown(); reveal(); mobileCta(); cookies(); announce(); promo(); installBar(); banCheck();
+    buildBackground(); header(); richContact(); contact(); committees(); deptGrid(); timeline(); countdown(); reveal(); mobileCta(); cookies(); announce(); promo(); installBar(); banCheck(); staffPrompt();
     $$("[data-track]").forEach(function (a) { a.addEventListener("click", function () { YYtrack("cta_click", { cta: a.getAttribute("data-track") }); }); });
   });
 })();

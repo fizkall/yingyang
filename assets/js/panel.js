@@ -102,37 +102,93 @@
   }
 
   /* ---------------- Kabuk ---------------- */
+  /* ---------- Modern kabuk: başlık + kart menü + alt gezinme ---------- */
+  var ICO = {
+    ozet: '<path d="M3 13h8V3H3zM13 21h8V11h-8zM3 21h8v-6H3zM13 3v6h8V3z"/>',
+    basvuru: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h6"/>',
+    kayitli: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>',
+    katilimci: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="11" r="2.5"/><path d="M14 9h4M14 13h4M6 17h6"/>',
+    giris: '<path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10"/>',
+    ikram: '<path d="M18 8h1a4 4 0 0 1 0 8h-1M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4zM6 1v3M10 1v3M14 1v3"/>',
+    telsiz: '<path d="M4.9 19.1a10 10 0 0 1 0-14.2M19.1 4.9a10 10 0 0 1 0 14.2M7.8 16.2a6 6 0 0 1 0-8.4M16.2 7.8a6 6 0 0 1 0 8.4"/><circle cx="12" cy="12" r="2"/>',
+    bildirim: '<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/>',
+    odul: '<path d="M20 12v10H4V12M2 7h20v5H2zM12 22V7M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/>',
+    ekip: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+    foto: '<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>',
+    agac: '<path d="M12 2 6 10h3l-4 6h5v6h4v-6h5l-4-6h3z"/>',
+    mail: '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 6-10 7L2 6"/>',
+    yetki: '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+    ayar: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+    menu: '<path d="M3 12h18M3 6h18M3 18h18"/>'
+  };
+  var TINT = { ozet: "blue", basvuru: "red", kayitli: "teal", katilimci: "green", giris: "amber", ikram: "orange", telsiz: "purple", bildirim: "pink", odul: "amber",
+    ekip: "blue", foto: "pink", agac: "green", mail: "teal", yetki: "red", ayar: "gray", menu: "gray" };
+  var SUB = { ozet: "Genel durum ve sayılar", basvuru: "Gelen başvuruları değerlendir", kayitli: "Siteye kayıtlı hesaplar, ban", katilimci: "Kodlar, yoklama, materyal",
+    giris: "Kod okut, içeridekiler", ikram: "Su ve yemek dağıtımı", telsiz: "Güvenlik ekibi mesajları", bildirim: "Sahadan olay ve talepler",
+    odul: "Çekiliş ve ödül dağıtımı", ekip: "Görevler ve takvim", foto: "Etkinlik fotoğrafları", agac: "Ağaçlar ve gelen mesajlar",
+    mail: "info@yvycal.online kutusu", yetki: "Rol ve departman yetkileri", ayar: "Başvuru açma/kapama, sıfırlama" };
+  function ico(id, cls) { return '<span class="pv-ico t-' + (TINT[id] || "gray") + (cls ? " " + cls : "") + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + (ICO[id] || ICO.menu) + '</svg></span>'; }
+  var TABS_OK = [];
+  function navIds() {
+    var ids = TABS_OK.map(function (t) { return t.id; });
+    var pref = ["ozet", "basvuru", "giris", "katilimci", "telsiz", "bildirim", "mail", "ikram", "foto", "ekip"];
+    return pref.filter(function (i) { return ids.indexOf(i) > -1; }).slice(0, 4);
+  }
+  function labelOf(id) { if (id === "menu") return "Menü"; var t = TABS_OK.filter(function (x) { return x.id === id; })[0]; return t ? t.label : ""; }
   function shell() {
-    var tabs = TABS.filter(function (t) { return t.ok(); });
+    TABS_OK = TABS.filter(function (t) { return t.ok(); });
+    var nav = navIds().concat(["menu"]);
     root.innerHTML =
-      '<header class="p-head"><a class="brand" href="index.html"><img src="assets/img/logo-400-v2.webp" alt="" width="34" height="34"><span>Yetkili<em class="script">panel</em></span></a>' +
-      '<div class="p-head-r"><span class="p-net" id="p-net" role="status"></span>' +
-      '<span class="p-me"><b>' + esc(me.name || me.email) + '</b><small>' + esc(ROLE_NAMES[R().role] || R().role) + (R().dept && R().role !== "GK" ? " · " + esc(R().dept) : "") + '</small></span>' +
-      '<button class="a-link" id="p-out">Çıkış</button></div></header>' +
-      (demo ? '<div class="notice p-demo">Önizleme modu · örnek verilerle çalışıyor (Genel Koordinasyon). Değişiklikler yalnızca bu tarayıcıda saklanır. <button class="a-link" id="p-reset">Örnek veriyi sıfırla</button></div>' : '') +
-      '<nav class="p-tabs" role="tablist" aria-label="Panel bölümleri">' + tabs.map(function (t) { return '<button role="tab" data-tab="' + t.id + '" aria-selected="false">' + esc(t.label) + '<span class="p-badge" data-badge="' + t.id + '" hidden></span></button>'; }).join("") + '</nav>' +
-      '<div id="p-alerts"></div><section id="p-body" class="p-body" tabindex="-1"></section>';
-    $("#p-out").onclick = function () { if (demo) { location.href = "index.html"; return; } F.au.signOut(F.auth).then(function () { location.reload(); }); };
+      '<header class="pv-head"><div class="pv-head-l"><button class="pv-back" id="pv-back" aria-label="Menüye dön" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button><h1 id="pv-title">Panel</h1></div>' +
+      '<div class="pv-head-r"><span class="p-net" id="p-net" role="status"></span>' +
+      (TABS_OK.some(function (t) { return t.id === "bildirim"; }) ? '<button class="pv-round" id="pv-bell" aria-label="Saha bildirimleri"><svg viewBox="0 0 24 24" aria-hidden="true">' + ICO.bildirim + '</svg><span class="p-badge" data-badge="bildirim" hidden></span></button>' : '') +
+      '<button class="pv-round" id="pv-menu" aria-label="Menü"><svg viewBox="0 0 24 24" aria-hidden="true">' + ICO.menu + '</svg></button></div></header>' +
+      (demo ? '<div class="notice p-demo">Önizleme modu · örnek verilerle çalışıyor. Değişiklikler yalnızca bu tarayıcıda saklanır. <button class="a-link" id="p-reset">Örnek veriyi sıfırla</button></div>' : '') +
+      '<div id="p-alerts"></div><section id="p-body" class="p-body" tabindex="-1"></section>' +
+      '<nav class="pv-nav" aria-label="Hızlı geçiş">' + nav.map(function (id) {
+        return '<button data-tab="' + id + '" aria-label="' + esc(labelOf(id)) + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + ICO[id] + '</svg><small>' + esc(id === "menu" ? "Menü" : labelOf(id).split(" ")[0]) + '</small>' + (id !== "menu" ? '<span class="p-badge" data-badge="' + id + '" hidden></span>' : '') + '</button>';
+      }).join("") + '</nav>';
+    $("#pv-menu").onclick = function () { open("menu"); };
+    $("#pv-back").onclick = function () { open("menu"); };
+    var bell = $("#pv-bell"); if (bell) bell.onclick = function () { open("bildirim"); };
     var rs = $("#p-reset"); if (rs) rs.onclick = function () { DB.reset(); location.reload(); };
-    $$(".p-tabs button").forEach(function (b) { b.onclick = function () { open(b.getAttribute("data-tab")); }; });
+    $$(".pv-nav button").forEach(function (b) { b.onclick = function () { open(b.getAttribute("data-tab")); }; });
     YYpending.on(function (n, online) {
       var el = $("#p-net"); if (!el) return;
       el.className = "p-net " + (online ? (n ? "sync" : "on") : "off");
-      el.textContent = online ? (n ? "Senkronize ediliyor · " + n : "Çevrimiçi") : "Çevrimdışı" + (n ? " · " + n + " işlem bekliyor" : "");
+      el.textContent = online ? (n ? "Senkron · " + n : "") : "Çevrimdışı" + (n ? " · " + n : "");
     });
     var start = (location.hash || "").replace("#", "");
-    open(tabs.some(function (t) { return t.id === start; }) ? start : tabs[0].id);
+    open(start === "menu" || TABS_OK.some(function (t) { return t.id === start; }) ? start : (navIds()[0] || "menu"));
   }
+  function viewMenu(el) {
+    var meRole = (ROLE_NAMES[R().role] || R().role) + (R().dept && R().role !== "GK" ? " · " + R().dept : "");
+    el.innerHTML = '<div class="pv-profile"><img src="assets/img/logo-400-v2.webp" alt="" width="52" height="52"><div><b>' + esc(me.name || me.email) + '</b><small>' + esc(meRole) + '</small></div>' +
+      '<button class="btn sm ghost" id="p-out">Çıkış</button></div>' +
+      '<div class="pv-list">' + TABS_OK.map(function (t) {
+        return '<button class="pv-row" data-go="' + t.id + '">' + ico(t.id) + '<span class="pv-txt"><b>' + esc(t.label) + '</b><small>' + esc(SUB[t.id] || "") + '</small></span>' +
+          '<span class="p-badge" data-badge="' + t.id + '" hidden></span><svg class="pv-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>';
+      }).join("") + '</div>' +
+      '<p class="pv-foot"><a href="index.html">← Siteye dön</a> · yvycal.online</p>';
+    $$(".pv-row", el).forEach(function (b) { b.onclick = function () { open(b.getAttribute("data-go")); }; });
+    $("#p-out", el).onclick = function () { if (demo) { location.href = "index.html"; return; } F.au.signOut(F.auth).then(function () { location.reload(); }); };
+    restoreBadges();
+  }
+  var badgeVals = {};
+  function restoreBadges() { for (var k in badgeVals) badge(k, badgeVals[k]); }
   function open(id) {
     tab = id;
-    $$(".p-tabs button").forEach(function (b) { var on = b.getAttribute("data-tab") === id; b.setAttribute("aria-selected", on); b.classList.toggle("on", on); if (on) b.scrollIntoView({ inline: "center", block: "nearest" }); });
+    $$(".pv-nav button").forEach(function (b) { var on = b.getAttribute("data-tab") === id; b.classList.toggle("on", on); b.setAttribute("aria-current", on ? "page" : "false"); });
+    var t = $("#pv-title"); if (t) t.textContent = id === "menu" ? "Panel" : labelOf(id);
+    var bk = $("#pv-back"); if (bk) bk.hidden = id === "menu" || navIds().indexOf(id) > -1;
     try { history.replaceState(null, "", "#" + id); } catch (e) {}
     if (id === "telsiz") { lastMsgSeen = now(); badge("telsiz", 0); }
     render();
+    try { window.scrollTo(0, 0); } catch (e) {}
   }
   function render() {
     var body = $("#p-body"); if (!body) return;
-    if (!(tab === "basvuru" && body.getAttribute("data-view") === "basvuru")) { body.setAttribute("data-view", tab); var fn = VIEWS[tab]; if (fn) fn(body); }
+    if (!(tab === "basvuru" && body.getAttribute("data-view") === "basvuru")) { body.setAttribute("data-view", tab); var fn = tab === "menu" ? viewMenu : VIEWS[tab]; if (fn) fn(body); }
     alerts();
   }
   function rerender(ids) {
@@ -141,7 +197,7 @@
     if (ids.indexOf(tab) > -1 && !typing && tab !== "basvuru") render(); else alerts();
     if (pOpen && $(".p-detail")) detail();
   }
-  function badge(id, n) { var b = $('[data-badge="' + id + '"]'); if (b) { b.hidden = !n; b.textContent = n; } }
+  function badge(id, n) { badgeVals[id] = n; $$('[data-badge="' + id + '"]').forEach(function (b) { b.hidden = !n; b.textContent = n; }); }
   function alerts() {
     var box = $("#p-alerts"); if (!box) return;
     var out = [], si = stockInfo();
