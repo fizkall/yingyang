@@ -110,7 +110,7 @@ const escH = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").repla
 function linkify(t) {
   return escH(t).replace(/\b(https?:\/\/[^\s<]+[^\s<.,;:!?)])/g, '<a href="$1" style="color:' + C.cream + ';text-decoration:underline">$1</a>')
     .replace(/\b([A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,})\b/g, '<a href="mailto:$1" style="color:' + C.cream + ';text-decoration:underline">$1</a>')
-    .replace(/(^|[\s(])((?:www\.)?yvycal\.online)(?![\w/@])/g, '$1<a href="' + SITE + '" style="color:' + C.cream + ';text-decoration:underline">$2</a>');
+    .replace(/(^|[\s(])((?:www\.)?yvycal\.online)(\/[\w\-./#?=%&]*[\w/])?(?![\w@])/g, (m0, pre, host, path) => pre + '<a href="' + SITE + escH(path || "") + '" style="color:' + C.cream + ';text-decoration:underline">' + host + (path || "") + "</a>");
 }
 function bodyHtml(text) {
   const P = 'margin:0 0 16px;font:16px/1.7 Georgia,\'Times New Roman\',serif;color:' + C.cream;
@@ -120,12 +120,14 @@ function bodyHtml(text) {
     if (!lines.length) return "";
     if (lines.every((l) => /^\s*>/.test(l)))
       return '<div style="margin:6px 0 16px;padding:4px 0 4px 14px;border-left:2px solid ' + C.line + ';font:14px/1.6 Arial,sans-serif;color:' + C.mute + '">' + lines.map((l) => linkify(l.replace(/^\s*>\s?/, ""))).join("<br>") + "</div>";
-    if (lines.every((l) => /^\s*(•|-|\*)\s+/.test(l)))
+    if (lines.every((l) => /^\s*(•|-|\*)\s+/.test(l))) {
+      const kv = lines.every((l) => /^\s*(•|-|\*)\s+[^:]{1,40}:\s*\S/.test(l));
       return '<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin:0 0 18px">' + lines.map((l) => {
-        const t = l.replace(/^\s*(•|-|\*)\s+/, ""), m = t.match(/^([^:]{1,40}):\s*(.+)$/);
+        const t = l.replace(/^\s*(•|-|\*)\s+/, ""), m = kv && t.match(/^([^:]{1,40}):\s*(.+)$/);
         return '<tr><td width="22" valign="top" style="padding:6px 0;color:' + C.red + ';font:16px/1.5 Georgia,serif">◆</td><td style="padding:6px 0;border-bottom:1px solid ' + C.line + ';font:15px/1.5 Arial,sans-serif;color:' + C.cream + '">' +
           (m ? '<b style="color:' + C.cream + '">' + linkify(m[1]) + '</b><span style="color:' + C.mute + '"> · ' + linkify(m[2]) + "</span>" : linkify(t)) + "</td></tr>";
       }).join("") + "</table>";
+    }
     return '<p style="' + P + '">' + lines.map(linkify).join("<br>") + "</p>";
   }).join("");
 }
@@ -148,7 +150,7 @@ function mailHtml(subject, text, opts) {
     bodyHtml(text) +
     (attach ? '<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin:8px 0 6px">' + attach + "</table>" : "") +
     '<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:22px 0 4px"><tr><td bgcolor="' + C.red + '" style="border-radius:999px;background:' + C.red + '">' +
-    '<a href="' + SITE + '" style="display:inline-block;padding:14px 28px;font:600 15px/1 Arial,sans-serif;color:#ffffff;text-decoration:none;border-radius:999px">yvycal.online\'u ziyaret et →</a></td></tr></table>' +
+    '<a href="' + escH(o.cta && o.cta.url || SITE) + '" style="display:inline-block;padding:14px 28px;font:600 15px/1 Arial,sans-serif;color:#ffffff;text-decoration:none;border-radius:999px">' + escH(o.cta && o.cta.label || "yvycal.online'u ziyaret et →") + '</a></td></tr></table>' +
     "</td></tr>" +
     // alt bilgi
     '<tr><td align="center" style="padding:26px 16px 8px;font:12px/1.7 Arial,sans-serif;color:' + C.mute + '">' +
@@ -166,6 +168,13 @@ function mailHtml(subject, text, opts) {
 const ATTACH = {
   tanitim: { path: "/assets/docs/yvycal-tanitim-dosyasi.pdf", filename: "Yin_ve_Yang_Calistayi_Tanitim_Dosyasi.pdf", contentType: "application/pdf" }
 };
+/* Şablon butonu: yalnızca kendi sitemize giden bağlantılar */
+function safeCta(c) {
+  if (!c || typeof c !== "object") return null;
+  const label = String(c.label || "").slice(0, 60), path = String(c.path || "");
+  if (!label || !/^\/[\w\-./#?=%&]*$/.test(path)) return null;
+  return { label, url: SITE + path };
+}
 async function sendMail(b, sender, origin) {
   const to = String(b.to || "").trim(), subject = String(b.subject || "").slice(0, 300), text = String(b.text || "");
   if (!/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+(\s*,\s*[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+){0,9}$/.test(to)) { const e = new Error("BAD_TO"); e.http = 400; throw e; }
@@ -183,7 +192,7 @@ async function sendMail(b, sender, origin) {
       msg.attachments.push({ filename: a.filename, content: Buffer.from(await r.arrayBuffer()), contentType: a.contentType });
     }
   }
-  msg.html = mailHtml(subject, text, { attachNames: want.map((k) => ATTACH[k].filename) });
+  msg.html = mailHtml(subject, text, { attachNames: want.map((k) => ATTACH[k].filename), cta: safeCta(b.cta) });
   const tx = nodemailer.createTransport({
     host: process.env.MAIL_SMTP_HOST || "smtp.hostinger.com", port: 465, secure: true,
     auth: { user: process.env.MAIL_USER, pass: process.env.MAIL_PASS }
@@ -269,7 +278,7 @@ async function bulk(b, token, sender, origin) {
   const want = Array.isArray(b.attach) ? b.attach.filter((k) => ATTACH[k]).slice(0, 3) : [];
   const attachments = [];
   for (const k of want) { const a = ATTACH[k], r = await fetch(origin + a.path); if (!r.ok) { const e = new Error("ATTACH_FAILED"); e.http = 502; throw e; } attachments.push({ filename: a.filename, content: Buffer.from(await r.arrayBuffer()), contentType: a.contentType }); }
-  const html = mailHtml(subject, text, { attachNames: want.map((k) => ATTACH[k].filename), footNote: "Bu e-postayı yvycal.online'a kayıtlı olduğun için aldın." });
+  const html = mailHtml(subject, text, { attachNames: want.map((k) => ATTACH[k].filename), footNote: "Bu e-postayı yvycal.online'a kayıtlı olduğun için aldın.", cta: safeCta(b.cta) });
   const tx = nodemailer.createTransport({ host: process.env.MAIL_SMTP_HOST || "smtp.hostinger.com", port: 465, secure: true, pool: true, maxConnections: 2,
     auth: { user: process.env.MAIL_USER, pass: process.env.MAIL_PASS } });
   const from = { name: "Yin ve Yang Çalıştayı", address: process.env.MAIL_USER };

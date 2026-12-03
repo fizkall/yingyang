@@ -472,6 +472,20 @@
       "Talebimizi değerlendirmenizi rica eder, uygun olduğunuz bir tarih ve saatte gerçekleştirebileceğimiz görüşme için geri dönüşünüzü bekleriz.\n\n" +
       "İlginiz ve zamanınız için teşekkür ederiz.\n\nSaygılarımızla,\n\nYin ve Yang Çalıştayı Organizasyon Ekibi\nyvycal.online · info@yvycal.online"
   }];
+  MAIL_TPL.push({
+    id: "taiji", name: "Taiji oyunu duyurusu", attach: [], cta: { label: "Taiji'yi oyna →", path: "/oyun/" },
+    subject: "Sana bir sürprizimiz var: Taiji ☯",
+    text: "Merhaba,\n\n" +
+      "Yin ve Yang Çalıştayı '27 olarak sana bir sürprizimiz var: çalıştayımızın kendi oyununu yaptık. Adı Taiji.\n\n" +
+      "Taiji, ışık ve gölge üzerine kurulu bir bulmaca-platform oyunu. Sen ışıktan doğan Yang'sın ve senden sürekli kaçan Yin'i yakalamaya çalışıyorsun. Kuralı basit: ışığını parlatınca kâğıt basamaklar belirir, kısınca mürekkep köprüler. Ama ikisi aynı anda olmaz. Hangisini ne zaman kullanacağına sen karar veriyorsun.\n\n" +
+      "Oyunda seni neler bekliyor?\n\n" +
+      "• 8 bölüm, 32 oda, yaklaşık 40 dakikalık bir yolculuk\n• Çam ormanları, bambu kayalıkları, fener vadileri, ayna gölleri ve kristal mağaralar\n• Kopyalarına bölünen, seni kandırmaya çalışan bir Yin\n• Basit, normal ve zor mod; her bölümde ne yapacağını anlatan rehber\n• Otomatik kayıt: kaldığın yerden devam edersin\n\n" +
+      "İndirme ve kurulum yok, tamamen ücretsiz. Telefonda da bilgisayarda da tarayıcıdan hemen oynayabilirsin:\n👉 yvycal.online/oyun\n\n" +
+      "Oynadıktan sonra fikrini çok merak ediyoruz. Bitirebildiysen ya da bir odada takıldıysan bize yaz, ekran görüntünü Instagram'da @yvycal etiketiyle paylaş. Oyunu sevdiysen arkadaşlarına da gönder.\n\n" +
+      "Kovalarsan kaçar, beklersen kandırır… bakalım Yin'i yakalayabilecek misin?\n\n" +
+      "Sevgiler,\nYin ve Yang Çalıştayı '27 Düzenleme Kurulu\n\n" +
+      "Taiji, Bumper Media ve Yin ve Yang Çalıştayı iş birliğiyle yapılmıştır."
+  });
   var ATTACH_NAME = { tanitim: "Yin_ve_Yang_Calistayi_Tanitim_Dosyasi.pdf (3 MB)" };
   function mailDate(iso) { var d = new Date(iso); return isNaN(d) ? "" : dt(d.getTime()); }
   VIEWS.mail = function (el) {
@@ -530,8 +544,8 @@
     var tp = $("#mx-tpl", el); if (tp) tp.onchange = function () {
       keepForm(); var t = MAIL_TPL.filter(function (x) { return x.id === tp.value; })[0], c = MS.compose;
       if (t) { if (c.text.trim() && c.text !== (MS.lastTpl || "") && !window.confirm("Yazdığın metin şablonla değiştirilsin mi?")) { tp.value = c.tpl || ""; return; }
-        c.tpl = t.id; c.subject = t.subject; c.text = t.text; c.attach = t.attach.slice(); MS.lastTpl = t.text; }
-      else { c.tpl = ""; c.attach = []; }
+        c.tpl = t.id; c.subject = t.subject; c.text = t.text; c.attach = t.attach.slice(); c.cta = t.cta || null; MS.lastTpl = t.text; }
+      else { c.tpl = ""; c.attach = []; c.cta = null; }
       render();
     };
     $$(".mx-unatt", el).forEach(function (b) { b.onclick = function () { keepForm(); var k = b.getAttribute("data-k"); MS.compose.attach = (MS.compose.attach || []).filter(function (x) { return x !== k; }); render(); }; });
@@ -545,13 +559,13 @@
         if (!c.subject.trim()) { er.textContent = "Toplu mailde konu zorunlu."; return; }
         if (!window.confirm(c.count + " kayıtlı kişiye bu mail gönderilsin mi? Bu işlem geri alınamaz.")) return;
         btn.disabled = true; btn.textContent = "Gönderiliyor… (" + c.count + " kişi)"; er.textContent = "";
-        mailApi({ action: "bulk", subject: c.subject, text: c.text, attach: c.attach || [], expect: c.count })
+        mailApi({ action: "bulk", subject: c.subject, text: c.text, attach: c.attach || [], cta: c.cta || null, expect: c.count })
           .then(function (d) { toast(d.sent + " kişiye gönderildi" + (d.failed ? " · " + d.failed + " başarısız" : "") + "."); MS.compose = null; render(); },
             function (e) { btn.disabled = false; btn.textContent = "Gönder"; er.textContent = e && e.code === "COUNT_CHANGED" ? "Bu arada yeni kayıt oldu; sayıyı güncellemek için 'Tüm kayıtlılar'a tekrar bas." : mailErr(e); });
         return;
       }
       btn.disabled = true; btn.textContent = "Gönderiliyor…"; er.textContent = "";
-      mailApi({ action: "send", to: c.to, subject: c.subject, text: c.text, inReplyTo: c.inReplyTo || "", references: c.references || "", attach: c.attach || [] })
+      mailApi({ action: "send", to: c.to, subject: c.subject, text: c.text, inReplyTo: c.inReplyTo || "", references: c.references || "", attach: c.attach || [], cta: c.cta || null })
         .then(function () { toast("Mail gönderildi."); MS.compose = null; MS.open = null; if (MS.box === "sent") mailLoad(); else render(); },
           function (e) { btn.disabled = false; btn.textContent = "Gönder"; er.textContent = mailErr(e); });
     };
