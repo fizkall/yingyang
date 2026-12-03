@@ -38,7 +38,7 @@
         out.push({ id: d.id, ts: ts.getTime(), code: x.code || "", dept: x.dept || "", ref: x.ref || d.id, type: x.type, committee: x.committee || "", when: fmtDate(ts), status: x.status || "Yeni", score: x.score || "", note: x.note || "",
           enes: !!(x.enesOk && x.enesOk.ok), enesWhen: x.enesOk && x.enesOk.at && x.enesOk.at.toDate ? fmtDate(x.enesOk.at.toDate()) : "",
           decision: x.decision ? { by: x.decision.by || "", name: x.decision.name || "", note: x.decision.note || "", when: x.decision.at && x.decision.at.toDate ? fmtDate(x.decision.at.toDate()) : "" } : null,
-          provider: x.provider || "", fields: (x.rows || []).map(function (r) { return [r.q, r.a]; }).filter(function (r) { return r[1] !== ""; }) });
+          email: x.email || "", provider: x.provider || "", fields: (x.rows || []).map(function (r) { return [r.q, r.a]; }).filter(function (r) { return r[1] !== ""; }) });
       });
       out.sort(function (a, b) { return b.ts - a.ts; });
       return out;
@@ -189,6 +189,9 @@
       '<div class="a-eval"><b>Değerlendirme</b><div class="a-seg" role="group" aria-label="Durum">' + STATUSES.map(function (s) { return '<button type="button" data-s="' + esc(s) + '" class="' + (s === it.status ? "on " : "") + ST_CLASS[s] + '">' + esc(s) + '</button>'; }).join("") + '</div>' +
       (ctx.isSuper ? '<div class="a-enes-row"><button type="button" class="btn sm ' + (it.enes ? 'ghost' : '') + ' a-enes-btn">' + (it.enes ? 'Enes onayını kaldır' : '✔ Enes onaylı üye yap') + '</button><span class="muted">Bu butonu yalnızca sen görürsün; rozet herkese görünür.</span></div>' : '') +
       (!demo && it.id ? '<div class="a-omx" hidden><b>OrtamMix</b> <span class="a-omx-st muted">—</span> <button type="button" class="btn sm ghost a-omx-check">Durumu getir</button> <button type="button" class="btn sm ghost a-omx-send" hidden>OrtamMix\'e gönder</button></div>' : '') +
+      '<div class="a-reject" hidden><b>Başvuru reddedilsin mi?</b>' +
+      (!demo && it.id && it.email ? '<label class="a-rej-mail"><input type="checkbox" class="a-rej-send" checked> Adaya kibar bir bilgilendirme maili gönder <span class="muted">(' + esc(it.email) + ')</span></label>' : '') +
+      '<div class="a-acc-row"><button type="button" class="btn sm a-rej-ok">Reddet</button><button type="button" class="btn sm ghost a-rej-x">Vazgeç</button><span class="a-rej-msg muted" role="status"></span></div></div>' +
       '<div class="a-accept" hidden><label for="acc-' + esc(it.ref) + '"><b>Kabul açıklaması</b> <span class="muted">(zorunlu · kimin kabul ettiği kaydedilir)</span></label>' +
       '<textarea id="acc-' + esc(it.ref) + '" class="a-acc-note" rows="3" maxlength="600" placeholder="Neden kabul ediyorsun? Örn. deneyimi güçlü, mülakatta çok iyiydi…"></textarea>' +
       '<div class="a-acc-row"><button type="button" class="btn sm a-acc-ok">Kabul et</button><button type="button" class="btn sm ghost a-acc-x">Vazgeç</button><span class="a-acc-err" role="alert"></span></div></div>' +
@@ -266,11 +269,26 @@
         var bd = $(".a-enes", card); if (it.enes && !bd) $(".a-st", card).insertAdjacentHTML("afterbegin", '<span class="a-enes" title="Enes onaylı üye">✔ Enes onaylı</span>'); else if (!it.enes && bd) bd.remove();
       });
     };
-    var acc = $(".a-accept", card);
+    var acc = $(".a-accept", card), rej = $(".a-reject", card);
+    $(".a-rej-x", card).onclick = function () { rej.hidden = true; };
+    $(".a-rej-ok", card).onclick = function () {
+      var cb = $(".a-rej-send", card), send = cb && cb.checked, msg = $(".a-rej-msg", card), btn = this;
+      btn.disabled = true;
+      save(it, card, { status: "Ret" }, function () {
+        if (!send) { rej.hidden = true; btn.disabled = false; return; }
+        msg.textContent = "Mail gönderiliyor…";
+        F.auth.currentUser.getIdToken().then(function (t) {
+          return fetch("/api/mail", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + t }, body: JSON.stringify({ action: "reject", appId: it.id }) });
+        }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { if (!r.ok) throw d; return d; }); })
+          .then(function (d) { msg.textContent = "✉ Ret maili gönderildi: " + d.to; setTimeout(function () { rej.hidden = true; btn.disabled = false; }, 2500); },
+            function (e) { btn.disabled = false; msg.textContent = "Başvuru reddedildi ama mail gönderilemedi (" + ((e && e.code) || "bağlantı") + ")."; });
+      });
+    };
     $$(".a-seg button", card).forEach(function (b) { b.onclick = function () {
       var s = b.getAttribute("data-s");
-      if (s === "Kabul" && it.status !== "Kabul") { acc.hidden = false; $(".a-acc-note", card).focus(); return; }
-      acc.hidden = true; save(it, card, { status: s });
+      if (s === "Kabul" && it.status !== "Kabul") { rej.hidden = true; acc.hidden = false; $(".a-acc-note", card).focus(); return; }
+      if (s === "Ret" && it.status !== "Ret") { acc.hidden = true; rej.hidden = false; return; }
+      acc.hidden = true; rej.hidden = true; save(it, card, { status: s });
     }; });
     $(".a-acc-x", card).onclick = function () { acc.hidden = true; $(".a-acc-err", card).textContent = ""; };
     $(".a-acc-ok", card).onclick = function () {

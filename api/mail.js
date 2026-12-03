@@ -199,6 +199,39 @@ async function sendMail(b, sender, origin) {
   return { ok: true, id: info.messageId };
 }
 
+/* ---------- Ret bildirimi: başvuru reddedilince adaya otomatik mail ----------
+ * Yetki: çağıranın kendi jetonuyla başvuru Firestore'dan okunabiliyorsa (kurallar: GK / ilgili departman) ve
+ * başvurunun durumu gerçekten "Ret" ise gönderilir. Alıcı adresi tarayıcıdan değil, başvurudan alınır. */
+const TYPE_TR = { ekip: "ekip", delege: "delege", moderator: "moderatör", akas: "AKAS" };
+async function rejectNotify(appId, token, sender) {
+  if (!/^(moderator|akas|delege|ekip)_[A-Za-z0-9]{10,64}$/.test(appId)) { const e = new Error("BAD_APP_ID"); e.http = 400; throw e; }
+  const r = await fetch("https://firestore.googleapis.com/v1/projects/" + PROJECT + "/databases/(default)/documents/applications/" + encodeURIComponent(appId),
+    { headers: { Authorization: "Bearer " + token } });
+  if (r.status === 403 || r.status === 404) { const e = new Error("FORBIDDEN"); e.http = 403; throw e; }
+  if (!r.ok) { const e = new Error("FIRESTORE_" + r.status); e.http = 502; throw e; }
+  const f = (await r.json()).fields || {}, sv = (k) => (f[k] && f[k].stringValue) || "";
+  if (sv("status") !== "Ret") { const e = new Error("NOT_REJECTED"); e.http = 409; throw e; }
+  const email = sv("email"); if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { const e = new Error("NO_EMAIL"); e.http = 422; throw e; }
+  const first = (sv("name") || "").trim().split(/\s+/)[0] || "";
+  const type = sv("type"), dept = sv("dept");
+  const what = type === "ekip" && dept ? dept + " departmanı ekip" : (TYPE_TR[type] || "");
+  const text = "Merhaba" + (first ? " " + first : "") + ",\n\n" +
+    "Yin ve Yang Çalıştayı'na gösterdiğin ilgiye ve başvurun için ayırdığın zamana çok teşekkür ederiz.\n\n" +
+    (what ? what.charAt(0).toUpperCase() + what.slice(1) + " başvurunu" : "Başvurunu") + " dikkatle değerlendirdik. Bu dönem çok sayıda nitelikli başvuru aldık; sınırlı kontenjan nedeniyle maalesef başvurunu olumlu sonuçlandıramadık.\n\n" +
+    "Bu sonuç emeğinin ya da yeteneklerinin değersiz olduğu anlamına gelmiyor. Çalıştayımızı takip etmeye devam etmeni ve ileride açılacak başvurularda seni yeniden aramızda görmeyi çok isteriz.\n\n" +
+    "Yolun açık olsun.\n\nSaygılarımızla,\n\nYin ve Yang Çalıştayı Organizasyon Ekibi";
+  const tx = nodemailer.createTransport({ host: process.env.MAIL_SMTP_HOST || "smtp.hostinger.com", port: 465, secure: true, auth: { user: process.env.MAIL_USER, pass: process.env.MAIL_PASS } });
+  const subject = "Yin ve Yang Çalıştayı · Başvurun hakkında";
+  const msg = { from: { name: "Yin ve Yang Çalıştayı", address: process.env.MAIL_USER }, to: email, subject, text, html: mailHtml(subject, text), headers: { "X-YVYCAL-Sender": sender, "X-YVYCAL-App": appId } };
+  const info = await tx.sendMail(msg);
+  try {
+    const raw = await new Promise((res, rej) => nodemailer.createTransport({ streamTransport: true, buffer: true }).sendMail(Object.assign({}, msg, { messageId: info.messageId }), (err, i) => err ? rej(err) : res(i.message)));
+    const client = imapClient(); await client.connect();
+    try { await client.append(await boxPath(client, "sent"), raw, ["\\Seen"]); } finally { await client.logout().catch(() => {}); }
+  } catch (e) {}
+  return { ok: true, to: email };
+}
+
 module.exports = async (req, res) => {
   res.setHeader("Cache-Control", "no-store");
   try {
@@ -207,8 +240,9 @@ module.exports = async (req, res) => {
     const token = String(req.headers.authorization || "").replace(/^Bearer\s+/i, "");
     if (!token || token.length > 4096) { res.status(401).json({ code: "AUTH_REQUIRED" }); return; }
     const email = await whoIs(token);
-    if (!email || !(await allowed(email, token))) { res.status(403).json({ code: "FORBIDDEN" }); return; }
     const b = typeof req.body === "string" ? JSON.parse(req.body || "{}") : (req.body || {});
+    if (email && b.action === "reject") { res.status(200).json(await rejectNotify(String(b.appId || ""), token, email)); return; }
+    if (!email || !(await allowed(email, token))) { res.status(403).json({ code: "FORBIDDEN" }); return; }
     const which = b.box === "sent" ? "sent" : "inbox";
     if (b.action === "list") { res.status(200).json(await listMail(which, Math.max(0, Math.min(200, parseInt(b.page, 10) || 0)))); return; }
     if (b.action === "read") {
