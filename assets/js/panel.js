@@ -62,6 +62,7 @@
     { id: "ekip", label: "Ekip & Takvim", ok: function () { return isGK() || isKaptan() || isYetkili(); } },
     { id: "foto", label: "Fotoğraflar", ok: isMedia },
     { id: "agac", label: "Noel Ağacı", ok: isSup },
+    { id: "mail", label: "Mail", ok: isGK },
     { id: "yetki", label: "Yetkiler", ok: function () { return isGK() || isKaptan(); } },
     { id: "ayar", label: "Ayarlar", ok: isGK }
   ];
@@ -433,6 +434,84 @@
     if (demo) return Promise.resolve(null);
     return F.fs.getDoc(F.fs.doc(F.db, "trees", tid, "noteImgs", oid)).then(function (d) { return (imgCache[k] = d.exists() ? d.data().img : null); });
   }
+  /* ---------- Mail kutusu (info@yvycal.online, /api/mail üzerinden; şifre sunucuda) ---------- */
+  var MS = { box: "inbox", page: 0, list: null, open: null, compose: null, busy: false, err: "" };
+  function mailApi(body) {
+    if (demo) return Promise.reject({ code: "DEMO" });
+    return F.auth.currentUser.getIdToken().then(function (t) {
+      return fetch("/api/mail", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + t }, body: JSON.stringify(body) });
+    }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { if (!r.ok) throw d; return d; }); });
+  }
+  var MAIL_ERR = { NOT_CONFIGURED: "Mail kutusu henüz bağlanmadı (Vercel'e MAIL_USER ve MAIL_PASS eklenmeli).", MAIL_LOGIN_FAILED: "Mail sunucusuna giriş yapılamadı; şifreyi kontrol et.",
+    FORBIDDEN: "Bu kutuya erişim yetkin yok.", DEMO: "Önizlemede mail kutusu çalışmaz.", BAD_TO: "Alıcı adresi geçersiz.", BAD_TEXT: "Mesaj boş olamaz." };
+  function mailErr(e) { var c = (e && e.code) || "bağlantı"; return MAIL_ERR[c] || ("Hata: " + c); }
+  function mailLoad() {
+    MS.busy = true; MS.err = ""; if (tab === "mail") render();
+    mailApi({ action: "list", box: MS.box, page: MS.page }).then(function (d) { MS.list = d; }, function (e) { MS.err = mailErr(e); })
+      .then(function () { MS.busy = false; if (tab === "mail") render(); });
+  }
+  function mailOpen(uid) {
+    MS.open = { uid: uid, loading: true }; render();
+    mailApi({ action: "read", box: MS.box, uid: uid }).then(function (m) {
+      MS.open = m; if (MS.list) MS.list.items.forEach(function (x) { if (x.uid === uid) x.seen = true; });
+    }, function (e) { MS.open = { uid: uid, error: mailErr(e) }; }).then(function () { if (tab === "mail") render(); });
+  }
+  function mailDate(iso) { var d = new Date(iso); return isNaN(d) ? "" : dt(d.getTime()); }
+  VIEWS.mail = function (el) {
+    if (!MS.list && !MS.busy && !MS.err) { setTimeout(mailLoad, 0); }
+    var head = '<div class="mx-top p-keep"><div class="mx-tabs"><button class="' + (MS.box === "inbox" ? "on" : "") + '" data-box="inbox">Gelen</button><button class="' + (MS.box === "sent" ? "on" : "") + '" data-box="sent">Gönderilen</button></div>' +
+      '<div class="mx-acts"><button class="btn sm ghost" id="mx-ref">Yenile</button><button class="btn sm" id="mx-new">Yeni mail</button></div></div>' +
+      '<p class="muted mx-who">info@yvycal.online · Yalnızca GK ve süper yetkili görür.</p>';
+    var body = "";
+    if (MS.compose) {
+      var c = MS.compose;
+      body = '<form class="mx-comp p-keep" id="mx-form"><label>Kime<input id="mx-to" type="text" value="' + esc(c.to || "") + '" placeholder="ornek@mail.com" required></label>' +
+        '<label>Konu<input id="mx-sub" type="text" value="' + esc(c.subject || "") + '"></label>' +
+        '<label>Mesaj<textarea id="mx-txt" rows="12" required>' + esc(c.text || "") + '</textarea></label>' +
+        '<div class="mx-row"><button class="btn" type="submit" id="mx-send">Gönder</button><button class="btn ghost" type="button" id="mx-cancel">Vazgeç</button><span class="mx-err" role="alert"></span></div>' +
+        '<p class="muted" style="font-size:.8rem">"Yin ve Yang Çalıştayı &lt;info@yvycal.online&gt;" adıyla gider; gönderen olarak senin hesabın kayda geçer.</p></form>';
+    } else if (MS.open) {
+      var m = MS.open;
+      if (m.loading) body = '<p class="muted">Açılıyor…</p>';
+      else if (m.error) body = '<p class="mx-err">' + esc(m.error) + '</p><button class="btn sm ghost" id="mx-back">← Listeye dön</button>';
+      else body = '<article class="mx-read"><button class="btn sm ghost" id="mx-back">← Listeye dön</button><h3>' + esc(m.subject) + '</h3>' +
+        '<dl><dt>Kimden</dt><dd>' + esc(m.from) + '</dd><dt>Kime</dt><dd>' + esc(m.to) + '</dd>' + (m.cc ? '<dt>CC</dt><dd>' + esc(m.cc) + '</dd>' : '') + '<dt>Tarih</dt><dd>' + esc(mailDate(m.date)) + '</dd></dl>' +
+        (m.attachments && m.attachments.length ? '<p class="muted mx-att">Ekler: ' + m.attachments.map(function (a) { return esc(a.name) + " (" + Math.round(a.size / 1024) + " KB)"; }).join(", ") + ' · ekleri webmail\'den indir</p>' : '') +
+        (m.html ? '<iframe class="mx-html" sandbox="" referrerpolicy="no-referrer" title="Mail içeriği"></iframe>' : '<pre class="mx-text">' + esc(m.text) + '</pre>') +
+        '<div class="mx-row"><button class="btn" id="mx-reply">Yanıtla</button></div></article>';
+    } else if (MS.err) body = '<p class="mx-err">' + esc(MS.err) + '</p>';
+    else if (!MS.list) body = '<p class="muted">Yükleniyor…</p>';
+    else if (!MS.list.items.length) body = '<p class="muted">Bu klasörde mail yok.</p>';
+    else body = '<ul class="mx-list">' + MS.list.items.map(function (x) {
+        return '<li><button class="mx-item' + (x.seen ? "" : " unread") + '" data-uid="' + x.uid + '"><span class="mx-from">' + esc(x.who || "—") + '</span><span class="mx-subj">' + esc(x.subject) + '</span><span class="mx-date">' + esc(mailDate(x.date)) + '</span></button></li>';
+      }).join("") + '</ul><div class="mx-row">' + (MS.page > 0 ? '<button class="btn sm ghost" id="mx-prev">← Daha yeni</button>' : '') + (MS.list.more ? '<button class="btn sm ghost" id="mx-next">Daha eski →</button>' : '') + '<span class="muted">' + MS.list.total + ' mail</span></div>';
+    el.innerHTML = head + body;
+    $$(".mx-tabs button", el).forEach(function (b) { b.onclick = function () { MS.box = b.getAttribute("data-box"); MS.page = 0; MS.list = null; MS.open = null; MS.compose = null; mailLoad(); }; });
+    $("#mx-ref", el).onclick = function () { MS.open = null; MS.compose = null; mailLoad(); };
+    $("#mx-new", el).onclick = function () { MS.compose = { to: "", subject: "", text: "" }; render(); };
+    $$(".mx-item", el).forEach(function (b) { b.onclick = function () { mailOpen(parseInt(b.getAttribute("data-uid"), 10)); }; });
+    var pv = $("#mx-prev", el); if (pv) pv.onclick = function () { MS.page--; mailLoad(); };
+    var nx = $("#mx-next", el); if (nx) nx.onclick = function () { MS.page++; mailLoad(); };
+    var bk = $("#mx-back", el); if (bk) bk.onclick = function () { MS.open = null; render(); };
+    var fr = $(".mx-html", el); if (fr && MS.open && MS.open.html) fr.srcdoc = '<meta charset="utf-8"><base target="_blank"><style>body{font-family:system-ui,sans-serif;margin:12px;color:#111;background:#fff;word-break:break-word}img{max-width:100%;height:auto}</style>' + MS.open.html;
+    var rp = $("#mx-reply", el); if (rp) rp.onclick = function () {
+      var m = MS.open, sub = /^re:/i.test(m.subject) ? m.subject : "Re: " + m.subject;
+      var quote = "\n\n— " + mailDate(m.date) + ", " + m.from + " yazdı:\n" + String(m.text || "").split("\n").slice(0, 60).map(function (l) { return "> " + l; }).join("\n");
+      MS.compose = { to: (m.replyTo.match(/<([^>]+)>/) || [0, m.replyTo])[1], subject: sub, text: quote, inReplyTo: m.messageId, references: m.references };
+      render(); var t = $("#mx-txt"); if (t) { t.focus(); t.setSelectionRange(0, 0); }
+    };
+    var cc = $("#mx-cancel", el); if (cc) cc.onclick = function () { MS.compose = null; render(); };
+    var fm = $("#mx-form", el); if (fm) fm.onsubmit = function (ev) {
+      ev.preventDefault();
+      var c = MS.compose, btn = $("#mx-send", el), er = $(".mx-err", el);
+      c.to = $("#mx-to", el).value.trim(); c.subject = $("#mx-sub", el).value; c.text = $("#mx-txt", el).value;
+      btn.disabled = true; btn.textContent = "Gönderiliyor…"; er.textContent = "";
+      mailApi({ action: "send", to: c.to, subject: c.subject, text: c.text, inReplyTo: c.inReplyTo || "", references: c.references || "" })
+        .then(function () { toast("Mail gönderildi."); MS.compose = null; MS.open = null; if (MS.box === "sent") mailLoad(); else render(); },
+          function (e) { btn.disabled = false; btn.textContent = "Gönder"; er.textContent = mailErr(e); });
+    };
+  };
+
   VIEWS.agac = function (el) {
     var users = {}; D.users.forEach(function (u) { users[u.uid || u.id] = u; }); D.participants.forEach(function (p) { var id = p.uid || p.id; if (!users[id]) users[id] = p; });
     var treeBy = {}; TD.trees.forEach(function (t) { treeBy[t.id] = t; });
