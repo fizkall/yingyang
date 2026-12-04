@@ -98,6 +98,17 @@ html,body{margin:0;height:100%;background:#05080d;color:#e9dfc7;font-family:Geor
 <p class="sub" id="pSub"></p>
 <div class="cta"><div class="diff" id="diffSel" role="radiogroup" aria-label="Zorluk"><button data-d="easy">Basit</button><button data-d="normal">Normal</button><button data-d="hard">Zor</button></div><span id="diffNote"></span><button id="contBtn" style="display:none"></button><button id="playNow">▶ Oyna</button><a id="wipe" href="#" style="display:none">Kaydı sil</a><span id="pHint">8 bölümün hepsi oynanabilir · yaklaşık 40 dakika · telefonda yatay oynanır</span></div>
 <div id="runCard" style="display:none"></div>
+<div id="online">
+<h2>Liderlik tablosu</h2>
+<p class="osub">Oyunu baştan sona tek seferde bitirenlerin süreleri. Bölüm atlayan ya da zorluğu değiştiren koşular sayılmaz.</p>
+<div class="authbar" id="authBar"></div>
+<div class="lbtabs" id="lbTabs"><button data-d="easy">Basit</button><button data-d="normal" class="on">Normal</button><button data-d="hard">Zor</button></div>
+<ol class="lb" id="lbList"><li class="empty">Yükleniyor…</li></ol>
+<h2>Yorumlar</h2>
+<form class="cm" id="cmForm"><div class="stars" id="cmStars"><button type="button" data-s="1">★</button><button type="button" data-s="2">★</button><button type="button" data-s="3">★</button><button type="button" data-s="4">★</button><button type="button" data-s="5">★</button></div><textarea id="cmText" maxlength="500" rows="3" placeholder="Oyun hakkında ne düşünüyorsun? Takıldığın yer, en sevdiğin bölüm…"></textarea><div class="cmrow"><span id="cmCount">0/500</span><button type="submit" id="cmSend">Gönder</button></div></form>
+<ul class="cml" id="cmList"><li class="empty">Yükleniyor…</li></ul>
+</div>
+<div id="offline" style="display:none"><h2>Liderlik tablosu ve yorumlar</h2><p class="osub">Süreni tabloya göndermek ve yorum bırakmak için oyunu <a href="https://yvycal.online/oyun/" style="color:#e9b8a8">yvycal.online/oyun</a> adresinden aç.</p></div>
 <h2>Oyun hakkında</h2>
 <p class="about">Taiji, Yin ve Yang Çalıştayı '27 için hazırlanan kısa ve felsefi bir bulmaca-platform oyunu. Evrenin ilk anında doğan iki kıvılcım, gece vakti Antik Çin'in sisli dağlarına iner ve insan suretine bürünür. Sen ışığın tarafı Yang'sın; gölgenin prensesi Yin'in peşindesin. Işığın bir yolu açarken bir başkasını kapatır. Zıtların birbirini yok etmediğini, tamamladığını keşfedeceksin.</p>
 <div class="facts">
@@ -140,17 +151,6 @@ html,body{margin:0;height:100%;background:#05080d;color:#e9dfc7;font-family:Geor
 <div><b style="font-weight:400">☾ Gölge</b><br>Mürekkep basamaklar ışığını kıstığında ortaya çıkar.</div>
 <div><b style="font-weight:400">◐ Yin</b><br>Onun karanlığı da bir yoldur. Kovalarsan kaçar.</div>
 </div>
-<div id="online">
-<h2>Liderlik tablosu</h2>
-<p class="osub">Oyunu baştan sona tek seferde bitirenlerin süreleri. Bölüm atlayan ya da zorluğu değiştiren koşular sayılmaz.</p>
-<div class="authbar" id="authBar"></div>
-<div class="lbtabs" id="lbTabs"><button data-d="easy">Basit</button><button data-d="normal" class="on">Normal</button><button data-d="hard">Zor</button></div>
-<ol class="lb" id="lbList"><li class="empty">Yükleniyor…</li></ol>
-<h2>Yorumlar</h2>
-<form class="cm" id="cmForm"><div class="stars" id="cmStars"><button type="button" data-s="1">★</button><button type="button" data-s="2">★</button><button type="button" data-s="3">★</button><button type="button" data-s="4">★</button><button type="button" data-s="5">★</button></div><textarea id="cmText" maxlength="500" rows="3" placeholder="Oyun hakkında ne düşünüyorsun? Takıldığın yer, en sevdiğin bölüm…"></textarea><div class="cmrow"><span id="cmCount">0/500</span><button type="submit" id="cmSend">Gönder</button></div></form>
-<ul class="cml" id="cmList"><li class="empty">Yükleniyor…</li></ul>
-</div>
-<div id="offline" style="display:none"><h2>Liderlik tablosu ve yorumlar</h2><p class="osub">Süreni tabloya göndermek ve yorum bırakmak için oyunu <a href="https://yvycal.online/oyun/" style="color:#e9b8a8">yvycal.online/oyun</a> adresinden aç.</p></div>
 <div class="foot"><button id="again">Baştan oyna</button><p><a href="/" style="color:inherit">Yin ve Yang Çalıştayı '27 · yvycal.online</a></p><p>Bumper Games ve Bumper Media iş birliğiyle geliştirilmiştir.</p></div>
 </div></div>
 <div id="info"><div class="in"><h2 id="infoT"></h2><p class="goal" id="infoG"></p><div id="infoR"></div><p class="keys" id="infoK"></p><button class="go" id="infoGo">Anladım, devam et</button></div></div>
