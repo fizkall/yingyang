@@ -341,6 +341,22 @@ service cloud.firestore {
       allow delete: if (signedIn() && resource.data.uid == request.auth.uid) || isGK();
     }
 
+    // ---------- Ziyaret istatistikleri (yalnızca /api/hit sunucu fonksiyonu yazar; IP saklanmaz) ----------
+    match /visits/{id} {
+      function okVisit(d) {
+        return d.k == 'l1E-AiNe4PcjZqqpFOH_axC0V4lZzmB1'
+          && d.day is string && d.day.size() == 10
+          && d.path is string && d.path.size() <= 200 && d.src is string && d.src.size() <= 40
+          && d.country is string && d.country.size() <= 2 && d.il is string && d.il.size() <= 40 && d.city is string && d.city.size() <= 60
+          && d.lat is number && d.lon is number && d.dev is string && d.dev.size() <= 30
+          && d.sid is string && d.sid.size() <= 24 && d.first is bool && d.at == request.time;
+      }
+      allow create: if request.resource.data.keys().hasOnly(['k','day','path','src','country','il','city','lat','lon','dev','sid','first','at'])
+        && okVisit(request.resource.data);
+      allow read: if isGK();
+      allow delete: if isSuper();
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }

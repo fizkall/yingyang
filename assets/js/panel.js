@@ -62,6 +62,7 @@
     { id: "ekip", label: "Ekip & Takvim", ok: function () { return isGK() || isKaptan() || isYetkili(); } },
     { id: "foto", label: "Fotoğraflar", ok: isMedia },
     { id: "agac", label: "Noel Ağacı", ok: isSup },
+    { id: "veri", label: "Ziyaretçiler", ok: isGK },
     { id: "mail", label: "Mail", ok: function () { return isGK() || ((isKaptan() || isYetkili()) && R().dept === "Organizasyon"); } },
     { id: "yetki", label: "Yetkiler", ok: function () { return isGK() || isKaptan(); } },
     { id: "ayar", label: "Ayarlar", ok: isGK }
@@ -117,16 +118,17 @@
     foto: '<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>',
     agac: '<path d="M12 2 6 10h3l-4 6h5v6h4v-6h5l-4-6h3z"/>',
     mail: '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 6-10 7L2 6"/>',
+    veri: '<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/>',
     yetki: '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
     ayar: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
     menu: '<path d="M3 12h18M3 6h18M3 18h18"/>'
   };
   var TINT = { ozet: "blue", basvuru: "red", kayitli: "teal", katilimci: "green", giris: "amber", ikram: "orange", telsiz: "purple", bildirim: "pink", odul: "amber",
-    ekip: "blue", foto: "pink", agac: "green", mail: "teal", yetki: "red", ayar: "gray", menu: "gray" };
+    ekip: "blue", foto: "pink", agac: "green", mail: "teal", veri: "purple", yetki: "red", ayar: "gray", menu: "gray" };
   var SUB = { ozet: "Genel durum ve sayılar", basvuru: "Gelen başvuruları değerlendir", kayitli: "Siteye kayıtlı hesaplar, ban", katilimci: "Kodlar, yoklama, materyal",
     giris: "Kod okut, içeridekiler", ikram: "Su ve yemek dağıtımı", telsiz: "Güvenlik ekibi mesajları", bildirim: "Sahadan olay ve talepler",
     odul: "Çekiliş ve ödül dağıtımı", ekip: "Görevler ve takvim", foto: "Etkinlik fotoğrafları", agac: "Ağaçlar ve gelen mesajlar",
-    mail: "info@yvycal.online kutusu", yetki: "Rol ve departman yetkileri", ayar: "Başvuru açma/kapama, sıfırlama" };
+    mail: "info@yvycal.online kutusu", veri: "Kaç kişi girdi, nereden, hangi ilden", yetki: "Rol ve departman yetkileri", ayar: "Başvuru açma/kapama, sıfırlama" };
   function ico(id, cls) { return '<span class="pv-ico t-' + (TINT[id] || "gray") + (cls ? " " + cls : "") + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + (ICO[id] || ICO.menu) + '</svg></span>'; }
   var TABS_OK = [];
   function navIds() {
@@ -490,6 +492,77 @@
     if (demo) return Promise.resolve(null);
     return F.fs.getDoc(F.fs.doc(F.db, "trees", tid, "noteImgs", oid)).then(function (d) { return (imgCache[k] = d.exists() ? d.data().img : null); });
   }
+  /* ---------- Ziyaretçiler: /api/hit kayıtları (tahmini konum, kaynak, sayfa) ---------- */
+  var VS = { range: "7", rows: null, busy: false, err: "", at: 0 };
+  function demoVisits() {
+    var ils = [["İstanbul", ["Kadıköy", "Beşiktaş", "Üsküdar", "Esenyurt", "İstanbul"]], ["Ankara", ["Çankaya", "Keçiören", "Ankara"]], ["İzmir", ["Karşıyaka", "Bornova"]], ["Bursa", ["Nilüfer", "Osmangazi"]], ["Antalya", ["Muratpaşa"]], ["Kocaeli", ["İzmit"]]];
+    var srcs = ["instagram", "instagram", "instagram", "doğrudan", "whatsapp", "google", "site içi"], pages = ["/", "/", "/ekip-basvuru.html", "/oyun/", "/komiteler.html", "/agac.html"], devs = ["Mobil · iOS", "Mobil · Android", "Mobil · Android", "Masaüstü · Windows", "Masaüstü · Mac"];
+    var out = [], t = Date.now();
+    for (var i = 0; i < 420; i++) { var a = ils[(i * 7) % 11 < 6 ? 0 : (i % ils.length)], at = t - Math.floor(Math.pow(i / 420, 1.6) * 30 * 864e5) - (i * 7919 % 3600e3);
+      out.push({ at: at, il: a[0], city: a[1][i % a[1].length], src: srcs[i % srcs.length], path: pages[(i * 3) % pages.length], dev: devs[(i * 5) % devs.length], sid: "s" + Math.floor(i / 2.3), first: i % 2 === 0, country: "TR" }); }
+    return out;
+  }
+  function visitsLoad() {
+    VS.busy = true; VS.err = ""; if (tab === "veri") render();
+    var since = Date.now() - parseInt(VS.range, 10) * 864e5;
+    if (VS.range === "1") { var d0 = new Date(); d0.setHours(0, 0, 0, 0); since = d0.getTime(); }
+    var done = function (rows) { VS.rows = rows; VS.at = Date.now(); VS.busy = false; if (tab === "veri") render(); };
+    if (demo) { done(demoVisits().filter(function (r) { return r.at >= since; })); return; }
+    var fs = F.fs;
+    fs.getDocs(fs.query(fs.collection(F.db, "visits"), fs.where("at", ">=", fs.Timestamp.fromMillis(since)), fs.orderBy("at", "desc"), fs.limit(20000)))
+      .then(function (qs) { var rows = []; qs.forEach(function (x) { var d = x.data(); d.at = d.at && d.at.toMillis ? d.at.toMillis() : 0; delete d.k; rows.push(d); }); done(rows); },
+        function (e) { VS.busy = false; VS.err = "Veriler alınamadı (" + ((e && e.code) || "hata") + ")."; if (tab === "veri") render(); });
+  }
+  function topList(rows, key, n, label) {
+    var m = {}; rows.forEach(function (r) { var k = typeof key === "function" ? key(r) : r[key]; if (!k) k = "Bilinmiyor"; m[k] = (m[k] || 0) + 1; });
+    var arr = Object.keys(m).map(function (k) { return [k, m[k]]; }).sort(function (a, b) { return b[1] - a[1]; }).slice(0, n || 8);
+    var max = arr.length ? arr[0][1] : 1, tot = rows.length || 1;
+    return '<section class="vz-box"><h3>' + esc(label) + '</h3>' + (arr.length ? '<ol class="vz-bars">' + arr.map(function (x) {
+      return '<li><span class="vz-l">' + esc(x[0]) + '</span><span class="vz-n">' + x[1] + ' <small>%' + Math.round(x[1] * 100 / tot) + '</small></span><i style="width:' + Math.max(3, Math.round(x[1] * 100 / max)) + '%"></i></li>';
+    }).join("") + '</ol>' : '<p class="muted">Veri yok.</p>') + '</section>';
+  }
+  VIEWS.veri = function (el) {
+    if (!VS.rows && !VS.busy && !VS.err) setTimeout(visitsLoad, 0);
+    var R = [["1", "Bugün"], ["7", "7 gün"], ["30", "30 gün"]];
+    var head = '<div class="mx-top p-keep"><div class="mx-tabs">' + R.map(function (r) { return '<button data-r="' + r[0] + '" class="' + (VS.range === r[0] ? "on" : "") + '">' + r[1] + '</button>'; }).join("") + '</div>' +
+      '<button class="btn sm ghost" id="vz-ref">Yenile</button></div>';
+    var rows = VS.rows || [], body;
+    if (VS.err) body = '<p class="mx-err">' + esc(VS.err) + '</p>';
+    else if (!VS.rows) body = '<p class="muted">Yükleniyor…</p>';
+    else {
+      var sids = {}, firsts = 0, mob = 0, insta = 0;
+      rows.forEach(function (r) { if (r.sid) sids[r.sid] = 1; if (r.first) firsts++; if (/^Mobil|Tablet/.test(r.dev)) mob++; if (r.src === "instagram") insta++; });
+      var uniq = Object.keys(sids).length || firsts;
+      // zaman grafiği: bugün → saat saat, diğerleri → gün gün
+      var buckets = [], lab = [];
+      if (VS.range === "1") { for (var h = 0; h < 24; h++) { buckets.push(0); lab.push(h); } rows.forEach(function (r) { buckets[new Date(r.at).getHours()]++; }); }
+      else { var n = parseInt(VS.range, 10), d0 = new Date(); d0.setHours(0, 0, 0, 0);
+        for (var i = n - 1; i >= 0; i--) { buckets.push(0); var dd = new Date(d0.getTime() - i * 864e5); lab.push(dd.getDate() + "." + (dd.getMonth() + 1)); }
+        rows.forEach(function (r) { var k = Math.floor((d0.getTime() + 864e5 - r.at) / 864e5); var idx = n - 1 - k; if (idx >= 0 && idx < n) buckets[idx]++; }); }
+      var bmax = Math.max.apply(null, buckets.concat([1]));
+      var chart = '<section class="vz-box vz-chart"><h3>' + (VS.range === "1" ? "Saat saat" : "Gün gün") + ' görüntüleme</h3><div class="vz-cols">' + buckets.map(function (v, i) {
+        return '<div class="vz-col" title="' + lab[i] + ': ' + v + '"><i style="height:' + Math.round(v * 100 / bmax) + '%"></i><small>' + (buckets.length > 14 && i % 3 ? "" : lab[i]) + '</small></div>';
+      }).join("") + '</div></section>';
+      var last = rows.slice(0, 40).map(function (r) {
+        return '<tr><td>' + esc(new Date(r.at).toLocaleString("tr-TR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })) + '</td><td>' + esc([r.city, r.il].filter(function (x, i, a) { return x && a.indexOf(x) === i; }).join(", ") || r.country || "—") +
+          '</td><td>' + esc(r.src || "") + '</td><td>' + esc(r.path || "") + '</td><td>' + esc(r.dev || "") + '</td></tr>';
+      }).join("");
+      body = '<div class="p-stats">' + stat("Görüntüleme", rows.length, "sayfa açılışı") + stat("Ziyaretçi", uniq, "farklı oturum", "red") + stat("Instagram'dan", insta, "%" + Math.round(insta * 100 / (rows.length || 1))) + stat("Mobil", "%" + Math.round(mob * 100 / (rows.length || 1)), "telefon/tablet") + '</div>' +
+        chart + '<div class="vz-grid">' +
+        topList(rows, "il", 10, "İller") +
+        topList(rows, function (r) { return r.city && r.il && r.city !== r.il ? r.city + " · " + r.il : (r.city || r.il); }, 10, "İlçe / şehir") +
+        topList(rows.filter(function (r) { return r.first; }).length ? rows.filter(function (r) { return r.first; }) : rows, "src", 8, "Nereden geldiler") +
+        topList(rows, "path", 8, "En çok açılan sayfalar") +
+        topList(rows, "dev", 6, "Cihaz") +
+        topList(rows, "country", 6, "Ülke") + '</div>' +
+        '<section class="vz-box"><h3>Son ziyaretler</h3><div class="vz-table"><table><thead><tr><th>Zaman</th><th>Konum</th><th>Kaynak</th><th>Sayfa</th><th>Cihaz</th></tr></thead><tbody>' + last + '</tbody></table></div></section>' +
+        '<p class="muted vz-note">Konum, IP adresinden çıkarılan <b>tahminidir</b>: mobil internette operatörün merkezi (çoğu zaman İstanbul/Ankara) görünebilir, ilçe her zaman gelmez. IP adresi saklanmaz, çerez kullanılmaz. Yetkili paneli sayılmaz.</p>';
+    }
+    el.innerHTML = head + body;
+    $$(".mx-tabs button", el).forEach(function (b) { b.onclick = function () { VS.range = b.getAttribute("data-r"); VS.rows = null; visitsLoad(); }; });
+    $("#vz-ref", el).onclick = function () { VS.rows = null; visitsLoad(); };
+  };
+
   /* ---------- Mail kutusu (info@yvycal.online, /api/mail üzerinden; şifre sunucuda) ---------- */
   var MS = { box: "inbox", page: 0, list: null, open: null, compose: null, busy: false, err: "" };
   function mailApi(body) {

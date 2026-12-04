@@ -349,6 +349,16 @@
       });
     }).catch(function () {});
   }
+  /* ---------- Ziyaret sayacı: kaç kişi, nereden (tahmini il/ilçe), hangi sayfa. IP saklanmaz, çerez yok. ---------- */
+  function hit() {
+    if (document.body.classList.contains("page-panel") || location.hostname === "localhost" || location.hostname === "127.0.0.1") return;
+    var sid = "", isNew = false;
+    try { sid = sessionStorage.getItem("yy-sid") || ""; if (!sid) { sid = Math.random().toString(36).slice(2, 12) + Date.now().toString(36); sessionStorage.setItem("yy-sid", sid); isNew = true; } } catch (e) {}
+    try {
+      fetch("/api/hit", { method: "POST", keepalive: true, headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ p: location.pathname + location.search, r: isNew ? document.referrer : location.origin, s: sid, n: isNew }) }).catch(function () {});
+    } catch (e) {}
+  }
   /* ---------- Yetkili bildirimi: rolü olan biri siteye girince panele kısa yol ---------- */
   function staffPrompt() {
     if (document.body.classList.contains("page-panel") || !window.YYfb || !window.YYfbReady) return;
@@ -403,7 +413,7 @@
 
   document.addEventListener("DOMContentLoaded", function () {
     showInstallEntries(); maybeToast(); applySettings();
-    buildBackground(); header(); richContact(); contact(); committees(); deptGrid(); timeline(); countdown(); reveal(); mobileCta(); cookies(); announce(); promo(); installBar(); banCheck(); staffPrompt();
+    buildBackground(); header(); richContact(); contact(); committees(); deptGrid(); timeline(); countdown(); reveal(); mobileCta(); cookies(); announce(); promo(); installBar(); banCheck(); staffPrompt(); hit();
     $$("[data-track]").forEach(function (a) { a.addEventListener("click", function () { YYtrack("cta_click", { cta: a.getAttribute("data-track") }); }); });
   });
 })();

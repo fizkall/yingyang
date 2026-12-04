@@ -1400,5 +1400,6 @@ function musTick(){const c=AU.ctx;if(!c||!AMB.pink)return;if(!MUS.out)musInit();
 (function(){const o=ambTick;ambTick=function(dt){o(dt);try{if(AU.ctx){if(AMB.out&&!AMB.vset){AMB.vset=1;AMB.out.gain.value=.9*volOf('amb')}musTick()}}catch(e){}}})();
 volApply();$('sndBtn').style.display='none';
 </script>
+<script>/* Ziyaret sayacı (/api/hit): IP saklanmaz, çerez yok */(function(){try{if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname))return;var s=sessionStorage.getItem("yy-sid"),n=false;if(!s){s=Math.random().toString(36).slice(2,12)+Date.now().toString(36);sessionStorage.setItem("yy-sid",s);n=true}fetch("/api/hit",{method:"POST",keepalive:true,headers:{"Content-Type":"application/json"},body:JSON.stringify({p:location.pathname+location.search,r:n?document.referrer:location.origin,s:s,n:n})}).catch(function(){})}catch(e){}})();</script>
 </body>
 </html>
