@@ -162,6 +162,14 @@
       el.classList.add("in", "target"); setTimeout(function () { el.scrollIntoView({ block: "center" }); el.focus({ preventScroll: true }); }, 60);
     };
     focusHash(); window.addEventListener("hashchange", focusHash);
+    /* küçük sürpriz: Teoloji kartının başlığına çift tıklayınca değişir (yalnızca o ekranda, yenileyince döner) */
+    var th = document.querySelector("#teoloji h3");
+    if (th) th.addEventListener("dblclick", function () {
+      var alt = th.getAttribute("data-alt") === "1";
+      th.textContent = alt ? "Teoloji ve Felsefe" : "Boklu Teoloji";
+      th.setAttribute("data-alt", alt ? "0" : "1");
+      try { window.getSelection().removeAllRanges(); } catch (e) {}
+    });
   }
   /* Ana sayfa: rakamlar bandı (komite sayıları config'den) + kaydırınca görünen bölüm gezinmesi */
   function facts() {
