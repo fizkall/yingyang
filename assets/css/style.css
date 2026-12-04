@@ -1182,3 +1182,8 @@ main>.section.dark+.section.dark::after{content:"";position:absolute;top:-11px;l
 .eg-link{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.06)}
 .eg-link span{display:flex;flex-direction:column;gap:2px;min-width:0}
 .eg-link code{font-size:.75rem;opacity:.6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.eg-page .section{padding-top:clamp(90px,12vh,120px)}
+.eg-page .wrap{max-width:860px}
+.eg-page .eg-toc{top:var(--header-h,64px);background:linear-gradient(#000 75%,rgba(0,0,0,0))}
+.eg-page .p-h h1{font-family:var(--serif);font-weight:600;font-size:clamp(2.2rem,6vw,3.2rem);margin:0 0 .2em}
+.eg-page .eg-sec{scroll-margin-top:140px}

@@ -1161,7 +1161,7 @@
     if (window.YYegitim) return go();
     el.innerHTML = '<div class="p-h"><h1>Eğitim</h1><p class="muted">Yükleniyor…</p></div>';
     if (egLoading) return; egLoading = true;
-    var s = document.createElement("script"); s.src = "/assets/js/egitim.js?v=2";
+    var s = document.createElement("script"); s.src = "/assets/js/egitim.js?v=3";
     s.onload = function () { if (tab === "egitim") go(); };
     s.onerror = function () { egLoading = false; el.innerHTML = '<p class="p-empty">Rehberler yüklenemedi. Bağlantını kontrol edip tekrar dene.</p>'; };
     document.head.appendChild(s);

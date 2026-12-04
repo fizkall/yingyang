@@ -475,6 +475,9 @@ ekip = """<main id="main" class="form-shell wide">
   <div class="form-head"><p class="eyebrow">Organizasyon</p><h1 data-script="biz">Ekip & Takvim</h1><p>Çalıştayı hazırlayan kadro, departman başkanları ve yaklaşan doğum günleri ile özel günler.</p></div>
   <div id="ekip"><div class="panel" style="text-align:center;padding:50px"><div class="loader-mark" style="margin:0 auto 16px"></div><p class="muted">Yükleniyor…</p></div></div>
 </main>"""
+eg_body = """<main id="main" class="eg-page"><section class="section dark"><div class="wrap" id="eg-app"><p class="muted">Yükleniyor…</p></div></section></main>"""
+page("egitim.html", f"Eğitim · Kullanım Rehberleri · {NAME}", "Yin ve Yang Çalıştayı ekibi için yetkili paneli ve saha kullanım rehberleri.", eg_body, noindex=True,
+     scripts_extra='<script src="assets/js/egitim.js?v=3"></script><script>YYegitim.mount(document.getElementById("eg-app"));</script>')
 page("ekip.html", f"Ekip & Takvim · {NAME}", "Yin ve Yang Çalıştayı 2027 organizasyon kadrosu, departman başkanları ve özel günler takvimi.", ekip, cls="page-form", active="ekip",
      scripts_extra='\n<script src="assets/js/fb.js"></script>\n<script src="assets/js/ekip.js"></script>')
 
