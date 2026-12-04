@@ -129,6 +129,17 @@ index_body = f"""<main id="main">
   </div>
 </section>
 
+<nav class="sec-nav" id="sec-nav" aria-label="Sayfa içi bölümler"><div class="sec-nav-in">
+  <a href="#tema">Tema</a><a href="#vizyon">Vizyon & Misyon</a><a href="#basvuru">Ekip</a><a href="#oyun">Oyun</a><a href="#surec">Süreç</a><a href="#sss">SSS</a><a href="#iletisim">İletişim</a>
+</div></nav>
+
+<section class="facts" aria-label="Rakamlarla çalıştay"><div class="wrap facts-in">
+  <div class="fact reveal"><b>~180</b><span>delege</span></div>
+  <div class="fact reveal"><b>70–80</b><span>kişilik ekip</span></div>
+  <div class="fact reveal"><b data-committee-reg>6</b><span>komite</span></div>
+  <div class="fact reveal"><b data-committee-cri>2</b><span>kriz simülasyonu</span></div>
+</div></section>
+
 <section class="section dark" id="tema" aria-labelledby="tema-title">
   <div class="wrap split">
     <div class="reveal">

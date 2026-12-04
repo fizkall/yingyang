@@ -163,6 +163,34 @@
     };
     focusHash(); window.addEventListener("hashchange", focusHash);
   }
+  /* Ana sayfa: rakamlar bandı (komite sayıları config'den) + kaydırınca görünen bölüm gezinmesi */
+  function facts() {
+    if (C.committees) {
+      $$("[data-committee-reg]").forEach(function (el) { el.textContent = C.committees.filter(function (c) { return !c.crisis; }).length; });
+      $$("[data-committee-cri]").forEach(function (el) { el.textContent = C.committees.filter(function (c) { return c.crisis; }).length; });
+    }
+  }
+  function secNav() {
+    var nav = $("#sec-nav"); if (!nav) return;
+    var top = $(".top"), setH = function () { if (top) document.documentElement.style.setProperty("--header-h", top.offsetHeight + "px"); };
+    setH(); window.addEventListener("resize", setH);
+    var links = $$("a", nav), map = {};
+    links.forEach(function (a) { var s = document.getElementById(a.getAttribute("href").slice(1)); if (s) map[s.id] = a; else a.remove(); });
+    var hero = $(".hero");
+    var onScroll = function () { nav.classList.toggle("on", hero ? hero.getBoundingClientRect().bottom < 80 : window.scrollY > 400); };
+    window.addEventListener("scroll", onScroll, { passive: true }); onScroll();
+    if (!("IntersectionObserver" in window)) return;
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        links.forEach(function (a) { a.classList.remove("on"); a.removeAttribute("aria-current"); });
+        var a = map[e.target.id]; if (!a) return;
+        a.classList.add("on"); a.setAttribute("aria-current", "true");
+        var box = nav.querySelector(".sec-nav-in"); if (box) box.scrollTo({ left: a.offsetLeft - 20, behavior: "smooth" });
+      });
+    }, { rootMargin: "-45% 0px -50% 0px" });
+    Object.keys(map).forEach(function (id) { io.observe(document.getElementById(id)); });
+  }
   function timeline() {
     var t = $("#timeline"); if (!t || !C.timeline) return;
     t.innerHTML = C.timeline.map(function (s) { return '<li class="reveal"><small>' + esc(s.date) + '</small><b>' + esc(s.title) + '</b><p>' + esc(s.text) + '</p></li>'; }).join("");
@@ -413,7 +441,7 @@
 
   document.addEventListener("DOMContentLoaded", function () {
     showInstallEntries(); maybeToast(); applySettings();
-    buildBackground(); header(); richContact(); contact(); committees(); deptGrid(); timeline(); countdown(); reveal(); mobileCta(); cookies(); announce(); promo(); installBar(); banCheck(); staffPrompt(); hit();
+    buildBackground(); header(); richContact(); contact(); committees(); facts(); secNav(); deptGrid(); timeline(); countdown(); reveal(); mobileCta(); cookies(); announce(); promo(); installBar(); banCheck(); staffPrompt(); hit();
     $$("[data-track]").forEach(function (a) { a.addEventListener("click", function () { YYtrack("cta_click", { cta: a.getAttribute("data-track") }); }); });
   });
 })();
