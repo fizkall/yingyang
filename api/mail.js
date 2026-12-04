@@ -37,7 +37,7 @@ async function allowed(email, token) {
   const d = await r.json();
   const f = d.fields || {}, role = f.role && f.role.stringValue, dept = f.dept && f.dept.stringValue;
   // GK + Organizasyon ve Finans departmanlarındaki herkes (başkan ve üyeler)
-  return role === "GK" || ((dept === "Organizasyon" || dept === "Finans") && (role === "KAPTAN" || role === "YETKILI"));
+  return role === "GK" || ((dept === "Organizasyon" || dept === "Finans" || dept === "İnsan Kaynakları") && (role === "KAPTAN" || role === "YETKILI"));
 }
 
 function imapClient() {
@@ -155,7 +155,7 @@ function mailHtml(subject, text, opts) {
     // alt bilgi
     '<tr><td align="center" style="padding:26px 16px 8px;font:12px/1.7 Arial,sans-serif;color:' + C.mute + '">' +
     '<div style="font:italic 18px/1.2 Georgia,serif;color:' + C.red + ';margin-bottom:10px">Zıtlıkların uyumu</div>' +
-    'Bu e-posta Yin ve Yang Çalıştayı Organizasyon Ekibi tarafından gönderilmiştir.<br>' +
+    'Bu e-posta Yin ve Yang Çalıştayı tarafından gönderilmiştir.<br>' +
     (o.footNote ? escH(o.footNote) + '<br>' : '') +
     '<a href="' + SITE + '" style="color:' + C.cream + ';text-decoration:none">yvycal.online</a> &nbsp;·&nbsp; ' +
     '<a href="https://instagram.com/yvycal" style="color:' + C.cream + ';text-decoration:none">@yvycal</a> &nbsp;·&nbsp; ' +
@@ -229,7 +229,7 @@ async function rejectNotify(appId, token, sender) {
     "Yin ve Yang Çalıştayı'na gösterdiğin ilgiye ve başvurun için ayırdığın zamana çok teşekkür ederiz.\n\n" +
     (what ? what.charAt(0).toUpperCase() + what.slice(1) + " başvurunu" : "Başvurunu") + " dikkatle değerlendirdik. Bu dönem çok sayıda nitelikli başvuru aldık; sınırlı kontenjan nedeniyle maalesef başvurunu olumlu sonuçlandıramadık.\n\n" +
     "Bu sonuç emeğinin ya da yeteneklerinin değersiz olduğu anlamına gelmiyor. Çalıştayımızı takip etmeye devam etmeni ve ileride açılacak başvurularda seni yeniden aramızda görmeyi çok isteriz.\n\n" +
-    "Yolun açık olsun.\n\nSaygılarımızla,\n\nYin ve Yang Çalıştayı Organizasyon Ekibi";
+    "Yolun açık olsun.\n\nSaygılarımızla,\n\nYin ve Yang Çalıştayı İnsan Kaynakları Ekibi";
   const tx = nodemailer.createTransport({ host: process.env.MAIL_SMTP_HOST || "smtp.hostinger.com", port: 465, secure: true, auth: { user: process.env.MAIL_USER, pass: process.env.MAIL_PASS } });
   const subject = "Yin ve Yang Çalıştayı · Başvurun hakkında";
   const msg = { from: { name: "Yin ve Yang Çalıştayı", address: process.env.MAIL_USER }, to: email, subject, text, html: mailHtml(subject, text), headers: { "X-YVYCAL-Sender": sender, "X-YVYCAL-App": appId } };

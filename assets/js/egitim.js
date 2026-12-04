@@ -74,7 +74,7 @@
           "Kartı aç, cevapları oku. **Kabul** için en az 10 karakterlik gerekçe yazmak zorunlu (ör. \"Tasarım portfolyosu güçlü, Figma deneyimi var\").",
           "**Ret** verirken bilgilendirme maili kutusunu açık bırakırsan adaya kibar, markalı bir mail gider. Kapatırsan mail gitmez.",
           "Emin değilsen karar vermeden bırak; diğer başkanlar ve GK da görebilir."
-        ], tips: ["Ret mailinde kişisel not yoktur, standart ve naziktir. Özel bir açıklama gerekiyorsa Organizasyon'dan mail atmasını iste."] },
+        ], tips: ["Ret mailinde kişisel not yoktur, standart ve naziktir. Ret mailleri İnsan Kaynakları adına gider; özel bir açıklama gerekiyorsa İK'dan mail atmasını iste."] },
         { h: "Ekibine yetki verme", steps: [
           "[Yetkiler] sekmesinde \"Yetki ver / güncelle\" formunu kullan: ekip üyesinin Google e-postası, adı, departmanı.",
           "Hangi bölümleri görebileceğini işaretle. Yalnızca kendi departmanının varsayılan izinlerini ve Katılımcı listesini verebilirsin.",
@@ -96,7 +96,7 @@
           during: ["Karşılamada delegenin adını ya da kodunu [Katılımcılar] sekmesinde ara; zarf, materyal ve yaka kartını verdikçe işaretle. Böylece kimse iki kez almaz.", "Kaybolan delege, yanlış komite gibi durumlarda Saha Bildirimi aç.", "Delegelerin sorularını yanıtlayan bir \"danışma\" noktası belirle."],
           after: ["Materyal almayan delegeleri listeden filtrele, eksikleri tamamla.", "Delege geri bildirimlerini topla."] },
         { d: "Organizasyon", tools: ["Başvurular", "Mail", "Saha Bildirimleri"],
-          before: ["Mekân, ses, ışık ve salon düzeni için kontrol listesini hazırla.", "Gelen mailleri günlük kontrol et (ayrıntısı Organizasyon rehberinde).", "Akış (program) ve oturum saatlerini tüm başkanlarla paylaş."],
+          before: ["Yer, salon ve kurum başvurularını (üniversite, okul, belediye) [Mail] sekmesindeki \"Üniversite iş birliği / yer talebi\" şablonuyla yap.", "Mekân, ses, ışık ve salon düzeni için kontrol listesini hazırla.", "Gelen mailleri günlük kontrol et (ayrıntısı Organizasyon rehberinde).", "Akış (program) ve oturum saatlerini tüm başkanlarla paylaş."],
           during: ["Program akışını yönet; gecikmeleri başkanlara bildir.", "Salon, mikrofon, projeksiyon gibi sorunlar için IT ve Saha ekibine bildirim aç.", "Misafir ve konuşmacıları PR ile birlikte karşıla."],
           after: ["Teşekkür maillerini [Mail] sekmesinden gönder.", "Mekânın teslimini kontrol et."] },
         { d: "Saha & Güvenlik", tools: ["Giriş", "Telsiz", "Saha Bildirimleri", "Katılımcılar"],
@@ -119,9 +119,9 @@
           before: ["Bütçe kalemlerini ve sponsor ödemelerini kendi tablonuzda takip edin; panel para bilgisi tutmaz.", "Sponsor ve tedarikçi yazışmalarını [Mail] sekmesinden yapın (ayrıntısı Finans rehberinde)."],
           during: ["Gün içi harcamaların fişini/faturasını hemen fotoğrafla ve kaydet.", "Acil satın alma gerekiyorsa GK onayı al, Saha Bildirimiyle kaydını düş."],
           after: ["Tüm fiş ve faturaları topla, gün sonu harcama özetini GK'ya ilet.", "Sponsorlara teşekkür ve fatura yazışmalarını tamamla."] },
-        { d: "İnsan Kaynakları", tools: ["Başvurular", "Ekip & Takvim", "Saha Bildirimleri"],
+        { d: "İnsan Kaynakları", tools: ["Başvurular", "Mail", "Ekip & Takvim", "Saha Bildirimleri"],
           before: ["Vardiya ve görev listesini hazırla; kim, nerede, hangi saatte.", "[Ekip & Takvim] sekmesinde ekip bilgilerinin güncel olduğunu kontrol et."],
-          during: ["Sabah ekip yoklaması al; gelmeyenleri başkanına bildir.", "Yorulan, sorun yaşayan ekip üyeleri için değişim ayarla.", "Ekip içi anlaşmazlıklarda arabulucu ol, gerekirse GK'ya taşı."],
+          during: ["Sabah ekip yoklaması al; gelmeyenleri başkanına bildir.", "Reddedilen adaylara ret bilgilendirme maili İK gönderir: [Başvurular] sekmesinde Ret olan başvurunun altındaki \"Adaya gönder\" düğmesi. Adaydan gelen yanıtları [Mail] sekmesinden takip et.", "Yorulan, sorun yaşayan ekip üyeleri için değişim ayarla.", "Ekip içi anlaşmazlıklarda arabulucu ol, gerekirse GK'ya taşı."],
           after: ["Ekipten kısa geri bildirim topla.", "Öne çıkan üyeleri GK'ya bildir."] },
         { d: "IT", tools: ["Başvurular", "Saha Bildirimleri"],
           before: ["Kapı ve ikram telefonlarında paneli test et: giriş, kamera izni, ana ekrana ekleme.", "Mekânın internetini ve yedek hotspot'u kontrol et.", "Projeksiyon, ses ve sunum bilgisayarlarını hazırla."],
@@ -138,7 +138,7 @@
           "Panelde alt menüdeki **Mail** ya da Menü → [Mail].",
           "Üstte **Gelen** ve **Gönderilen** sekmeleri var. Listede gönderen, konu ve tarih görünür; okunmamışlar kalın.",
           "Bir maile dokununca açılır. Tasarımlı (HTML) mailler güvenli bir çerçevede gösterilir, ekler indirilebilir.",
-          "**Yenile** ile yeni mailleri çek. Kutuya GK ve Organizasyon (bu sürümden itibaren Finans da) erişir."
+          "**Yenile** ile yeni mailleri çek. Kutuya GK, Organizasyon, Finans ve İnsan Kaynakları erişir. Görev dağılımı: **yer ve kurum başvuruları Organizasyon**, **sponsorluk Finans**, **ret mailleri İnsan Kaynakları**."
         ] },
         { h: "Yanıtlama", steps: [
           "Açık mailde **Yanıtla**'ya bas. Konu ve alıcı otomatik dolar, yanıt aynı konuşma zincirine eklenir.",
@@ -148,14 +148,14 @@
         { h: "Yeni mail ve şablonlar", steps: [
           "**Yeni mail** → alıcı, konu, metin.",
           "**Şablon** menüsünden hazır metin seç; konu ve metin otomatik dolar, sonra düzenleyebilirsin:",
-          "• **Üniversite iş birliği ve görüşme talebi:** tanıtım dosyası (PDF) otomatik eklenir.",
+          "• **Üniversite iş birliği / yer talebi:** salon, mekân ve kurum başvuruları için; tanıtım dosyası (PDF) otomatik eklenir.",
           "• **Taiji oyunu duyurusu:** maile \"Taiji'yi oyna\" düğmesi eklenir.",
-          "• **Sponsorluk teklifi** ve **Tedarikçi fatura / ödeme bilgisi** şablonları Finans için eklendi, Organizasyon da kullanabilir.",
+          "• **Sponsorluk** ve **fatura** şablonları Finans'ındır; sponsor yazışmalarını Organizasyon yapmaz, Finans'a yönlendirir.",
           "Metinde satır başına \"• \" koyarsan maildeki şık bir liste olur; \"> \" ile başlayan satır alıntı kutusu olur; web adresleri otomatik link olur.",
           "Göndermeden önce alıcıyı iki kez kontrol et. Gönderilen mail geri alınamaz."
         ] },
         { h: "Otomatik giden mailler", steps: [
-          "Başvurulara **Ret** verilirken bilgilendirme kutusu açıksa adaya kibar bir ret maili info@ adresinden otomatik gider. Organizasyon'un ayrıca yazmasına gerek yok.",
+          "Başvurulara **Ret** verilirken bilgilendirme kutusu açıksa adaya kibar bir ret maili info@ adresinden, **İnsan Kaynakları Ekibi** imzasıyla otomatik gider. Ret yazışmaları İK'nın işidir; Organizasyon ayrıca yazmaz.",
           "Tüm kayıtlılara toplu mail yalnızca süper yetkiliden gönderilebilir. Toplu duyuru gerekiyorsa metni hazırlayıp Enes'e ilet."
         ] },
         { h: "Mail kuralları", check: [
@@ -179,7 +179,7 @@
       sections: [
         { h: "Mail sekmesine erişim", steps: [
           "Finans başkanı ve Finans yetkilileri artık panelde **Mail** sekmesini görür.",
-          "Kutu ortaktır: GK ve Organizasyon da aynı mailleri görür. Yanıt vermeden önce başkasının yanıtlayıp yanıtlamadığını **Gönderilen**'den kontrol et.",
+          "Kutu ortaktır: GK, Organizasyon ve İnsan Kaynakları da aynı mailleri görür. Sponsorluk yazışmaları yalnızca Finans'ın işidir. Yanıt vermeden önce başkasının yanıtlayıp yanıtlamadığını **Gönderilen**'den kontrol et.",
           "Okuma, yanıtlama ve yeni mail gönderme adımları Organizasyon rehberindekiyle aynı."
         ] },
         { h: "Sponsor yazışması", steps: [

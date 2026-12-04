@@ -63,7 +63,7 @@
     { id: "foto", label: "Fotoğraflar", ok: isMedia },
     { id: "agac", label: "Noel Ağacı", ok: isSup },
     { id: "veri", label: "Ziyaretçiler", ok: isGK },
-    { id: "mail", label: "Mail", ok: function () { return isGK() || ((isKaptan() || isYetkili()) && (R().dept === "Organizasyon" || R().dept === "Finans")); } },
+    { id: "mail", label: "Mail", ok: function () { return isGK() || ((isKaptan() || isYetkili()) && (R().dept === "Organizasyon" || R().dept === "Finans" || R().dept === "İnsan Kaynakları")); } },
     { id: "egitim", label: "Eğitim", ok: function () { return true; } },
     { id: "yetki", label: "Yetkiler", ok: function () { return isGK() || isKaptan(); } },
     { id: "ayar", label: "Ayarlar", ok: isGK }
@@ -594,7 +594,7 @@
   }
   /* Hazır mail şablonları (Yeni mail ekranında seçilir) */
   var MAIL_TPL = [{
-    id: "universite", name: "Üniversite iş birliği ve görüşme talebi", attach: ["tanitim"],
+    id: "universite", name: "Üniversite iş birliği / yer talebi (Organizasyon)", attach: ["tanitim"],
     subject: "Yin ve Yang Çalıştayı · İş Birliği ve Görüşme Talebi",
     text: "Sayın Yetkili,\n\n" +
       "Bizler, gençlerin akademik, sosyal ve entelektüel gelişimine katkı sağlamayı amaçlayan Yin ve Yang Çalıştayı Organizasyon Ekibi olarak sizlere ulaşmaktayız. Yin ve Yang Çalıştayı, gençlerin yalnızca belirli konular hakkında bilgi edinmesini değil; farklı bakış açıları geliştirmesini, fikirlerini özgürce ifade etmesini, tartışma kültürü kazanmasını ve yeni bağlantılar kurmasını hedefleyen bir organizasyondur. Temel amacımız, gençleri yalnızca eğitim odaklı bir gelişim sürecine değil, aynı zamanda dış dünyada yaşanan toplumsal, kültürel, teknolojik ve düşünsel meseleler üzerine fikir üretmeye, sorgulamaya ve kendi düşüncelerini ifade etmeye teşvik etmektir. Bu yılki çalıştayımızın ana teması “Zıtlık” olarak belirlenmiştir. İnsan düşüncesinin, toplumların ve dünyanın karşıtlıklar üzerinden şekillenen yapısını farklı disiplinler aracılığıyla ele almayı amaçlıyoruz.\n\n" +
@@ -609,7 +609,7 @@
       "İlginiz ve zamanınız için teşekkür ederiz.\n\nSaygılarımızla,\n\nYin ve Yang Çalıştayı Organizasyon Ekibi\nyvycal.online · info@yvycal.online"
   }];
   MAIL_TPL.push({
-    id: "taiji", name: "Taiji oyunu duyurusu", attach: [], cta: { label: "Taiji'yi oyna →", path: "/oyun/" },
+    id: "taiji", name: "Taiji oyunu duyurusu (Organizasyon)", attach: [], cta: { label: "Taiji'yi oyna →", path: "/oyun/" },
     subject: "Sana bir sürprizimiz var: Taiji ☯",
     text: "Merhaba,\n\n" +
       "Yin ve Yang Çalıştayı '27 olarak sana bir sürprizimiz var: çalıştayımızın kendi oyununu yaptık. Adı Taiji.\n\n" +
@@ -650,7 +650,7 @@
     if (!MS.list && !MS.busy && !MS.err) { setTimeout(mailLoad, 0); }
     var head = '<div class="mx-top p-keep"><div class="mx-tabs"><button class="' + (MS.box === "inbox" ? "on" : "") + '" data-box="inbox">Gelen</button><button class="' + (MS.box === "sent" ? "on" : "") + '" data-box="sent">Gönderilen</button></div>' +
       '<div class="mx-acts"><button class="btn sm ghost" id="mx-ref">Yenile</button><button class="btn sm" id="mx-new">Yeni mail</button></div></div>' +
-      '<p class="muted mx-who">info@yvycal.online · GK, Organizasyon ve Finans ekibi görür.</p>';
+      '<p class="muted mx-who">info@yvycal.online · GK, Organizasyon, Finans ve İnsan Kaynakları görür.</p>';
     var body = "";
     if (MS.compose) {
       var c = MS.compose;
@@ -1161,7 +1161,7 @@
     if (window.YYegitim) return go();
     el.innerHTML = '<div class="p-h"><h1>Eğitim</h1><p class="muted">Yükleniyor…</p></div>';
     if (egLoading) return; egLoading = true;
-    var s = document.createElement("script"); s.src = "/assets/js/egitim.js?v=3";
+    var s = document.createElement("script"); s.src = "/assets/js/egitim.js?v=4";
     s.onload = function () { if (tab === "egitim") go(); };
     s.onerror = function () { egLoading = false; el.innerHTML = '<p class="p-empty">Rehberler yüklenemedi. Bağlantını kontrol edip tekrar dene.</p>'; };
     document.head.appendChild(s);
