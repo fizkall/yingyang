@@ -1178,3 +1178,7 @@ main>.section.dark+.section.dark::after{content:"";position:absolute;top:-11px;l
 .eg-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;padding:4px 16px 16px}
 .eg-cols h3{font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;opacity:.6;margin:6px 0 8px;font-weight:600}
 .eg-next{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0 10px;padding-top:16px;border-top:1px solid rgba(255,255,255,.08)}
+.eg-links{margin-top:22px}
+.eg-link{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+.eg-link span{display:flex;flex-direction:column;gap:2px;min-width:0}
+.eg-link code{font-size:.75rem;opacity:.6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

@@ -163,8 +163,13 @@
       el.textContent = online ? (n ? "Senkron · " + n : "") : "Çevrimdışı" + (n ? " · " + n : "");
     });
     var start = (location.hash || "").replace("#", "");
+    var sp = start.split("/"); start = sp[0]; if (start === "egitim" && sp[1]) window.YYegitimStart = sp[1];
     open(start === "menu" || TABS_OK.some(function (t) { return t.id === start; }) ? start : (navIds()[0] || "menu"));
   }
+  window.addEventListener("hashchange", function () {
+    var h = (location.hash || "").replace("#", "").split("/");
+    if (h[0] === "egitim" && TABS_OK.some(function (t) { return t.id === "egitim"; })) { window.YYegitimStart = h[1] || "-"; if (tab !== "egitim") open("egitim"); else render(); }
+  });
   function viewMenu(el) {
     var meRole = (ROLE_NAMES[R().role] || R().role) + (R().dept && R().role !== "GK" ? " · " + R().dept : "");
     el.innerHTML = '<div class="pv-profile"><img src="assets/img/logo-400-v2.webp" alt="" width="52" height="52"><div><b>' + esc(me.name || me.email) + '</b><small>' + esc(meRole) + '</small></div>' +
@@ -185,7 +190,7 @@
     $$(".pv-nav button").forEach(function (b) { var on = b.getAttribute("data-tab") === id; b.classList.toggle("on", on); b.setAttribute("aria-current", on ? "page" : "false"); });
     var t = $("#pv-title"); if (t) t.textContent = id === "menu" ? "Panel" : labelOf(id);
     var bk = $("#pv-back"); if (bk) bk.hidden = id === "menu" || navIds().indexOf(id) > -1;
-    try { history.replaceState(null, "", "#" + id); } catch (e) {}
+    try { if (!(id === "egitim" && /^#egitim\//.test(location.hash))) history.replaceState(null, "", "#" + id); } catch (e) {}
     if (id === "telsiz") { lastMsgSeen = now(); badge("telsiz", 0); }
     render();
     try { window.scrollTo(0, 0); } catch (e) {}
@@ -1156,7 +1161,7 @@
     if (window.YYegitim) return go();
     el.innerHTML = '<div class="p-h"><h1>Eğitim</h1><p class="muted">Yükleniyor…</p></div>';
     if (egLoading) return; egLoading = true;
-    var s = document.createElement("script"); s.src = "/assets/js/egitim.js?v=1";
+    var s = document.createElement("script"); s.src = "/assets/js/egitim.js?v=2";
     s.onload = function () { if (tab === "egitim") go(); };
     s.onerror = function () { egLoading = false; el.innerHTML = '<p class="p-empty">Rehberler yüklenemedi. Bağlantını kontrol edip tekrar dene.</p>'; };
     document.head.appendChild(s);

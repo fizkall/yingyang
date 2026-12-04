@@ -65,7 +65,7 @@
       intro: "Panelde kendi departmanını yönetirsin: başvuruları değerlendirir, ekibine yetki verir, sahada bildirimleri takip edersin. Aşağıda önce panelin ortak kısmı, sonra her departmanın saha rehberi var.",
       sections: [
         { h: "Panele giriş", steps: [
-          "yvycal.online/panel adresine gir, Google hesabınla oturum aç. Bu, GK'nın seni eklediği e-posta olmalı.",
+          "yvycal.online/panel.html adresine gir, Google hesabınla oturum aç. Bu, GK'nın seni eklediği e-posta olmalı.",
           "Telefonuna ana ekrana ekle: tarayıcı menüsü → \"Ana ekrana ekle\". Etkinlik günü uygulama gibi açılır.",
           "Alt menüde en sık kullandığın sekmeler, \"Menü\" altında tamamı var. Görmediğin sekmeye yetkin yoktur; gerekiyorsa GK'ya yaz."
         ] },
@@ -261,7 +261,16 @@
   }
 
   var cur = null;
+  var BASE = "https://www.yvycal.online/panel.html#egitim";
+  function setHash() { try { history.replaceState(null, "", "#egitim" + (cur ? "/" + cur : "")); } catch (e) {} }
+  function copy(txt, btn) {
+    var done = function () { var o = btn.textContent; btn.textContent = "Kopyalandı ✓"; setTimeout(function () { btn.textContent = o; }, 1600); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, function () { prompt("Linki kopyala:", txt); });
+    else prompt("Linki kopyala:", txt);
+  }
   function render(el, ctx) {
+    if (window.YYegitimStart) { var w = window.YYegitimStart; window.YYegitimStart = null; cur = GUIDES.some(function (x) { return x.id === w; }) ? w : null; }
+    setHash();
     var done = lsGet(KEY), my = mine(ctx), myDept = (ctx.role || {}).dept || "";
     if (!cur) {
       el.innerHTML = '<div class="p-h"><h1>Eğitim</h1><p class="muted">Paneli ve sahayı nasıl kullanacağını anlatan rehberler. Yalnızca yetkili panelinden açılır.</p></div>' +
@@ -271,15 +280,17 @@
             '<b>' + esc(g.title) + '</b><small>' + esc(g.who) + '</small>' + (g.id === my ? '<span class="tag in">Senin rolün</span>' : '') +
             '<span class="eg-bar"><i style="width:' + (p.all ? Math.round(p.ok / p.all * 100) : 0) + '%"></i></span><em>' + p.ok + ' / ' + p.all + ' kontrol</em></button>';
         }).join("") + '</div>' +
-        '<p class="eg-foot muted">Kontrol listelerindeki işaretler bu cihazda saklanır; her etkinlik günü \"Sıfırla\" ile baştan başlayabilirsin.</p>';
-      Array.prototype.forEach.call(el.querySelectorAll("[data-g]"), function (b) { b.onclick = function () { cur = b.getAttribute("data-g"); render(el, ctx); el.scrollIntoView ? window.scrollTo(0, 0) : 0; }; });
+        '<div class="eg-links"><h2 class="p-sub">Rehber linkleri</h2>' + GUIDES.map(function (g) { return '<div class="eg-link"><span><b>' + esc(g.title) + '</b><code>' + esc(BASE + "/" + g.id) + '</code></span><button class="btn sm ghost" data-copy="' + esc(BASE + "/" + g.id) + '">Kopyala</button></div>'; }).join("") + '</div>' +
+        '<p class="eg-foot muted">Linki açan kişi panele giriş yapmış ve yetkili olmalı. Kontrol listelerindeki işaretler bu cihazda saklanır; her etkinlik günü \"Sıfırla\" ile baştan başlayabilirsin.</p>';
+      Array.prototype.forEach.call(el.querySelectorAll("[data-g]"), function (b) { b.onclick = function () { cur = b.getAttribute("data-g"); render(el, ctx); window.scrollTo(0, 0); }; });
+      Array.prototype.forEach.call(el.querySelectorAll("[data-copy]"), function (b) { b.onclick = function () { copy(b.getAttribute("data-copy"), b); }; });
       return;
     }
     var g = GUIDES.filter(function (x) { return x.id === cur; })[0];
     var p = progress(g, done);
     var toc = (g.sections || []).map(function (s, i) { return '<a href="#eg-' + g.id + '-' + i + '" data-to="eg-' + g.id + '-' + i + '">' + esc(s.h) + '</a>'; });
     if (g.depts) toc.push('<a href="#eg-saha" data-to="eg-saha">Departmanlara göre saha rehberi</a>');
-    el.innerHTML = '<div class="eg-top p-keep"><button class="btn sm ghost" id="eg-back">← Rehberler</button><button class="btn sm ghost" id="eg-reset">Sıfırla</button></div>' +
+    el.innerHTML = '<div class="eg-top p-keep"><button class="btn sm ghost" id="eg-back">← Rehberler</button><span><button class="btn sm ghost" id="eg-link">Linki kopyala</button> <button class="btn sm ghost" id="eg-reset">Sıfırla</button></span></div>' +
       '<header class="eg-head eg-' + g.tint + '"><span class="eg-k">' + esc(g.short.charAt(0)) + '</span><div><p class="eyebrow">Eğitim · ' + esc(g.who) + '</p><h1>' + esc(g.title) + '</h1><p>' + esc(g.intro) + '</p>' +
       '<span class="eg-bar"><i style="width:' + (p.all ? Math.round(p.ok / p.all * 100) : 0) + '%"></i></span><small class="muted">' + p.ok + ' / ' + p.all + ' kontrol tamam</small></div></header>' +
       '<nav class="eg-toc">' + toc.join("") + '</nav>' +
@@ -287,6 +298,7 @@
       (g.depts ? deptHtml(g, done, myDept) : "") +
       '<div class="eg-next">' + GUIDES.filter(function (x) { return x.id !== g.id; }).map(function (x) { return '<button class="btn sm ghost" data-g="' + x.id + '">' + esc(x.title) + ' →</button>'; }).join("") + '</div>';
     el.querySelector("#eg-back").onclick = function () { cur = null; render(el, ctx); window.scrollTo(0, 0); };
+    el.querySelector("#eg-link").onclick = function () { copy(BASE + "/" + g.id, this); };
     el.querySelector("#eg-reset").onclick = function () {
       if (window.confirm && !confirm("Bu rehberdeki tüm işaretler silinsin mi?")) return;
       var d = lsGet(KEY); Object.keys(d).forEach(function (k) { if (k.indexOf(g.id + ":") === 0) delete d[k]; }); lsSet(KEY, d); render(el, ctx);
