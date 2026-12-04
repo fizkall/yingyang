@@ -301,7 +301,6 @@
   /* ---------- "Ekip başvurularımız açıldı" duyurusu: sayfa açılınca gelir, ~5,5 sn kalır ---------- */
   function announce() {
     if (document.body.classList.contains("page-panel") || document.body.classList.contains("page-form")) return;
-    if ($("#basvuru") || $('main a[href*="ekip-basvuru.html"]')) return; // sayfada zaten başvuru çağrısı varsa tekrar etme (menüdeki "Başvur" + en fazla 1)
     try { if (sessionStorage.getItem("yy-ann-ekip")) return; } catch (e) {}
     setTimeout(function () {
       var root = document.documentElement.getAttribute("data-root") || "";
