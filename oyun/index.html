@@ -16,7 +16,7 @@ html,body{margin:0;height:100%;background:#05080d;color:#e9dfc7;font-family:Geor
 #pad button small{font-size:2.1vh;letter-spacing:.04em;opacity:.8;pointer-events:none}
 #pad #kJ{width:20vh;height:20vh;font-size:7vh}#pad #kL,#pad #kR{width:18vh;height:18vh;font-size:6vh}
 #kS{overflow:hidden}#kS i{position:absolute;left:0;bottom:0;width:100%;height:0;background:rgba(255,220,150,.3);pointer-events:none}#kD{overflow:hidden}#kD i{position:absolute;left:0;bottom:0;width:100%;height:0;background:rgba(150,205,198,.35);pointer-events:none}
-#pad button.on{background:rgba(233,223,199,.28)}
+#pad button{transition:transform .07s ease,background .07s,box-shadow .07s,border-color .07s}#pad button.on{background:rgba(240,230,205,.62);color:#0b1020;border-color:#fff;transform:scale(.9);box-shadow:0 0 0 4px rgba(255,240,210,.18),0 0 26px rgba(255,236,200,.55)}#pad button.on small{opacity:1}
 #infoBtn{right:calc(2vw + 11vh);top:3vh;background:rgba(8,18,20,.55);color:#f1ece0;border:1px solid rgba(240,230,210,.35);border-radius:8px;font:4.4vh Georgia,serif;padding:.6vh 2vh;cursor:pointer}
 #info{position:fixed;inset:0;z-index:5;display:none;background:rgba(4,8,12,.92);overflow-y:auto;touch-action:pan-y;color:#e9dfc7}#info .in{max-width:720px;margin:0 auto;padding:22px 20px 34px}#info h2{font-weight:400;font-size:26px;margin:6px 0 10px}#info .goal{font-size:16px;line-height:1.65;opacity:.9;margin:0 0 18px}#info .room{border:1px solid rgba(233,223,199,.14);border-radius:12px;padding:12px 14px;margin:0 0 10px;background:rgba(233,223,199,.03)}#info .room.cur{border-color:#b23a2e;background:rgba(178,58,46,.12)}#info .room b{font-weight:400;font-size:17px;display:flex;gap:8px;align-items:center}#info .room b i{font-style:normal;font-size:11px;letter-spacing:.08em;padding:2px 8px;border-radius:20px;background:#b23a2e;color:#f3e6cf}#info .room p{margin:6px 0 0;font-size:15px;line-height:1.6;opacity:.82}#info .keys{font-size:13.5px;opacity:.6;line-height:1.7;margin:16px 0 0}#info .go{display:block;margin:20px auto 0;background:#e9dfc7;color:#0b1020;border:0;border-radius:10px;padding:12px 34px;font:18px Georgia,serif;cursor:pointer}
 #menuBtn{right:2vw;top:3vh;width:auto;background:rgba(8,18,20,.55);color:#f1ece0;border:1px solid rgba(240,230,210,.35);border-radius:8px;font:4.4vh Georgia,serif;padding:.6vh 2vh;cursor:pointer}
@@ -28,6 +28,30 @@ html,body{margin:0;height:100%;background:#05080d;color:#e9dfc7;font-family:Geor
 #promo .tag{text-align:center;opacity:.75;font-style:italic;margin:0 0 6px}
 #promo .sub{text-align:center;opacity:.5;font-size:14px;margin:0 0 30px}
 #promo h2{font-weight:400;font-size:13px;letter-spacing:.3em;opacity:.6;margin:34px 0 14px;text-transform:uppercase}
+#online,#offline{margin-top:6px}#promo .osub{font-size:14px;opacity:.66;margin:-4px 0 14px;line-height:1.5}
+.authbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px;font:14px system-ui,sans-serif}
+.authbar img{width:30px;height:30px;border-radius:50%}.authbar .gbtn{display:inline-flex;align-items:center;gap:8px;background:#fff;color:#222;border:0;border-radius:999px;padding:9px 16px 9px 12px;font:600 14px system-ui,sans-serif;cursor:pointer}
+.authbar .gbtn svg{width:18px;height:18px}.authbar .out{background:none;border:1px solid rgba(233,223,199,.3);color:#e9dfc7;border-radius:999px;padding:6px 12px;font:13px system-ui,sans-serif;cursor:pointer}
+.lbtabs{display:flex;gap:6px;margin:0 0 10px}.lbtabs button{flex:1;background:rgba(233,223,199,.06);border:1px solid rgba(233,223,199,.18);color:#e9dfc7;border-radius:10px;padding:9px;font:600 14px system-ui,sans-serif;cursor:pointer}.lbtabs button.on{background:#e9dfc7;color:#0b1020}
+.lb{list-style:none;margin:0 0 26px;padding:0;border:1px solid rgba(233,223,199,.12);border-radius:12px;overflow:hidden}
+.lb li{display:grid;grid-template-columns:44px 1fr auto auto;gap:10px;align-items:center;padding:11px 14px;border-top:1px solid rgba(233,223,199,.08);font:15px system-ui,sans-serif}.lb li:first-child{border-top:0}
+.lb li .r{font:700 16px Georgia,serif;text-align:center;opacity:.8}.lb li.top1 .r{color:#ffd98a}.lb li.top2 .r{color:#d9dde3}.lb li.top3 .r{color:#e0a070}
+.lb li .t{font:700 16px ui-monospace,Menlo,monospace;color:#ffe7b8}.lb li .d{font-size:12px;opacity:.55}.lb li.me{background:rgba(178,58,46,.22)}.lb li.empty,.cml li.empty{display:block;text-align:center;opacity:.55;padding:18px;font:14px system-ui,sans-serif}
+.cm{display:flex;flex-direction:column;gap:8px;margin:0 0 14px}.cm textarea{width:100%;box-sizing:border-box;background:rgba(233,223,199,.05);border:1px solid rgba(233,223,199,.2);border-radius:10px;color:#f1ece0;padding:12px;font:15px system-ui,sans-serif;resize:vertical}
+.cm .stars{display:flex;gap:2px}.cm .stars button{background:none;border:0;font-size:26px;color:rgba(233,223,199,.25);cursor:pointer;padding:0 2px}.cm .stars button.on{color:#ffd98a}
+.cmrow{display:flex;justify-content:space-between;align-items:center;font:12px system-ui,sans-serif;opacity:.9}.cmrow button{background:#b23a2e;color:#fff;border:0;border-radius:999px;padding:9px 22px;font:600 14px system-ui,sans-serif;cursor:pointer}.cmrow button:disabled{opacity:.45;cursor:default}
+.cml{list-style:none;margin:0 0 26px;padding:0}.cml li{background:rgba(233,223,199,.04);border:1px solid rgba(233,223,199,.1);border-radius:12px;padding:12px 14px;margin:0 0 10px;font:15px/1.5 system-ui,sans-serif}
+.cml li .h{display:flex;justify-content:space-between;gap:10px;font-size:13px;margin:0 0 4px}.cml li .h b{font-weight:600}.cml li .h span{opacity:.5}.cml li .st{color:#ffd98a;letter-spacing:1px}.cml li .x{background:none;border:0;color:#e9b8a8;font-size:12px;cursor:pointer;padding:0;margin-left:8px}
+#runCard{margin:6px auto 18px;max-width:520px;text-align:center;background:linear-gradient(180deg,rgba(178,58,46,.25),rgba(178,58,46,.08));border:1px solid rgba(233,180,160,.35);border-radius:16px;padding:18px}
+#runCard .big{font:700 42px ui-monospace,Menlo,monospace;color:#ffe7b8;margin:4px 0}#runCard small{display:block;opacity:.7;font:13px system-ui,sans-serif}#runCard button{margin-top:12px;background:#e9dfc7;color:#0b1020;border:0;border-radius:999px;padding:11px 26px;font:600 15px system-ui,sans-serif;cursor:pointer}
+#promo .card.soon{position:relative;overflow:hidden;cursor:default}
+#promo .card.soon .fogv{position:relative;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:radial-gradient(ellipse at 50% 70%,#2a3344 0%,#121823 55%,#090c12 100%)}
+#promo .card.soon .fogv i{position:absolute;width:160%;height:70%;left:-30%;border-radius:50%;background:radial-gradient(ellipse at center,rgba(220,228,235,.42) 0%,rgba(220,228,235,.12) 45%,rgba(220,228,235,0) 70%);filter:blur(6px);animation:fogd 14s linear infinite}
+#promo .card.soon .fogv i:nth-child(1){top:5%}#promo .card.soon .fogv i:nth-child(2){top:35%;animation-duration:19s;animation-direction:reverse;opacity:.8}#promo .card.soon .fogv i:nth-child(3){top:60%;animation-duration:24s;opacity:.7}
+#promo .card.soon .fogv span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:400 46px serif;color:rgba(233,223,199,.22);text-shadow:0 0 18px rgba(233,223,199,.2)}
+#promo .card.soon .fogv em{position:absolute;left:50%;bottom:12%;transform:translateX(-50%);font:600 12px system-ui,sans-serif;letter-spacing:.32em;padding:6px 12px 6px 16px;border-radius:999px;background:rgba(178,58,46,.85);color:#fff3e6;font-style:normal}
+#promo .card.soon b,#promo .card.soon p{filter:blur(.6px);opacity:.55}
+@keyframes fogd{0%{transform:translateX(-12%)}50%{transform:translateX(12%)}100%{transform:translateX(-12%)}}
 #promo .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px}
 #promo .card{background:rgba(233,223,199,.04);border:1px solid rgba(233,223,199,.12);border-radius:12px;padding:10px 10px 14px}
 #promo .card b{display:flex;align-items:center;gap:8px;font-weight:400;font-size:17px;margin:12px 4px 4px}
@@ -73,6 +97,7 @@ html,body{margin:0;height:100%;background:#05080d;color:#e9dfc7;font-family:Geor
 <p class="tag">Zıtlar birbirini yok etmez, tamamlar.</p>
 <p class="sub" id="pSub"></p>
 <div class="cta"><div class="diff" id="diffSel" role="radiogroup" aria-label="Zorluk"><button data-d="easy">Basit</button><button data-d="normal">Normal</button><button data-d="hard">Zor</button></div><span id="diffNote"></span><button id="contBtn" style="display:none"></button><button id="playNow">▶ Oyna</button><a id="wipe" href="#" style="display:none">Kaydı sil</a><span id="pHint">8 bölümün hepsi oynanabilir · yaklaşık 40 dakika · telefonda yatay oynanır</span></div>
+<div id="runCard" style="display:none"></div>
 <h2>Oyun hakkında</h2>
 <p class="about">Taiji, Yin ve Yang Çalıştayı '27 için hazırlanan kısa ve felsefi bir bulmaca-platform oyunu. Evrenin ilk anında doğan iki kıvılcım, gece vakti Antik Çin'in sisli dağlarına iner ve insan suretine bürünür. Sen ışığın tarafı Yang'sın; gölgenin prensesi Yin'in peşindesin. Işığın bir yolu açarken bir başkasını kapatır. Zıtların birbirini yok etmediğini, tamamladığını keşfedeceksin.</p>
 <div class="facts">
@@ -99,6 +124,8 @@ html,body{margin:0;height:100%;background:#05080d;color:#e9dfc7;font-family:Geor
 <div class="card go" data-go="6"><canvas id="pK6" width="960" height="540"></canvas><b><span class="sl">六</span>Kırılma<span class="st play">▶ Oyna</span></b><p>Kristal mağaralar: prizmaları çevir, huzmeyi yönlendir, karanlıkta yukarı bak.</p></div>
 <div class="card go" data-go="7"><canvas id="pK7" width="960" height="540"></canvas><b><span class="sl">七</span>Denge<span class="st play">▶ Oyna</span></b><p>İç tapınak: üç Yin, kör edici koridor, mühürlü kule ve sahte teslimiyet.</p></div>
 <div class="card go" data-go="8"><canvas id="pK8" width="960" height="540"></canvas><b><span class="sl">八</span>Bir<span class="st play">▶ Oyna</span></b><p>Sonsuz avlu: kovalamak da beklemek de yetmez. Final.</p></div>
+<div class="card soon" aria-label="Yakında"><div class="fogv"><i></i><i></i><i></i><span>九</span><em>YAKINDA</em></div><b><span class="sl">九</span>Sisin ötesi</b><p>Sis henüz dağılmadı. Yakında.</p></div>
+<div class="card soon" aria-label="Yakında"><div class="fogv"><i></i><i></i><i></i><span>十</span><em>YAKINDA</em></div><b><span class="sl">十</span>???</b><p>Yakında.</p></div>
 
 </div>
 <h2>Karakterler</h2>
@@ -113,10 +140,23 @@ html,body{margin:0;height:100%;background:#05080d;color:#e9dfc7;font-family:Geor
 <div><b style="font-weight:400">☾ Gölge</b><br>Mürekkep basamaklar ışığını kıstığında ortaya çıkar.</div>
 <div><b style="font-weight:400">◐ Yin</b><br>Onun karanlığı da bir yoldur. Kovalarsan kaçar.</div>
 </div>
+<div id="online">
+<h2>Liderlik tablosu</h2>
+<p class="osub">Oyunu baştan sona tek seferde bitirenlerin süreleri. Bölüm atlayan ya da zorluğu değiştiren koşular sayılmaz.</p>
+<div class="authbar" id="authBar"></div>
+<div class="lbtabs" id="lbTabs"><button data-d="easy">Basit</button><button data-d="normal" class="on">Normal</button><button data-d="hard">Zor</button></div>
+<ol class="lb" id="lbList"><li class="empty">Yükleniyor…</li></ol>
+<h2>Yorumlar</h2>
+<form class="cm" id="cmForm"><div class="stars" id="cmStars"><button type="button" data-s="1">★</button><button type="button" data-s="2">★</button><button type="button" data-s="3">★</button><button type="button" data-s="4">★</button><button type="button" data-s="5">★</button></div><textarea id="cmText" maxlength="500" rows="3" placeholder="Oyun hakkında ne düşünüyorsun? Takıldığın yer, en sevdiğin bölüm…"></textarea><div class="cmrow"><span id="cmCount">0/500</span><button type="submit" id="cmSend">Gönder</button></div></form>
+<ul class="cml" id="cmList"><li class="empty">Yükleniyor…</li></ul>
+</div>
+<div id="offline" style="display:none"><h2>Liderlik tablosu ve yorumlar</h2><p class="osub">Süreni tabloya göndermek ve yorum bırakmak için oyunu <a href="https://yvycal.online/oyun/" style="color:#e9b8a8">yvycal.online/oyun</a> adresinden aç.</p></div>
 <div class="foot"><button id="again">Baştan oyna</button><p><a href="/" style="color:inherit">Yin ve Yang Çalıştayı '27 · yvycal.online</a></p><p>Bumper Games ve Bumper Media iş birliğiyle geliştirilmiştir.</p></div>
 </div></div>
 <div id="info"><div class="in"><h2 id="infoT"></h2><p class="goal" id="infoG"></p><div id="infoR"></div><p class="keys" id="infoK"></p><button class="go" id="infoGo">Anladım, devam et</button></div></div>
 <div id="rot">Telefonu yan çevir<br><span style="opacity:.6;font-size:14px">Taiji yatay ekranda oynanır</span></div>
+<script src="/assets/js/config.js"></script>
+<script src="/assets/js/fb.js"></script>
 <script>
 'use strict';
 const ASP=Math.min(2.4,Math.max(1.6,Math.max(screen.width,screen.height)/Math.min(screen.width,screen.height)||16/9));const CW=Math.round(540*ASP),CH=540,dpr=Math.min(2,window.devicePixelRatio||1);
@@ -165,7 +205,7 @@ let tapPos=null;cv.addEventListener('pointerdown',e=>{audioInit();const r=cv.get
 const TOUCH=new Map();
 function tbtn(cx,cy){let best=null,bd=9;for(const id of['kJ','kD','kS','kE']){const r=$(id).getBoundingClientRect();if(!r.width)continue;const d=Math.hypot(cx-(r.left+r.width/2),cy-(r.top+r.height/2))/(r.width/2);if(d<bd){bd=d;best=id}}return bd<1.45?best:null}
 function tmove(x){const a=$('kL').getBoundingClientRect(),b=$('kR').getBoundingClientRect(),mid=(a.left+a.width/2+b.left+b.width/2)/2;keys.L=x<mid?1:0;keys.R=x<mid?0:1;$('kL').classList.toggle('on',!!keys.L);$('kR').classList.toggle('on',!!keys.R)}
-function tpress(id){$(id).classList.add('on');if(id=='kJ'){if(!keys.J)jumpPressed=.12;keys.J=1}else if(id=='kE'){lanternPressed=1}else if(id=='kD'){dimDownAt=performance.now();dimCancel=dimT>0;dimT=0;shineT=0;keys.D=1}else if(id=='kS'){if(!keys.S)tryDash();shDownAt=performance.now();shCancel=shineT>0;shineT=0;dimT=0;keys.S=1}}
+function tpress(id){$(id).classList.add('on');try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}if(id=='kJ'){if(!keys.J)jumpPressed=.12;keys.J=1}else if(id=='kE'){lanternPressed=1}else if(id=='kD'){dimDownAt=performance.now();dimCancel=dimT>0;dimT=0;shineT=0;keys.D=1}else if(id=='kS'){if(!keys.S)tryDash();shDownAt=performance.now();shCancel=shineT>0;shineT=0;dimT=0;keys.S=1}}
 function trelease(id){$(id).classList.remove('on');const quick=(t)=>performance.now()-t<260;if(id=='kJ')keys.J=0;else if(id=='kD'){keys.D=0;if(quick(dimDownAt)&&!dimCancel){dimT=1e9;pluck(165,.1,1.2)}}else if(id=='kS'){keys.S=0;if(quick(shDownAt)&&!shCancel){shineT=1e9;pluck(440,.08,1)}}}
 function tsetup(){const pad=$('pad');
 pad.addEventListener('pointerdown',e=>{e.preventDefault();audioInit();try{pad.setPointerCapture(e.pointerId)}catch(_){}const w=pad.getBoundingClientRect();if(e.clientX-w.left<w.width*.42){TOUCH.set(e.pointerId,'move');tmove(e.clientX)}else{const id=tbtn(e.clientX,e.clientY);if(!id)return;TOUCH.set(e.pointerId,id);tpress(id)}});
@@ -280,7 +320,7 @@ const st=(v)=>{Object.assign(P,{vx:0,vy:0,lock:0,wall:0,hook:null,dashT:0,blind:
 if(state=='chx'){const C=CX;if(cp2<LCP.length-1){cp2++;C.reset(cp2);st(LCP[cp2]);writeSave({stage:'ch'+curCh,cp2})}else if(C.n==5)st({x:4220,y:300});else if(C.n==6)st({x:3520,y:-180});else if(C.n==7){C.caught=true;st(null)}else st(LCP[cp2]);Y2.x=P.x+280;return}
 if(cp2<LCP.length-1){cp2++;st(LCP[cp2]);writeSave({stage:'ch'+curCh,cp2});if(state=='ch3'&&cp2>=3)R33.st='solved';if(state=='ch2'&&cp2>=2){lant.held=false}Y2.x=P.x+280;Y2.vis=1;Y2.diss=0;return}
 if(state=='ch3')st({x:3980,y:-20});else if(state=='ch4')st({x:4600,y:300});else st(LCP[cp2])}
-function respawn(){if((state=='ch1'||state=='ch2'||state=='ch3'||state=='ch4'||state=='chx')&&deadT>0&&noteDeath())return;if(state=='ch2'){respawn2();return}if(state=='ch3'){respawn3();return}if(state=='ch4'){respawn4();return}if(state=='chx'){respawnX();return}if(state!='ch1')return;const c=CPS[cp];yang.x=c.x;yang.y=c.y;yang.vx=yang.vy=0;deadT=0;yin.x=c.x+260;yin.vis=1;yin.diss=0;pluck(165,.15,2)}
+function respawn(){if(deadT>0)runDeath();if((state=='ch1'||state=='ch2'||state=='ch3'||state=='ch4'||state=='chx')&&deadT>0&&noteDeath())return;if(state=='ch2'){respawn2();return}if(state=='ch3'){respawn3();return}if(state=='ch4'){respawn4();return}if(state=='chx'){respawnX();return}if(state!='ch1')return;const c=CPS[cp];yang.x=c.x;yang.y=c.y;yang.vx=yang.vy=0;deadT=0;yin.x=c.x+260;yin.vis=1;yin.diss=0;pluck(165,.15,2)}
 function stepYang(dt,now){const want=shineOn()?230:dimOn()?0:120;yang.R=lerp(yang.R,want,Math.min(1,dt*(want<yang.R?16:7)));
 const dir=(keys.R?1:0)-(keys.L?1:0);if(dir)yang.face=dir;yang.vx+=(dir*230-yang.vx)*Math.min(1,dt*(yang.gr?14:9));
 yang.vy+=1500*dt;if(!keys.J&&yang.vy<-150)yang.vy+=1700*dt;yang.vy=Math.min(yang.vy,900);
@@ -662,7 +702,7 @@ hints:[[220,180,'Göl Yin\'i yansıtır. Işık sızarsa yansıma kırılır'],[
 reset(i){this.hold=0;this.latL=0;this.latR=0;this.swap=0;this.realA=true;this.shatter=0;for(const g of this.pl)if(g.t=='gate')g.open=false;['g1','g2','g3'].slice(0,i).forEach(id=>{const g=this.pl.find(p=>p.id==id);g.open=true;g.vis=0});Y2.vis=0},
 step(dt,t){const overLake=(P.x>380&&P.x<900)||(P.x>3500&&P.x<4000);this.mirror=null;
 if(P.x>380&&P.x<900){this.mirror={x:P.x,y:660-P.y,a:dimOn()?.75:.18};if(dimOn()&&P.gr&&Math.abs(P.x-610)<28){this.hold+=dt;if(this.hold>1.2)openGate('g1')}else this.hold=0}
-if(P.x>1440&&P.x<2420){const mx=3800-P.x;this.bronze={x:mx,y:P.y};if(Math.abs(P.x-1645)<26&&Math.abs(P.y-190)<6){this.latL=4}if(Math.abs(P.x-2155)<26&&Math.abs(P.y-300)<6||Math.abs(mx-2155)<26&&Math.abs(P.y-300)<6){this.latR=4}if(Math.abs(mx-1645)<26&&Math.abs(P.y-190)<6)this.latL=4;this.latL=Math.max(0,this.latL-dt);this.latR=Math.max(0,this.latR-dt);if(this.latL>0&&this.latR>0)openGate('g2')}else this.bronze=null;
+if(P.x>1440&&P.x<2420){const mx=3800-P.x;this.bronze={x:mx,y:P.y};if(Math.abs(P.x-1645)<26&&Math.abs(P.y-190)<6){this.latL=4}if(Math.abs(mx-2155)<26&&Math.abs(P.y-300)<6){this.latR=4}if(Math.abs(mx-1645)<26&&Math.abs(P.y-190)<6)this.latL=4;this.latL=Math.max(0,this.latL-dt);this.latR=Math.max(0,this.latR-dt);if(this.latL>0&&this.latR>0)openGate('g2')}else this.bronze=null;
 if(P.x>2460&&P.x<3380){this.point={x:5800-P.x,y:500-P.y};const on=Math.abs(this.point.x-3100)<30&&Math.abs(this.point.y-100)<30&&dimOn();this.crys=on;if(on){this.hold+=dt;if(this.hold>1){openGate('g3');this.hold=0}}}else{this.point=null}
 if(P.x>3500&&P.x<4000){this.swap+=dt;if(this.swap>3.5){this.swap=0;this.realA=!this.realA;pluck(NOTES[1],.07,1)}const A={x:P.x,y:660-P.y,real:this.realA},B={x:P.x+170,y:660-P.y,real:!this.realA};this.pair=[A,B];
 const onPlate=[A,B].find(f=>Math.abs(f.x-3570)<28||Math.abs(f.x-3810)<28);if(onPlate&&dimOn()&&P.gr){this.hold+=dt;if(this.hold>1.2){this.hold=0;if(onPlate.real)openGate('g4');else{this.shatter=1;pluck(523,.14,1.4);flash=.3;this.swap=2.5}}}else if(!overLake)this.hold=0}else this.pair=null;
@@ -692,7 +732,7 @@ if(lanternPressed){const pr=this.pr.find(q=>Math.hypot(q.x-P.x,q.y-(P.y-40))<70)
 this.beams=[];const hits=new Set();for(let i=0;i<this.src.length;i++){if(i==2&&!on4){this.beams.push({segs:[],on:false});continue}const r=traceBeam(this.src[i],this.pr,this.tg);r.hit.forEach(h=>hits.add(h));this.beams.push({segs:r.segs,on:true})}
 for(const h of hits)openGate(h.id);this.tgOn=hits.size>0;
 const H=this.hide;if(H.st=='hide'){if(P.x>1000){this.trail+=dt;if(this.trail>.12){this.trail=0;drips.push({x:1560+((t*120)%640),y:-64,vx:0,vy:0,l:1});if(Math.random()<.04)pluck(196,.05,.8)}}
-const near=Math.abs(P.x-1500)<170&&P.y<0;H.vis=lerp(H.vis||0,near&&dimOn()?.8:0,Math.min(1,dt*3));if(H.vis>.5)H.seen+=dt;if(H.seen>.3&&shineOn()&&near){H.st='fall';H.t=0;pluck(NOTES[6],.16,2);inkBurst(1500,-300,30)}}
+const near=Math.abs(P.x-1500)<260&&P.y<0;H.vis=lerp(H.vis||0,near?(dimOn()?.95:.16):0,Math.min(1,dt*3));if(H.vis>.5)H.seen+=dt;if(H.seen>.3&&shineOn()&&near){H.st='fall';H.t=0;pluck(NOTES[6],.16,2);inkBurst(1500,-300,30)}}
 else if(H.st=='fall'){H.t+=dt;if(H.t>1.2){H.st='gone';openGate('g2')}}
 if(H.st=='gone')followYin(dt,4200,P.x>2250?2300:-200);else if(P.x<940)followYin(dt,900)},
 done(){return P.x>3480&&P.y<-170&&P.gr},
@@ -800,7 +840,7 @@ if(deadT>0){x.fillStyle=`rgba(0,0,0,${clamp(deadT*2.2,0,1)})`;x.fillRect(0,0,CW,
 const ia=state=='chx'?clamp(Math.min(sT*2,(2.6-sT)*1.5),0,1):0;if(ia>0&&cp2==0){seal(CW/2,CH/2-40,1.6,C.seal,ia);label(C.title,CW/2,CH/2+20,20,ia*.85)}
 seal(36,36,.8,C.seal,.85);
 if(state=='chxend'){const fin=C.n==8;const a=clamp((XT-(fin?5:1))/1,0,1);if(a>0){x.fillStyle=`rgba(5,8,13,${(fin?.75:.5)*a})`;x.fillRect(0,0,CW,CH);seal(CW/2,CH/2-(fin?60:30),fin?2.2:1.8,C.seal,a);label(C.endTitle,CW/2,CH/2+(fin?20:36),fin?34:24,a);if(fin){label('Zıtlar birbirini yok etmez, tamamlar.',CW/2,CH/2+70,18,a*.8);label("Taiji · Yin ve Yang Çalıştayı '27",CW/2,CH/2+110,14,a*.55);label('Bumper Games ve Bumper Media iş birliğiyle geliştirilmiştir.',CW/2,CH/2+150,14,clamp((XT-6.5)/1,0,1)*.75)}}
-if(XT>(fin?11:3.6)){writeSave({pick,stage:'ch'+C.n+'done'});if(C.n<8)startLevel(C.n+1,0);else setState('end')}}}
+if(XT>(fin?11:3.6)){writeSave({pick,stage:'ch'+C.n+'done'});if(C.n<8)startLevel(C.n+1,0);else{runFinish();setState('end')}}}}
 
 const INFO={
 1:{t:'一 · Başlangıç',g:'Evrenin ilk anındasın: sen ışıktan bir kıvılcım olan Yang\'sın, Yin ise kara bir mürekkep damlası. Yin\'in peşinden sağa ilerle ve sondaki yüksek çıkıntıya ulaş. Orada ikiniz birbirinizin etrafında dönmeye başlarsınız.',r:[
@@ -873,8 +913,8 @@ renderTo('pC4',()=>{x.save();x.scale(S2,S2);CH2.drawBack(t+60);x.fillStyle='rgba
 for(const[id,k]of[['pR1','yangM'],['pR2','yangF'],['pR3','yin']])renderTo(id,(w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#24434c');g.addColorStop(1,'#0b1416');x.fillStyle=g;x.fillRect(0,0,w,h);x.fillStyle='rgba(211,235,227,.9)';E(x,w*.5,h*.3,92,92);
 x.fillStyle='#3c6a6d';x.fillRect(0,h*.62,w,h);if(k!='yin')halo2(w/2,h*.55,120,.03);x.fillStyle='#0b1416';x.fillRect(0,h*.9,w,h);hero(k,w/2,h*.9,2.6,t+(k=='yin'?1:0),false,k=='yangF'?-1:1);x.drawImage(grain,0,0,w,h)});
 promoBuilt=true}
-function showPromo(mode){mode=mode||'end';refreshSaveUI(mode);const sv=loadSave()||{};$('pSub').textContent=mode=='end'?(sv.stage=='ch8done'?"Oyunu bitirdin. Yin ile Yang bir oldu; zıtlar birbirini tamamladı.":sv.stage=='ch4done'?"Bölüm 4'ü bitirdin. Yin fener yemine kandı ve kapıdan kaçtı; kovalamaca ayna göllerinde sürecek.":sv.stage=='ch3done'?"Bölüm 3'ü bitirdin. Yin bambu kayalıklarını aştı; kovalamaca fener vadisinde sürecek.":"Bölüm 2'yi bitirdin. Yin tapınağın kapısından süzüldü; kovalamaca bambu kayalıklarında sürecek."):'Işık ile gölgenin kovalamacası. Yin ve Yang Çalıştayı \'27 için kısa, felsefi bir bulmaca-platform oyunu.';$('playNow').textContent=mode=='end'?'▶ Baştan oyna':'▶ Oyna';$('again').textContent=mode=='end'?'Baştan oyna':'Oyuna başla';$('pHint').style.display=mode=='end'?'none':'';if(!promoBuilt)buildPromo();else{promoBuilt=false;buildPromo()}const p=$('promo');p.style.display='block';p.scrollTop=0}
-document.querySelectorAll('#promo .go').forEach(el=>el.addEventListener('click',()=>{enterFS();audioInit();$('promo').style.display='none';const v=loadSave();if(v)pick=v.pick;if(!v&&el.dataset.go=='1'){setState('select');return}if(el.dataset.go=='1')startCh1();else if(el.dataset.go=='3')startCh3Level(0);else if(el.dataset.go=='4')startCh4Level(0);else if(+el.dataset.go>=5)startLevel(+el.dataset.go,0);else startCh2()}));
+function showPromo(mode){mode=mode||'end';refreshSaveUI(mode);const sv=loadSave()||{};$('pSub').textContent=mode=='end'?(sv.stage=='ch8done'?"Oyunu bitirdin. Yin ile Yang bir oldu; zıtlar birbirini tamamladı.":sv.stage=='ch4done'?"Bölüm 4'ü bitirdin. Yin fener yemine kandı ve kapıdan kaçtı; kovalamaca ayna göllerinde sürecek.":sv.stage=='ch3done'?"Bölüm 3'ü bitirdin. Yin bambu kayalıklarını aştı; kovalamaca fener vadisinde sürecek.":"Bölüm 2'yi bitirdin. Yin tapınağın kapısından süzüldü; kovalamaca bambu kayalıklarında sürecek."):'Işık ile gölgenin kovalamacası. Yin ve Yang Çalıştayı \'27 için kısa, felsefi bir bulmaca-platform oyunu.';$('playNow').textContent=mode=='end'?'▶ Baştan oyna':'▶ Oyna';$('again').textContent=mode=='end'?'Baştan oyna':'Oyuna başla';$('pHint').style.display=mode=='end'?'none':'';if(!promoBuilt)buildPromo();else{promoBuilt=false;buildPromo()}const p=$('promo');p.style.display='block';p.scrollTop=0;try{runCardUI()}catch(e){}}
+document.querySelectorAll('#promo .go').forEach(el=>el.addEventListener('click',()=>{enterFS();audioInit();$('promo').style.display='none';const v=loadSave();if(v)pick=v.pick;if(!v&&el.dataset.go=='1'){setState('select');return}runInvalidate();if(el.dataset.go=='1')startCh1();else if(el.dataset.go=='3')startCh3Level(0);else if(el.dataset.go=='4')startCh4Level(0);else if(+el.dataset.go>=5)startLevel(+el.dataset.go,0);else startCh2()}));
 $('contBtn').onclick=continueGame;$('wipe').onclick=e=>{e.preventDefault();try{localStorage.removeItem(SAVE_KEY)}catch(_){}refreshSaveUI('landing')};$('menuBtn').onclick=e=>{e.stopPropagation();toMenu()};
 function enterFS(){try{const el=document.documentElement;if(coarse&&!document.fullscreenElement&&el.requestFullscreen){el.requestFullscreen({navigationUI:'hide'}).then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(e){}}).catch(()=>{})}}catch(e){}}
 const goPlay=()=>{enterFS();audioInit();$('promo').style.display='none';setState('select');pluck(NOTES[4],.16,2.4)};$('again').onclick=goPlay;$('playNow').onclick=goPlay;
@@ -888,18 +928,18 @@ function toMenu(){if(state=='landing'||state=='end')return;keys.L=keys.R=keys.J=
 function setState(s){state=s;sT=0;dimT=0;shineT=0;document.body.classList.toggle('playing',s!='landing'&&s!='end');$('menuBtn').style.display=(s=='landing'||s=='end'||s=='title')?'none':'block';$('infoBtn').style.display=/^(ch1|ch1intro|ch2|ch2walk|reveal|ch3|ch4|chx)$/.test(s)?'block':'none';if(s!='landing'&&s!='end')setTimeout(()=>{const n=curChapter();if(n&&!infoShown[n]&&/^(ch1intro|ch2|ch3|ch4|chx)$/.test(state)){infoShown[n]=1;openInfo()}},60);else closeInfo();if(s!='end'&&s!='landing')$('promo').style.display='none';$('sel').style.display=s=='select'?'flex':'none';const play=s=='ch1'||s=='ch1intro'||s=='ch2walk'||s=='ch2'||s=='ch3'||s=='ch4'||s=='chx';$('kE').style.display=(s=='ch2'||s=='ch4'||s=='chx')?'flex':'none';$('pad').style.display=play&&coarse?'block':'none';$('help').style.display=play&&!coarse?'block':'none'}
 $('bm').onclick=()=>choose('yangM');$('bf').onclick=()=>choose('yangF');
 $('bm').onmouseenter=()=>hover='yangM';$('bf').onmouseenter=()=>hover='yangF';$('bm').onmouseleave=$('bf').onmouseleave=()=>hover=null;
-function choose(k){audioInit();pick=k;writeSave({pick:k,stage:'ch1',cp:0});pluck(NOTES[5],.16,2);pluck(NOTES[8],.1,2.5);startCh1()}
+function choose(k){audioInit();pick=k;runNew();writeSave({pick:k,stage:'ch1',cp:0});pluck(NOTES[5],.16,2);pluck(NOTES[8],.1,2.5);startCh1()}
 function startCh2(){writeSave({pick,stage:'ch2',done1:true});flash=1;droneOn();ch2={yx:330,ix:430,mv:false,face:1,vx:0,jy:0,jv:0,revealT:0,fled:false,inks:[],motes:[]};for(let i=0;i<60;i++)ch2.inks.push({x:380+(Math.random()-.5)*20,y:350,vx:(Math.random()-.5)*300,vy:-80-Math.random()*220,l:1,w:Math.random()<.5});setState('reveal')}
 function startCh1(){cp=0;yang.x=60;yang.y=370;yang.vx=yang.vy=0;yang.R=120;yin.x=330;yin.vis=1;yin.diss=0;camX=yang.x-380;camY=0;motes.length=drips.length=0;droneOn();setState('ch1intro');tStart=performance.now()/1000}
-function setDiff(d){if(!DIFFS[d])d='normal';DIFF=DIFFS[d];DIM=DIFF.dim;try{localStorage.setItem('taiji-diff',d)}catch(e){}document.querySelectorAll('#diffSel button').forEach(b=>b.classList.toggle('on',b.dataset.d==d));$('diffNote').textContent=DIFF.name+': '+DIFF.note}
+function setDiff(d){if(!DIFFS[d])d='normal';if(typeof RUN!=='undefined'&&RUN&&RUN.diff&&RUN.diff!=d&&RUN.ms>0&&!RUN.done)runInvalidate();DIFF=DIFFS[d];DIM=DIFF.dim;try{localStorage.setItem('taiji-diff',d)}catch(e){}document.querySelectorAll('#diffSel button').forEach(b=>b.classList.toggle('on',b.dataset.d==d));$('diffNote').textContent=DIFF.name+': '+DIFF.note}
 document.querySelectorAll('#diffSel button').forEach(b=>b.addEventListener('click',()=>{audioInit();setDiff(b.dataset.d);pluck(NOTES[3],.08,1)}));
 {let d='normal';try{d=localStorage.getItem('taiji-diff')||'normal'}catch(e){}setDiff(d)}
 setState('landing');showPromo('landing');
 
 let last=performance.now();
-function drawHintBox(dt){TOAST.t=Math.max(0,TOAST.t-dt);const play=/^(ch1|ch2|ch3|ch4|chx)$/.test(state);const useT=TOAST.t>0;if(!play&&!useT){HINT.a=0;return}const txt=useT?TOAST.s:HINT.s,a=useT?Math.min(1,TOAST.t):Math.min(1,HINT.a/.6);HINT.a=0;if(a<.03||!txt)return;
+function drawHintBox(dt){TOAST.t=Math.max(0,TOAST.t-dt);const play=/^(ch1|ch2|ch3|ch4|chx)$/.test(state);const useT=TOAST.t>0;if(!play&&!useT){HINT.a=0;return}const txt=useT?TOAST.s:HINT.s,a=useT?Math.min(1,TOAST.t):Math.min(1,HINT.a/.6)*(dimOn()?.12:1);HINT.a=0;if(a<.03||!txt)return;
 x.save();x.font='500 19px Georgia,serif';const w=x.measureText(txt).width+36,h=40,bx=CW/2-w/2,by=64;x.globalAlpha=a;x.fillStyle=useT?'rgba(120,30,24,.86)':'rgba(6,12,16,.82)';x.beginPath();x.roundRect?x.roundRect(bx,by,w,h,10):x.rect(bx,by,w,h);x.fill();x.strokeStyle='rgba(233,223,199,.3)';x.lineWidth=1;x.stroke();x.fillStyle='#f4ecd8';x.textAlign='center';x.textBaseline='middle';x.fillText(txt,CW/2,by+h/2+1);x.restore()}
-function frame(nowMs){const now=nowMs/1000;let dt=Math.min(1/30,(nowMs-last)/1000);last=nowMs;if(paused)dt=0;sT+=dt;const t=now;
+function frame(nowMs){const now=nowMs/1000;let dt=Math.min(1/30,(nowMs-last)/1000);last=nowMs;if(paused)dt=0;sT+=dt;const t=now;runTick(dt);
 x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,CW,CH);
 if(jumpPressed>0)jumpPressed-=dt;if(dimT>0){dimT=Math.max(0,dimT-dt);shineT=0}if(shineT>0)shineT=Math.max(0,shineT-dt);if(keys.D)shineT=0;$('kDf').style.height=(dimT>0?100:0)+'%';$('kSf').style.height=(shineT>0?100:0)+'%';
 
@@ -991,6 +1031,54 @@ drawHintBox(dt);
 requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 window.__taiji={setDiff,get DIFF(){return DIFF},startLevel,CHS,startCh4Level,R44,PL4,lantObj:lant,startCh3Level,R33,PL3,P,Y2,R4,lant,PL2,startCh2Level,get state(){return state},yang,yin,PL,setState,keys,startCh1,startCh2,choose};
+
+/* ================= KOŞU SÜRESİ · LİDERLİK TABLOSU · YORUMLAR ================= */
+var RUN_KEY='taiji-run-v1';var RUN=null;try{RUN=JSON.parse(localStorage.getItem(RUN_KEY))}catch(e){}
+let runSaveT=0;
+function diffKey(){return Object.keys(DIFFS).find(k=>DIFFS[k]===DIFF)||'normal'}
+function runStore(){try{localStorage.setItem(RUN_KEY,JSON.stringify(RUN))}catch(e){}}
+function runNew(){RUN={ms:0,deaths:0,valid:true,diff:diffKey(),done:false,sent:false};runStore()}
+function runInvalidate(){if(RUN&&!RUN.done){RUN.valid=false;runStore()}}
+function runDeath(){if(RUN&&!RUN.done){RUN.deaths++;runStore()}}
+function runTick(dt){if(!RUN||RUN.done||dt<=0)return;if(!/^(ch1|ch1intro|spiral|comet|reveal|ch2walk|ch2|ch2end|ch3|ch3end|ch4|ch4end|chx|chxend)$/.test(state))return;if(document.hidden)return;RUN.ms+=dt*1000;runSaveT+=dt;if(runSaveT>2){runSaveT=0;runStore()}}
+function runFinish(){if(!RUN||RUN.done)return;RUN.done=true;RUN.ms=Math.round(RUN.ms);runStore();if(RUN.valid)setTimeout(()=>{runCardUI();if(ON.user)runSubmit()},300)}
+function fmtMs(ms){ms=Math.round(ms);const h=Math.floor(ms/3600000),m=Math.floor(ms/60000)%60,s=Math.floor(ms/1000)%60,cs=Math.floor(ms/10)%100;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(s).padStart(2,'0')+'.'+String(cs).padStart(2,'0')}
+const DNAME={easy:'Basit',normal:'Normal',hard:'Zor'};
+function esc(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function runCardUI(){const el=$('runCard');if(!el)return;if(!RUN||!RUN.done||!RUN.valid){el.style.display='none';return}
+ el.style.display='block';el.innerHTML=`<small>Oyunu bitirdin · ${DNAME[RUN.diff]||''} mod · ${RUN.deaths} düşüş</small><div class="big">${fmtMs(RUN.ms)}</div>`+
+ (RUN.sent?`<small>Süren liderlik tablosuna gönderildi ✓</small>`:ON.ready?(ON.user?`<button id="runSend">Tabloya gönder</button>`:`<small>Süreni tabloya göndermek için Google ile giriş yap</small><button id="runLogin">Giriş yap ve gönder</button>`):`<small>Süreni tabloya göndermek için oyunu yvycal.online/oyun adresinden oyna.</small>`);
+ const b1=$('runSend'),b2=$('runLogin');if(b1)b1.onclick=runSubmit;if(b2)b2.onclick=()=>onLogin()}
+const ON={ready:false,user:null,F:null,diff:'normal',stars:0,rows:[]};
+function shortName(u){const n=(u.displayName||(u.email||'').split('@')[0]||'Oyuncu').trim().split(/\s+/);return(n.length>1?n[0]+' '+n[n.length-1][0].toLocaleUpperCase('tr')+'.':n[0]).slice(0,40)}
+const GSVG='<svg viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 7l7.4 5.7c4.3-4 6.9-9.9 6.9-17.2z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.6 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.1-13.5-9.7l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>';
+function authUI(){const a=$('authBar');if(!a)return;const u=ON.user;
+ a.innerHTML=u?`${u.photoURL?`<img src="${esc(u.photoURL)}" alt="" referrerpolicy="no-referrer">`:''}<span>Merhaba, <b>${esc(shortName(u))}</b></span><button class="out" id="onOut">Çıkış</button>`:`<button class="gbtn" id="onIn">${GSVG}Google ile giriş yap</button><span style="opacity:.6">Tabloya girmek ve yorum yazmak için</span>`;
+ const i=$('onIn'),o=$('onOut');if(i)i.onclick=()=>onLogin();if(o)o.onclick=()=>ON.F.au.signOut(ON.F.auth);
+ $('cmSend').disabled=!u;$('cmText').placeholder=u?'Oyun hakkında ne düşünüyorsun? Takıldığın yer, en sevdiğin bölüm…':'Yorum yazmak için önce Google ile giriş yap';$('cmText').disabled=!u;runCardUI()}
+function onLogin(){if(!ON.F)return;const gp=new ON.F.au.GoogleAuthProvider();gp.setCustomParameters({prompt:'select_account'});ON.F.au.signInWithPopup(ON.F.auth,gp).catch(e=>{if(e&&/popup-blocked|operation-not-supported/.test(e.code||''))return ON.F.au.signInWithRedirect(ON.F.auth,gp);if(e&&e.code!='auth/popup-closed-by-user'&&e.code!='auth/cancelled-popup-request')toast('Giriş yapılamadı')})}
+async function runSubmit(){if(!ON.user||!RUN||!RUN.done||!RUN.valid||RUN.sent)return;const F=ON.F,fs=F.fs,u=ON.user,id=u.uid+'_'+RUN.diff;
+ try{const ref=fs.doc(F.db,'taijiRuns',id);const old=await fs.getDoc(ref).catch(()=>null);
+  if(old&&old.exists()&&old.data().ms<=RUN.ms){RUN.sent=true;runStore();toast('Önceki süren daha iyi: '+fmtMs(old.data().ms));runCardUI();return}
+  await fs.setDoc(ref,{uid:u.uid,name:shortName(u),diff:RUN.diff,ms:Math.round(RUN.ms),deaths:RUN.deaths|0,at:fs.serverTimestamp()});
+  RUN.sent=true;runStore();toast('Süren tabloya eklendi!');ON.diff=RUN.diff;lbTabsUI();loadLB();runCardUI()}catch(e){toast('Gönderilemedi, sonra tekrar dene')}}
+function lbTabsUI(){document.querySelectorAll('#lbTabs button').forEach(b=>b.classList.toggle('on',b.dataset.d==ON.diff))}
+async function loadLB(){const L=$('lbList');if(!ON.F){return}try{const fs=ON.F.fs;const q=fs.query(fs.collection(ON.F.db,'taijiRuns'),fs.orderBy('ms'),fs.limit(300));const sn=await fs.getDocs(q);ON.rows=sn.docs.map(d=>d.data());renderLB()}catch(e){L.innerHTML='<li class="empty">Tablo şu an yüklenemedi.</li>'}}
+function renderLB(){const L=$('lbList');const rows=ON.rows.filter(r=>r.diff==ON.diff);if(!rows.length){L.innerHTML='<li class="empty">Henüz kimse bitirmedi. İlk sen ol!</li>';return}
+ const me=ON.user&&ON.user.uid;let html=rows.slice(0,20).map((r,i)=>`<li class="${i<3?'top'+(i+1):''} ${r.uid==me?'me':''}"><span class="r">${i<3?['🥇','🥈','🥉'][i]:i+1}</span><span>${esc(r.name)}</span><span class="d">${r.deaths|0} düşüş</span><span class="t">${fmtMs(r.ms)}</span></li>`).join('');
+ const mi=rows.findIndex(r=>r.uid==me);if(mi>=20){const r=rows[mi];html+=`<li class="me"><span class="r">${mi+1}</span><span>${esc(r.name)} (sen)</span><span class="d">${r.deaths|0} düşüş</span><span class="t">${fmtMs(r.ms)}</span></li>`}L.innerHTML=html}
+async function loadCM(){const L=$('cmList');if(!ON.F)return;try{const fs=ON.F.fs;const sn=await fs.getDocs(fs.query(fs.collection(ON.F.db,'taijiComments'),fs.orderBy('at','desc'),fs.limit(40)));const me=ON.user&&ON.user.uid;
+ L.innerHTML=sn.empty?'<li class="empty">İlk yorumu sen yaz.</li>':sn.docs.map(d=>{const c=d.data();const when=c.at&&c.at.toDate?c.at.toDate().toLocaleDateString('tr-TR',{day:'numeric',month:'short'}):'';return`<li><div class="h"><b>${esc(c.name)} ${c.stars?`<span class="st">${'★'.repeat(c.stars)}</span>`:''}</b><span>${when}${c.uid==me?`<button class="x" data-id="${d.id}">sil</button>`:''}</span></div>${esc(c.text)}</li>`}).join('');
+ L.querySelectorAll('.x').forEach(b=>b.onclick=async()=>{try{await fs.deleteDoc(fs.doc(ON.F.db,'taijiComments',b.dataset.id));loadCM()}catch(e){toast('Silinemedi')}})}catch(e){L.innerHTML='<li class="empty">Yorumlar şu an yüklenemedi.</li>'}}
+function onlineInit(){if(!window.YYfb||!window.YYfbReady){$('online').style.display='none';$('offline').style.display='';return}
+ document.querySelectorAll('#lbTabs button').forEach(b=>b.onclick=()=>{ON.diff=b.dataset.d;lbTabsUI();renderLB()});
+ document.querySelectorAll('#cmStars button').forEach(b=>b.onclick=()=>{ON.stars=ON.stars==+b.dataset.s?0:+b.dataset.s;document.querySelectorAll('#cmStars button').forEach(c=>c.classList.toggle('on',+c.dataset.s<=ON.stars))});
+ $('cmText').oninput=()=>{$('cmCount').textContent=$('cmText').value.length+'/500'};
+ $('cmForm').onsubmit=async e=>{e.preventDefault();if(!ON.user){onLogin();return}const tx=$('cmText').value.trim();if(tx.length<2){toast('Yorum çok kısa');return}$('cmSend').disabled=true;
+  try{const fs=ON.F.fs;await fs.addDoc(fs.collection(ON.F.db,'taijiComments'),{uid:ON.user.uid,name:shortName(ON.user),text:tx.slice(0,500),stars:ON.stars|0,at:fs.serverTimestamp()});$('cmText').value='';$('cmCount').textContent='0/500';ON.stars=0;document.querySelectorAll('#cmStars button').forEach(c=>c.classList.remove('on'));toast('Yorumun eklendi, teşekkürler!');loadCM()}catch(err){toast('Yorum gönderilemedi')}$('cmSend').disabled=!ON.user};
+ ON.diff=diffKey();lbTabsUI();
+ window.YYfb().then(F=>{ON.F=F;ON.ready=true;F.au.getRedirectResult(F.auth).catch(()=>{});F.au.onAuthStateChanged(F.auth,u=>{ON.user=u;authUI();renderLB();loadCM();if(u&&RUN&&RUN.done&&RUN.valid&&!RUN.sent)runSubmit()});loadLB();loadCM()}).catch(()=>{$('online').style.display='none';$('offline').style.display=''})}
+onlineInit();runCardUI();
 </script>
 </body>
 </html>

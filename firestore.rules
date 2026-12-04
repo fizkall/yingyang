@@ -309,6 +309,38 @@ service cloud.firestore {
       allow read: if isSuper();
     }
 
+    // ---------- Taiji oyunu: liderlik tablosu ----------
+    // Belge kimliği: {uid}_{zorluk}. Her oyuncunun her zorlukta tek (en iyi) kaydı olur.
+    match /taijiRuns/{id} {
+      function okRun(d) {
+        return d.uid == request.auth.uid && d.diff in ['easy', 'normal', 'hard']
+          && d.ms is int && d.ms >= 240000 && d.ms <= 86400000
+          && d.deaths is int && d.deaths >= 0 && d.deaths <= 100000
+          && d.name is string && d.name.size() >= 1 && d.name.size() <= 40
+          && d.at == request.time;
+      }
+      allow read: if true;
+      allow create: if signedIn() && !banned() && id == request.auth.uid + '_' + request.resource.data.diff
+        && onlyKeys(['uid', 'name', 'diff', 'ms', 'deaths', 'at']) && okRun(request.resource.data);
+      allow update: if signedIn() && !banned() && id == request.auth.uid + '_' + request.resource.data.diff
+        && onlyKeys(['uid', 'name', 'diff', 'ms', 'deaths', 'at']) && okRun(request.resource.data)
+        && request.resource.data.ms < resource.data.ms;
+      allow delete: if isGK();
+    }
+
+    // ---------- Taiji oyunu: yorumlar ----------
+    match /taijiComments/{id} {
+      allow read: if true;
+      allow create: if signedIn() && !banned()
+        && onlyKeys(['uid', 'name', 'text', 'stars', 'at'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.name is string && request.resource.data.name.size() >= 1 && request.resource.data.name.size() <= 40
+        && request.resource.data.text is string && request.resource.data.text.size() >= 2 && request.resource.data.text.size() <= 500
+        && request.resource.data.stars is int && request.resource.data.stars >= 0 && request.resource.data.stars <= 5
+        && request.resource.data.at == request.time;
+      allow delete: if (signedIn() && resource.data.uid == request.auth.uid) || isGK();
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }
