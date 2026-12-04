@@ -44,7 +44,7 @@ window.YY = {
 
   /* ---- İletişim (site altbilgisi, iletişim bölümü, gizlilik metni) ---- */
   contact: {
-    email: "yycal27@gmail.com",
+    email: "info@yvycal.online",
     instagram: "yvycal",
     organizer: "Yin ve Yang Çalıştayı Düzenleme Kurulu", // KVKK veri sorumlusu adı
 
