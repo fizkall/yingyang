@@ -166,7 +166,7 @@
     var th = document.querySelector("#teoloji h3");
     if (th) th.addEventListener("dblclick", function () {
       var alt = th.getAttribute("data-alt") === "1";
-      th.textContent = alt ? "Teoloji ve Felsefe" : "Boklu Teoloji";
+      th.textContent = alt ? "Teoloji ve Felsefe" : "Boklu Teoloji Felsefe Aşk ❤️";
       th.setAttribute("data-alt", alt ? "0" : "1");
       try { window.getSelection().removeAllRanges(); } catch (e) {}
     });
