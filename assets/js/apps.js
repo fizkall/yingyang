@@ -19,6 +19,8 @@
   var root;
 
   // Departman kaptanı / yetkilisi yalnızca kendi departmanının başvurularını görür
+  function rejSent(it) { try { return !!(JSON.parse(localStorage.getItem("yy-rejmail") || "{}")[it.id]); } catch (e) { return false; } }
+  function rejMark(it) { try { var o = JSON.parse(localStorage.getItem("yy-rejmail") || "{}"); o[it.id] = Date.now(); localStorage.setItem("yy-rejmail", JSON.stringify(o)); } catch (e) {} }
   function itemDept(i) { return i.dept || (i.type === "delege" ? "Delegasyon" : i.type === "ekip" ? "" : "Akademi"); }
   // Akademi başkanı/yetkilisi Delegasyon başvurularını da görür
   function seeDepts() { return !ctx.dept ? null : ctx.dept === "Akademi" ? ["Akademi", "Delegasyon"] : [ctx.dept]; }
@@ -189,6 +191,7 @@
       '<div class="a-eval"><b>Değerlendirme</b><div class="a-seg" role="group" aria-label="Durum">' + STATUSES.map(function (s) { return '<button type="button" data-s="' + esc(s) + '" class="' + (s === it.status ? "on " : "") + ST_CLASS[s] + '">' + esc(s) + '</button>'; }).join("") + '</div>' +
       (ctx.isSuper ? '<div class="a-enes-row"><button type="button" class="btn sm ' + (it.enes ? 'ghost' : '') + ' a-enes-btn">' + (it.enes ? 'Enes onayını kaldır' : '✔ Enes onaylı üye yap') + '</button><span class="muted">Bu butonu yalnızca sen görürsün; rozet herkese görünür.</span></div>' : '') +
       (!demo && it.id ? '<div class="a-omx" hidden><b>OrtamMix</b> <span class="a-omx-st muted">—</span> <button type="button" class="btn sm ghost a-omx-check">Durumu getir</button> <button type="button" class="btn sm ghost a-omx-send" hidden>OrtamMix\'e gönder</button></div>' : '') +
+      (!demo && it.id && it.email ? '<div class="a-rej-again"' + (it.status === "Ret" ? '' : ' hidden') + '><span>✉ Ret bilgilendirme maili</span><button type="button" class="btn sm ghost a-rej-mailbtn">' + (rejSent(it) ? 'Tekrar gönder' : 'Adaya gönder') + '</button><span class="a-rej-msg2 muted" role="status">' + (rejSent(it) ? 'Bu cihazdan gönderildi' : '') + '</span></div>' : '') +
       '<div class="a-reject" hidden><b>Başvuru reddedilsin mi?</b>' +
       (!demo && it.id && it.email ? '<label class="a-rej-mail"><input type="checkbox" class="a-rej-send" checked> Adaya kibar bir bilgilendirme maili gönder <span class="muted">(' + esc(it.email) + ')</span></label>' : '') +
       '<div class="a-acc-row"><button type="button" class="btn sm a-rej-ok">Reddet</button><button type="button" class="btn sm ghost a-rej-x">Vazgeç</button><span class="a-rej-msg muted" role="status"></span></div></div>' +
@@ -269,17 +272,29 @@
         var bd = $(".a-enes", card); if (it.enes && !bd) $(".a-st", card).insertAdjacentHTML("afterbegin", '<span class="a-enes" title="Enes onaylı üye">✔ Enes onaylı</span>'); else if (!it.enes && bd) bd.remove();
       });
     };
-    var acc = $(".a-accept", card), rej = $(".a-reject", card);
+    var acc = $(".a-accept", card), rej = $(".a-reject", card), again = $(".a-rej-again", card);
+    var mailReject = function () {
+      return F.auth.currentUser.getIdToken().then(function (t) {
+        return fetch("/api/mail", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + t }, body: JSON.stringify({ action: "reject", appId: it.id }) });
+      }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { if (!r.ok) throw d; rejMark(it); return d; }); });
+    };
+    var REJ_ERR = { NOT_REJECTED: "önce durumu Ret yap", NO_EMAIL: "adayın e-postası yok", FORBIDDEN: "yetkin yok", MAIL_LOGIN_FAILED: "mail şifresi hatalı" };
+    if (again) $(".a-rej-mailbtn", again).onclick = function () {
+      var b = this, m = $(".a-rej-msg2", again);
+      if (!window.confirm((rejSent(it) ? "Bu adaya daha önce ret maili gönderilmiş görünüyor. Yine de " : "") + it.email + " adresine ret bilgilendirme maili gönderilsin mi?")) return;
+      b.disabled = true; m.textContent = "Gönderiliyor…";
+      mailReject().then(function (d) { b.disabled = false; b.textContent = "Tekrar gönder"; m.textContent = "✓ Gönderildi: " + d.to; },
+        function (e) { b.disabled = false; var c = (e && e.code) || "bağlantı"; m.textContent = "Gönderilemedi (" + (REJ_ERR[c] || c) + ")"; });
+    };
     $(".a-rej-x", card).onclick = function () { rej.hidden = true; };
     $(".a-rej-ok", card).onclick = function () {
       var cb = $(".a-rej-send", card), send = cb && cb.checked, msg = $(".a-rej-msg", card), btn = this;
       btn.disabled = true;
       save(it, card, { status: "Ret" }, function () {
+        if (again) again.hidden = false;
         if (!send) { rej.hidden = true; btn.disabled = false; return; }
         msg.textContent = "Mail gönderiliyor…";
-        F.auth.currentUser.getIdToken().then(function (t) {
-          return fetch("/api/mail", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + t }, body: JSON.stringify({ action: "reject", appId: it.id }) });
-        }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { if (!r.ok) throw d; return d; }); })
+        mailReject()
           .then(function (d) { msg.textContent = "✉ Ret maili gönderildi: " + d.to; setTimeout(function () { rej.hidden = true; btn.disabled = false; }, 2500); },
             function (e) { btn.disabled = false; msg.textContent = "Başvuru reddedildi ama mail gönderilemedi (" + ((e && e.code) || "bağlantı") + ")."; });
       });
@@ -288,7 +303,7 @@
       var s = b.getAttribute("data-s");
       if (s === "Kabul" && it.status !== "Kabul") { rej.hidden = true; acc.hidden = false; $(".a-acc-note", card).focus(); return; }
       if (s === "Ret" && it.status !== "Ret") { acc.hidden = true; rej.hidden = false; return; }
-      acc.hidden = true; rej.hidden = true; save(it, card, { status: s });
+      acc.hidden = true; rej.hidden = true; save(it, card, { status: s }, function () { if (again) again.hidden = s !== "Ret"; });
     }; });
     $(".a-acc-x", card).onclick = function () { acc.hidden = true; $(".a-acc-err", card).textContent = ""; };
     $(".a-acc-ok", card).onclick = function () {

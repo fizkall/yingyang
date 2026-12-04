@@ -1187,3 +1187,6 @@ main>.section.dark+.section.dark::after{content:"";position:absolute;top:-11px;l
 .eg-page .eg-toc{top:var(--header-h,64px);background:linear-gradient(#000 75%,rgba(0,0,0,0))}
 .eg-page .p-h h1{font-family:var(--serif);font-weight:600;font-size:clamp(2.2rem,6vw,3.2rem);margin:0 0 .2em}
 .eg-page .eg-sec{scroll-margin-top:140px}
+.a-rej-again{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:12px 0 4px;padding:10px 12px;border-radius:12px;border:1px solid rgba(255,90,82,.28);background:rgba(255,90,82,.06);font-size:.9rem}
+.a-rej-again[hidden]{display:none}
+.a-rej-again>span:first-child{font-weight:600}
