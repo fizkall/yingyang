@@ -939,7 +939,7 @@ setState('landing');showPromo('landing');
 let last=performance.now();
 function drawHintBox(dt){TOAST.t=Math.max(0,TOAST.t-dt);const play=/^(ch1|ch2|ch3|ch4|chx)$/.test(state);const useT=TOAST.t>0;if(!play&&!useT){HINT.a=0;return}const txt=useT?TOAST.s:HINT.s,a=useT?Math.min(1,TOAST.t):Math.min(1,HINT.a/.6)*(dimOn()?.12:1);HINT.a=0;if(a<.03||!txt)return;
 x.save();x.font='500 19px Georgia,serif';const w=x.measureText(txt).width+36,h=40,bx=CW/2-w/2,by=64;x.globalAlpha=a;x.fillStyle=useT?'rgba(120,30,24,.86)':'rgba(6,12,16,.82)';x.beginPath();x.roundRect?x.roundRect(bx,by,w,h,10):x.rect(bx,by,w,h);x.fill();x.strokeStyle='rgba(233,223,199,.3)';x.lineWidth=1;x.stroke();x.fillStyle='#f4ecd8';x.textAlign='center';x.textBaseline='middle';x.fillText(txt,CW/2,by+h/2+1);x.restore()}
-function frame(nowMs){const now=nowMs/1000;let dt=Math.min(1/30,(nowMs-last)/1000);last=nowMs;if(paused)dt=0;sT+=dt;const t=now;runTick(dt);if(typeof DIRT0!=='undefined'&&state!='city'){if(/^(ch2walk|ch2|reveal|ch2end)$/.test(state))DIRT0=Math.max(0,DIRT0-dt/240);else DIRT0=0;hero.dirt[pick]=DIRT0;hero.dirt.yin=DIRT0}
+function frame(nowMs){const now=nowMs/1000;let dt=Math.min(1/30,(nowMs-last)/1000);last=nowMs;if(paused)dt=0;sT+=dt;const t=now;runTick(dt);try{ambTick(dt)}catch(e){}if(typeof DIRT0!=='undefined'&&state!='city'){if(/^(ch2walk|ch2|reveal|ch2end)$/.test(state))DIRT0=Math.max(0,DIRT0-dt/240);else DIRT0=0;hero.dirt[pick]=DIRT0;hero.dirt.yin=DIRT0}
 x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,CW,CH);
 if(jumpPressed>0)jumpPressed-=dt;if(dimT>0){dimT=Math.max(0,dimT-dt);shineT=0}if(shineT>0)shineT=Math.max(0,shineT-dt);if(keys.D)shineT=0;$('kDf').style.height=(dimT>0?100:0)+'%';$('kSf').style.height=(shineT>0?100:0)+'%';
 
@@ -1171,6 +1171,67 @@ function frameCity(t,dt){const C=CIT;C.t+=dt;const u=C.t;
  const fo=clamp((u-7.9)/.6,0,1);if(fo>0){x.fillStyle=`rgba(0,0,0,${fo})`;x.fillRect(0,0,CW,CH)}
  if(u>8.5){hero.dirt={};startCh2();DIRT0=1;setState('ch2walk');flash=0}}
 var DIRT0=0;
+
+/* ================= ORTAM SESLERİ (gerçekçi, prosedürel) ================= */
+const AMB={on:false,scene:'',L:{},t:0,next:{},stepD:0,wasGr:true,fallV:0};
+function ambNoise(c,kind,sec){const n=c.sampleRate*sec,b=c.createBuffer(2,n,c.sampleRate);for(let ch=0;ch<2;ch++){const d=b.getChannelData(ch);let b0=0,b1=0,b2=0,last=0;for(let i=0;i<n;i++){const w=Math.random()*2-1;if(kind=='brown'){last=(last+.02*w)/1.02;d[i]=last*3.5}else{b0=.99765*b0+w*.099046;b1=.963*b1+w*.2965164;b2=.57*b2+w*1.0526913;d[i]=(b0+b1+b2+w*.1848)*.16}}}return b}
+function ambIR(c,sec,decay){const n=c.sampleRate*sec,b=c.createBuffer(2,n,c.sampleRate);for(let ch=0;ch<2;ch++){const d=b.getChannelData(ch);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,decay)}return b}
+function ambInit(){const c=AU.ctx;if(!c||AMB.on)return;AMB.on=true;
+ const out=c.createGain();out.gain.value=.9;out.connect(c.destination);AMB.out=out;AU.out=out;
+ const rv=c.createConvolver();rv.buffer=ambIR(c,2.8,2.6);const rvg=c.createGain();rvg.gain.value=.0;rv.connect(rvg);rvg.connect(out);AMB.rv=rv;AMB.rvg=rvg;
+ const pink=ambNoise(c,'pink',6),brown=ambNoise(c,'brown',6);AMB.pink=pink;
+ const loop=(buf)=>{const s=c.createBufferSource();s.buffer=buf;s.loop=true;s.start(c.currentTime+Math.random()*.1,Math.random()*5);return s};
+ const layer=(name,node)=>{const g=c.createGain();g.gain.value=0;node.connect(g);g.connect(out);AMB.L[name]=g;return g};
+ // rüzgâr: kahverengi gürültü, bant geçiren + yavaş ufuldama
+ {const s=loop(brown),bp=c.createBiquadFilter();bp.type='bandpass';bp.frequency.value=420;bp.Q.value=.6;s.connect(bp);const m=c.createGain();m.gain.value=1;bp.connect(m);layer('wind',m);AMB.windF=bp;AMB.windM=m}
+ // yaprak hışırtısı: pembe gürültü, tiz
+ {const s=loop(pink),hp=c.createBiquadFilter();hp.type='highpass';hp.frequency.value=2600;const m=c.createGain();m.gain.value=.6;s.connect(hp);hp.connect(m);layer('leaves',m);AMB.leafM=m}
+ // su: köpüklü akıntı / göl kıyısı
+ {const s=loop(pink),bp=c.createBiquadFilter();bp.type='bandpass';bp.frequency.value=1200;bp.Q.value=.9;const m=c.createGain();m.gain.value=.8;s.connect(bp);bp.connect(m);layer('water',m);AMB.waterF=bp;AMB.waterM=m}
+ // mağara uğultusu
+ {const s=loop(brown),lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=140;s.connect(lp);layer('rumble',lp)}
+ // şehir uğultusu (uzak kalabalık / gece)
+ {const s=loop(pink),bp=c.createBiquadFilter();bp.type='bandpass';bp.frequency.value=380;bp.Q.value=1.4;s.connect(bp);layer('murmur',bp)}
+ // böcek / tek seferlik sesler için ayrı yollar
+ for(const n of['crickets','events'])layer(n,c.createGain()).gain.value=0;AMB.L.crickets.gain.value=0;
+ AMB.evBus=c.createGain();AMB.evBus.gain.value=1;AMB.evBus.connect(out);AMB.evBus.connect(rv)}
+const SCENES={
+ cosmos:{wind:.05,leaves:0,water:0,rumble:.03,murmur:0,crickets:0,rv:.35,ev:[]},
+ city:{wind:.16,leaves:.04,water:0,rumble:.04,murmur:.10,crickets:.12,rv:.15,ev:['clack','chime','dog']},
+ forest:{wind:.2,leaves:.12,water:0,rumble:0,murmur:0,crickets:.5,rv:.12,ev:['owl','creak']},
+ bamboo:{wind:.34,leaves:.22,water:0,rumble:0,murmur:0,crickets:.15,rv:.1,ev:['creak','creak','knock']},
+ valley:{wind:.22,leaves:.08,water:.12,rumble:0,murmur:0,crickets:.45,rv:.14,ev:['chime','owl']},
+ lake:{wind:.12,leaves:.05,water:.3,rumble:0,murmur:0,crickets:.4,rv:.18,ev:['frog','frog','plop']},
+ cave:{wind:.05,leaves:0,water:.05,rumble:.22,murmur:0,crickets:0,rv:.6,ev:['drip','drip','drip']},
+ temple:{wind:.18,leaves:.05,water:0,rumble:.03,murmur:0,crickets:.2,rv:.35,ev:['bell','chime']},
+ court:{wind:.2,leaves:.08,water:0,rumble:0,murmur:0,crickets:.35,rv:.25,ev:['bell','owl','chime']},
+ quiet:{wind:.06,leaves:.02,water:0,rumble:0,murmur:0,crickets:.1,rv:.15,ev:[]}};
+function sceneNow(){if(/^(ch1|ch1intro|spiral|comet|title|select)$/.test(state))return state=='select'||state=='title'?'forest':'cosmos';if(state=='city')return'city';if(/^(reveal|ch2walk|ch2|ch2end)$/.test(state))return'forest';if(/^ch3/.test(state))return'bamboo';if(/^ch4/.test(state))return'valley';
+ if(/^chx/.test(state)){const n=typeof curCh=='number'?curCh:5;return n==5?'lake':n==6?'cave':n==7?'temple':'court'}return'quiet'}
+function ev(name){const c=AU.ctx,o=AMB.evBus;if(!c)return;const t=c.currentTime;const pan=c.createStereoPanner?c.createStereoPanner():null;const dst=pan||o;if(pan){pan.pan.value=Math.random()*1.6-.8;pan.connect(o)}
+ const env=(g,a,peak,dec)=>{g.gain.setValueAtTime(0,t+a);g.gain.linearRampToValueAtTime(peak,t+a+.008);g.gain.exponentialRampToValueAtTime(.0004,t+a+dec)};
+ if(name=='drip'){const os=c.createOscillator(),g=c.createGain();const f=1100+Math.random()*1400;os.type='sine';os.frequency.setValueAtTime(f,t);os.frequency.exponentialRampToValueAtTime(f*.45,t+.09);env(g,0,.12,.25);os.connect(g);g.connect(dst);os.start(t);os.stop(t+.3)}
+ else if(name=='owl'){for(const[d,f]of[[0,410],[.55,380],[.8,372]]){const os=c.createOscillator(),g=c.createGain(),lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=900;os.type='sine';os.frequency.setValueAtTime(f*1.04,t+d);os.frequency.linearRampToValueAtTime(f,t+d+.25);g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(.05,t+d+.06);g.gain.linearRampToValueAtTime(0,t+d+(d?0.35:0.45));os.connect(lp);lp.connect(g);g.connect(dst);os.start(t+d);os.stop(t+d+.5)}}
+ else if(name=='frog'){const n=2+Math.random()*3|0;for(let i=0;i<n;i++){const d=i*.16,os=c.createOscillator(),am=c.createOscillator(),ag=c.createGain(),g=c.createGain();os.type='sawtooth';os.frequency.value=150+Math.random()*40;am.frequency.value=38;ag.gain.value=.5;am.connect(ag);ag.connect(g.gain);const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=700;env(g,d,.05,.13);os.connect(lp);lp.connect(g);g.connect(dst);os.start(t+d);am.start(t+d);os.stop(t+d+.16);am.stop(t+d+.16)}}
+ else if(name=='plop'){const os=c.createOscillator(),g=c.createGain();os.type='sine';os.frequency.setValueAtTime(320,t);os.frequency.exponentialRampToValueAtTime(900,t+.06);env(g,0,.06,.12);os.connect(g);g.connect(dst);os.start(t);os.stop(t+.15)}
+ else if(name=='bell'||name=='chime'){const base=name=='bell'?(110+Math.random()*30):(1200+Math.random()*900);const parts=name=='bell'?[[1,1],[2.76,.5],[5.4,.25],[8.93,.12]]:[[1,1],[2.4,.3],[4.1,.15]];const n=name=='chime'?3:1;for(let k=0;k<n;k++){const d=k*(.12+Math.random()*.25);for(const[m,w]of parts){const os=c.createOscillator(),g=c.createGain();os.type='sine';os.frequency.value=base*m*(1+k*.13);env(g,d,(name=='bell'?.08:.025)*w,name=='bell'?6:1.8);os.connect(g);g.connect(dst);os.start(t+d);os.stop(t+d+(name=='bell'?6.2:2))}}}
+ else if(name=='creak'||name=='knock'||name=='clack'){const reps=name=='clack'?2:1;for(let k=0;k<reps;k++){const d=k*.32;const b=c.createBufferSource();b.buffer=AMB.pink;const bp=c.createBiquadFilter();bp.type='bandpass';bp.frequency.value=name=='creak'?(300+Math.random()*300):name=='knock'?700:1400;bp.Q.value=name=='creak'?8:12;const g=c.createGain();if(name=='creak'){g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(.18,t+d+.15);g.gain.linearRampToValueAtTime(0,t+d+.5+Math.random()*.4);bp.frequency.linearRampToValueAtTime(bp.frequency.value*1.3,t+d+.6)}else env(g,d,.5,.09);b.connect(bp);bp.connect(g);g.connect(dst);b.start(t+d,Math.random()*4);b.stop(t+d+1)}}
+ else if(name=='dog'){for(let k=0;k<2;k++){const d=k*.28,os=c.createOscillator(),g=c.createGain(),bp=c.createBiquadFilter();os.type='sawtooth';os.frequency.setValueAtTime(520,t+d);os.frequency.exponentialRampToValueAtTime(300,t+d+.12);bp.type='bandpass';bp.frequency.value=900;bp.Q.value=2;env(g,d,.025,.16);os.connect(bp);bp.connect(g);g.connect(dst);os.start(t+d);os.stop(t+d+.2)}}}
+function crickets(dur){const c=AU.ctx;if(!c)return;const t=c.currentTime;const g=AMB.L.crickets;for(let k=0;k<3;k++){const f=4200+k*380+Math.random()*120,st=t+Math.random()*dur;const reps=3+Math.random()*3|0;for(let r=0;r<reps;r++){const os=c.createOscillator(),gg=c.createGain();const pan=c.createStereoPanner?c.createStereoPanner():null;os.type='sine';os.frequency.value=f;const tt=st+r*.055;gg.gain.setValueAtTime(0,tt);gg.gain.linearRampToValueAtTime(.06,tt+.006);gg.gain.linearRampToValueAtTime(0,tt+.032);os.connect(gg);if(pan){pan.pan.value=(k-1)*.6;gg.connect(pan);pan.connect(g)}else gg.connect(g);os.start(tt);os.stop(tt+.05)}}}
+function stepSfx(kind,vol){const c=AU.ctx;if(!c||!AMB.on)return;const t=c.currentTime;const b=c.createBufferSource();b.buffer=AMB.pink;const f=c.createBiquadFilter();f.type=kind=='stone'?'bandpass':'lowpass';f.frequency.value=kind=='stone'?(1800+Math.random()*600):kind=='wood'?900:(1200+Math.random()*500);f.Q.value=kind=='stone'?1.4:.7;const g=c.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.006);g.gain.exponentialRampToValueAtTime(.0005,t+(kind=='grass'?.16:.09));b.connect(f);f.connect(g);g.connect(AMB.evBus);b.start(t,Math.random()*4);b.stop(t+.2)}
+function ambTick(dt){if(!AU.ctx)return;if(!AMB.on)ambInit();const c=AU.ctx,now=c.currentTime;AMB.t+=dt;
+ const sc=sceneNow();if(sc!=AMB.scene){AMB.scene=sc;const S=SCENES[sc];for(const k of['wind','leaves','water','rumble','murmur','crickets']){AMB.L[k].gain.setTargetAtTime(S[k]*(k=='crickets'?1:1),now,1.2)}AMB.rvg.gain.setTargetAtTime(S.rv,now,1)}
+ const S=SCENES[sc];
+ // rüzgâr ufuldaması ve yaprak hışırtısı
+ if(AMB.t>(AMB.next.gust||0)){AMB.next.gust=AMB.t+1.5+Math.random()*2.5;const k=.5+Math.random()*.9;AMB.windM.gain.setTargetAtTime(k,now,1.1);AMB.windF.frequency.setTargetAtTime(280+k*320,now,1.4);AMB.leafM.gain.setTargetAtTime(.25+k*.6,now,.8);if(AMB.waterM){AMB.waterM.gain.setTargetAtTime(.6+Math.random()*.5,now,.4);AMB.waterF.frequency.setTargetAtTime(900+Math.random()*900,now,.3)}}
+ if(S.crickets>0&&AMB.t>(AMB.next.cr||0)){AMB.next.cr=AMB.t+.7+Math.random()*.6;crickets(.7)}
+ if(S.ev.length&&AMB.t>(AMB.next.ev||0)){const gap=S.ev[0]=='drip'?1.2:S.ev[0]=='frog'?2.5:6;AMB.next.ev=AMB.t+gap+Math.random()*gap*1.5;ev(S.ev[Math.random()*S.ev.length|0])}
+ // adım ve iniş sesleri
+ let o=null;if(/^(ch2|ch3|ch4|chx)$/.test(state)&&typeof P!=='undefined')o=P;else if(state=='ch1'&&typeof yang!=='undefined')o=null;
+ if(o){const surf=sc=='forest'||sc=='bamboo'||sc=='valley'?'grass':sc=='city'?'wood':'stone';
+  if(o.gr&&Math.abs(o.vx)>20){AMB.stepD+=Math.abs(o.vx)*dt;if(AMB.stepD>34){AMB.stepD=0;stepSfx(surf,.14)}}
+  if(o.gr&&!AMB.wasGr&&AMB.fallV>260){stepSfx(surf,.32);setTimeout(()=>stepSfx(surf,.18),40)}
+  AMB.wasGr=o.gr;AMB.fallV=o.vy||0}}
 </script>
 </body>
 </html>
