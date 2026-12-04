@@ -61,9 +61,9 @@ def header(root="", active=""):
   <button class="nav-toggle" aria-expanded="false" aria-controls="site-nav">Menü</button>
   <nav class="nav" id="site-nav" aria-label="Ana menü">
     {a("index.html#tema", "Tema", "tema")}
+    <a href="{root}index.html#vizyon" data-track="nav_vizyon">Vizyon & Misyon</a>
     {a("komiteler.html", "Komiteler", "komiteler")}
     {a("agac.html", "Noel Ağacı", "agac")}
-    {a("ekip-basvuru.html", "Ekibe katıl", "akademi")}
     {a("ekip.html", "Ekip", "ekip")}
     {a("fotograflar.html", "Fotoğraflar", "foto")}
     <a href="{root}oyun/" data-track="nav_oyun">Oyun</a>
@@ -81,10 +81,10 @@ def footer(root=""):
       <p>Her karanlıkta bir nokta ışık, her ışıkta bir nokta karanlık.</p>
     </div>
     <nav aria-label="Keşfet"><h3>Keşfet</h3>
-      <a href="{root}index.html#tema">Tema</a><a href="{root}komiteler.html">Komiteler</a><a href="{root}ekip.html">Ekip & Takvim</a><a href="{root}fotograflar.html">Fotoğraflar</a><a href="{root}oyun/">Oyun</a><a href="{root}index.html#sss">SSS</a><a href="{root}index.html#iletisim">İletişim</a>
+      <a href="{root}index.html#tema">Tema</a><a href="{root}index.html#vizyon">Vizyon & Misyon</a><a href="{root}komiteler.html">Komiteler</a><a href="{root}ekip.html">Ekip & Takvim</a><a href="{root}fotograflar.html">Fotoğraflar</a><a href="{root}oyun/">Oyun</a><a href="{root}index.html#sss">SSS</a><a href="{root}index.html#iletisim">İletişim</a>
     </nav>
-    <nav aria-label="Başvurular"><h3>Başvurular</h3>
-      <a href="{root}ekip-basvuru.html">Ekip başvurusu</a><a href="{root}delege.html" data-app-link="delege">Delege</a><a href="{root}kimlik.html">Dijital kimliğim</a>
+    <nav aria-label="Hesap"><h3>Hesap</h3>
+      <a href="{root}kimlik.html">Dijital kimliğim</a><a href="{root}delege.html" data-app-link="delege">Delege başvurusu</a><a href="{root}agac.html">Noel Ağacı</a><a href="#" class="install-open">Uygulama olarak ekle</a>
     </nav>
     <nav aria-label="Yasal"><h3>Yasal</h3>
       <a href="{root}gizlilik.html">Gizlilik Politikası & KVKK</a><a href="{root}kosullar.html">Kullanım Koşulları</a><a href="{root}sorumluluk.html">Bumper Media Sorumluluk Sınırı</a><a href="#" onclick="YYresetCookies();return false;">Çerez Ayarları</a>
@@ -117,12 +117,13 @@ index_body = f"""<main id="main">
   <div>
     <div class="hero-art"><picture><source media="(max-width:700px)" srcset="assets/img/hero-swirl-sm.webp"><img src="assets/img/hero-swirl.webp" alt="Işık huzmesi altında siyah ve beyaz mürekkebin iç içe döndüğü yin-yang girdabı" width="1400" height="925" fetchpriority="high"></picture></div>
     <div class="status-pill"><i></i> Ekip başvuruları açık</div>
-    <p class="eyebrow">Ekip başvuruları · 2027</p>
+    <p class="eyebrow">Zıtlık · 2027</p>
     <h1 id="hero-title">Yin ve <span class="w">Yang<span class="script" aria-hidden="true">Yang</span></span> <em>Çalıştayı</em></h1>
     <p class="lead">Karşıtların birbirini tamamladığı yerde düşünmeye davetlisin. Çalıştayı birlikte kuracağımız ekibi arıyoruz: Akademi'den sahaya, kameradan sahne arkasına.</p>
     <div class="cta-row">
       <a class="btn" href="delege.html" data-track="hero_delege" data-app="delege" hidden>Delege ol <span class="arrow">→</span></a>
-      <a class="btn" href="ekip-basvuru.html" data-track="hero_ekip">Ekibe katıl <span class="arrow">→</span></a>
+      <a class="btn" href="#vizyon" data-track="hero_vizyon">Bizi tanı <span class="arrow">↓</span></a>
+      <a class="btn ghost" href="komiteler.html" data-track="hero_komite" data-show="committees">Komiteler</a>
     </div>
     <div class="countdown" id="countdown" aria-live="polite"></div>
   </div>
@@ -137,6 +138,27 @@ index_body = f"""<main id="main">
       <div class="duo"><div><b>Yin</b><span>sorgulayan, içe dönen, gölgeye bakan</span></div><div><b>Yang</b><span>savunan, harekete geçen, ışığa çıkan</span></div></div>
     </div>
     <div class="reveal"><img class="logo-disc" src="assets/img/logo-400-v2.webp" alt="Yin ve Yang Çalıştayı 2027 logosu: siyah mürekkep girdabının ortasında krem renkli YİNG yazısı ve üzerine kırmızı el yazısıyla Yang" width="400" height="400" loading="lazy"></div>
+  </div>
+</section>
+
+<section class="section dark vm" id="vizyon" aria-labelledby="vm-title">
+  <div class="wrap">
+    <p class="eyebrow reveal">Biz kimiz</p>
+    <h2 id="vm-title" class="reveal">Vizyon <span class="script">&amp;</span> Misyon</h2>
+    <div class="vm-grid">
+      <article class="vm-card reveal">
+        <p class="vm-k">Vizyonumuz</p>
+        <h3>Nereye <em>bakıyoruz?</em></h3>
+        <p>Zıtlıkların yalnızca birbirini dışlayan kavramlar olmadığını, aynı zamanda birbirlerini anlamlandıran unsurlar olduğunu ortaya koymak; farklı düşüncelerin, değerlerin ve bakış açılarının bir araya geldiği bir tartışma ortamı oluşturmak.</p>
+        <p>Katılımcıların alışılmış düşünce kalıplarının dışına çıkarak kendi doğrularını sorguladıkları, karşıt fikirleri anlamaya çalıştıkları ve farklılıkların içindeki ortak noktaları keşfettikleri bir düşünce alanı yaratmak.</p>
+      </article>
+      <article class="vm-card reveal">
+        <p class="vm-k">Misyonumuz</p>
+        <h3>Ne <em>yapıyoruz?</em></h3>
+        <p>Zıtlık kavramını farklı disiplinler ve bakış açıları üzerinden ele alarak katılımcıları sorgulamaya, tartışmaya ve eleştirel düşünmeye teşvik etmek. Farklı görüşlerin özgürce ifade edilebildiği, fikir ayrılıklarının bir çatışmadan ziyade düşünsel gelişimin parçası olarak görüldüğü bir ortam sağlamak.</p>
+        <p class="vm-aim">Amacımız, katılımcıların yalnızca karşıtlıkları tanımalarını değil, bu karşıtlıkların ardındaki nedenleri anlamalarını ve kendi düşüncelerini yeniden değerlendirmelerini sağlamaktır.</p>
+      </article>
+    </div>
   </div>
 </section>
 
@@ -198,7 +220,7 @@ index_body = f"""<main id="main">
   </div>
 </section>
 </main>
-<div class="mobile-cta hide"><a class="btn" href="ekip-basvuru.html" data-track="sticky_ekip">Ekibe katıl →</a></div>"""
+"""
 index_extra_js = ""
 page("index.html", f"{NAME} · Ekip Başvuruları Açıldı",
      "Yin ve Yang Çalıştayı 2027 ekip başvuruları açıldı: Akademi (moderatör, AKAS), Organizasyon, Saha & Güvenlik, PR, Press, Finans, İnsan Kaynakları ve IT departmanları.",

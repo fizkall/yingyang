@@ -264,6 +264,7 @@
   }
   /* Sayfanın en altında hep duran "Uygulama olarak ekle" çubuğu (yüklüyse ve panelde gösterilmez) */
   function installBar() {
+    return; // alttaki sabit "Uygulama olarak ekle" çubuğu kaldırıldı (menüde ve alt bilgide bağlantı var)
     if (standalone || $(".install-bar") || document.body.classList.contains("page-panel")) return;
     var t = document.createElement("div"); t.className = "install-bar"; t.setAttribute("role", "region"); t.setAttribute("aria-label", "Uygulama olarak ekle");
     t.innerHTML = '<img src="/assets/img/icon-192-v2.png" alt="" width="36" height="36"><div class="ib-t"><b>YVYÇAL\'27 uygulaması</b><span>Ana ekrana ekle, tek dokunuşla aç.</span></div><button class="btn sm install-open" type="button">Uygulama olarak ekle</button>';
@@ -300,6 +301,7 @@
   /* ---------- "Ekip başvurularımız açıldı" duyurusu: sayfa açılınca gelir, ~5,5 sn kalır ---------- */
   function announce() {
     if (document.body.classList.contains("page-panel") || document.body.classList.contains("page-form")) return;
+    if ($("#basvuru") || $('main a[href*="ekip-basvuru.html"]')) return; // sayfada zaten başvuru çağrısı varsa tekrar etme (menüdeki "Başvur" + en fazla 1)
     try { if (sessionStorage.getItem("yy-ann-ekip")) return; } catch (e) {}
     setTimeout(function () {
       var root = document.documentElement.getAttribute("data-root") || "";
