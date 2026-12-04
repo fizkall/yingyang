@@ -1105,3 +1105,25 @@ html.is-banned body>*:not(.ban-wall){visibility:hidden}
 @media (max-width:700px){.sec-nav-in{justify-content:flex-start;width:100%;border-radius:0;border-left:0;border-right:0}}
 .page-home main section[id]{scroll-margin-top:calc(var(--header-h,64px) + 56px)}
 html{scroll-behavior:smooth}@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* ---- Tasarım cilası v2: hero aralığı, bölüm ayraçları, ortam ışıkları, oyun rozetleri ---- */
+.hero h1{margin-bottom:.48em}
+main>.section.dark+.section.dark::before{content:"";position:absolute;top:0;left:50%;transform:translateX(-50%);width:min(620px,76%);height:1px;background:linear-gradient(90deg,transparent,rgba(243,230,200,.18) 30%,rgba(217,27,20,.35) 50%,rgba(243,230,200,.18) 70%,transparent);pointer-events:none}
+main>.section.dark+.section.dark::after{content:"";position:absolute;top:-11px;left:50%;width:22px;height:22px;margin-left:-11px;border-radius:50%;background:#000 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='46' fill='%23f3e6c8'/%3E%3Cpath d='M50 4a46 46 0 0 1 0 92a23 23 0 0 1 0-46a23 23 0 0 0 0-46z' fill='%23050505'/%3E%3Ccircle cx='50' cy='27' r='7' fill='%23f3e6c8'/%3E%3Ccircle cx='50' cy='73' r='7' fill='%23050505'/%3E%3Ccircle cx='50' cy='50' r='46' fill='none' stroke='%23f3e6c8' stroke-width='4'/%3E%3C/svg%3E") center/16px no-repeat;box-shadow:0 0 0 5px #000,0 0 22px rgba(217,27,20,.35);opacity:.9;pointer-events:none;z-index:1}
+#vizyon{background:radial-gradient(900px 420px at 92% 0%,rgba(217,27,20,.08),transparent 70%),radial-gradient(700px 380px at 0% 100%,rgba(243,230,200,.04),transparent 70%),#000}
+#basvuru{background:radial-gradient(800px 460px at 85% 60%,rgba(217,27,20,.10),transparent 70%),#000}
+#oyun{background:radial-gradient(760px 420px at 78% 45%,rgba(120,170,170,.07),transparent 70%),#000}
+#iletisim{background:radial-gradient(900px 460px at 80% 50%,rgba(243,230,200,.05),transparent 70%),#000}
+.game-feats{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 26px;padding:0}
+.game-feats li{font-size:.85rem;color:var(--cream);background:rgba(243,230,200,.05);border:1px solid rgba(243,230,200,.14);border-radius:999px;padding:6px 13px;letter-spacing:.02em}
+.game-feats b{color:#ff5a4f;font-weight:600;margin-right:3px}
+.game-shot{position:relative;display:block;border-radius:18px;overflow:hidden;box-shadow:0 30px 80px -30px rgba(120,170,170,.35),0 0 0 1px rgba(243,230,200,.08)}
+.game-shot img{transition:transform .8s cubic-bezier(.2,.8,.2,1)}
+.game-shot:hover img{transform:scale(1.035)}
+.game-shot::after{content:"▶  Oyna";position:absolute;left:18px;bottom:16px;font:600 .85rem/1 var(--sans,inherit);color:#0b0b0b;background:var(--cream);border-radius:999px;padding:9px 15px;box-shadow:0 8px 24px rgba(0,0,0,.45);transition:transform .3s}
+.game-shot:hover::after{transform:translateY(-3px)}
+.vm-card{transition:border-color .4s,transform .4s}
+.vm-card:hover{border-color:rgba(217,27,20,.35);transform:translateY(-3px)}
+.facts-in>div{transition:background .4s}
+.facts-in>div:hover{background:rgba(217,27,20,.05)}
+@media (prefers-reduced-motion:reduce){.game-shot img,.vm-card,.game-shot::after{transition:none}.vm-card:hover{transform:none}}

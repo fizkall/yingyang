@@ -10,6 +10,9 @@ FONTS = ('<link rel="preload" href="{root}assets/fonts/cormorant-garamond-latin-
          '<link rel="stylesheet" href="{root}assets/css/fonts.css">')
 
 def head(path, title, desc, root="", noindex=False, extra=""):
+    _st = pathlib.Path(path).stem
+    og = f"assets/img/og/{_st}.jpg?v=1" if (ROOT / "assets/img/og" / f"{_st}.jpg").exists() else "og-image.jpg?v=2"
+    og_alt = f"{title} — Yin ve Yang Çalıştayı 2027" if og.startswith("assets") else "Yin ve Yang Çalıştayı 2027 logosu: girdabın ortasında YİNG ve kırmızı Yang yazısı"
     url = SITE + "/" + (path if path != "index.html" else "")
     return f"""<!DOCTYPE html>
 <html lang="tr" data-root="{root}">
@@ -27,14 +30,14 @@ def head(path, title, desc, root="", noindex=False, extra=""):
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{desc}">
 <meta property="og:url" content="{url}">
-<meta property="og:image" content="{SITE}/og-image.jpg?v=2">
+<meta property="og:image" content="{SITE}/{og}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Yin ve Yang Çalıştayı 2027 logosu: girdabın ortasında YİNG ve kırmızı Yang yazısı">
+<meta property="og:image:alt" content="{og_alt}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{title}">
 <meta name="twitter:description" content="{desc}">
-<meta name="twitter:image" content="{SITE}/og-image.jpg?v=2">
+<meta name="twitter:image" content="{SITE}/{og}">
 <link rel="icon" href="{root}favicon.ico?v=2" sizes="48x48">
 <link rel="icon" type="image/png" sizes="32x32" href="{root}favicon-32-v2.png">
 <link rel="icon" type="image/png" sizes="16x16" href="{root}favicon-16-v2.png">
@@ -191,7 +194,8 @@ index_body = f"""<main id="main">
     <div class="reveal">
       <p class="eyebrow">Oyun · Taiji</p>
       <h2 id="oyun-title" class="recruit-title">Oyunumuzu <span class="script">oyna</span></h2>
-      <p class="intro">Işık ile gölgenin kovalamacası. Yang olarak Yin'in peşine düş; ışığınla kağıt köprüler kur, ışığını kısıp mürekkep basamaklarda yürü. İlk bölüm yaklaşık 4 dakika; tarayıcında, telefonda yatay oynanır.</p>
+      <p class="intro">Işık ile gölgenin kovalamacası. Yang olarak Yin'in peşine düş; ışığınla kağıt köprüler kur, ışığını kısıp mürekkep basamaklarda yürü. Tarayıcında oynanır, kurulum yok.</p>
+      <ul class="game-feats"><li><b>8</b> bölüm</li><li><b>19</b> başarım</li><li>Liderlik tablosu</li><li>Kumanda desteği</li><li>Fotoğraf modu</li></ul>
       <div class="recruit-cta"><a class="btn recruit-btn" href="oyun/" data-track="home_oyun">Taiji'yi oyna <span class="arrow">→</span></a></div>
     </div>
     <div class="reveal"><a class="game-shot" href="oyun/" data-track="home_oyun_img" aria-label="Taiji oyununu aç"><img src="assets/img/oyun-taiji.webp" alt="Taiji oyunundan bir sahne: dolunayın önünde, tapınak çatılarında beyaz giysili Yang ile siyah giysili Yin prensesi karşı karşıya" width="960" height="540" loading="lazy"></a></div>
