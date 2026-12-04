@@ -58,7 +58,7 @@ def make(name, eyebrow, title, script, sub, art=None):
     ft=pair('ibm-plex-sans-{s}-500-normal',21);draw_text(d,(80,560),'yvycal.online',ft,(243,230,200),spacing=2)
     draw_text(d,(80+width('yvycal.online',ft,2)+18,560),'·  YVYÇAL\'27',ft,(140,130,115),spacing=2)
     im.save(f'assets/img/og/{name}.jpg',quality=88,optimize=True,progressive=True)
-P=[('komiteler','Komiteler','Beş komite,','iki kriz','Kriminoloji, Psikoloji, Teoloji, Sanat ve Edebiyat; Odyssey ve Hannibal kriz simülasyonları.',None),
+P=[('komiteler','Komiteler','Beş komite,','iki kriz','Kriminoloji, Psikoloji, Teoloji ve Felsefe, Sanat ve Edebiyat, Tarih; Odyssey ve Hannibal kriz simülasyonları.',None),
 ('ekip-basvuru','Ekip başvuruları açık','Ekibe','katıl','Akademi, IT, PR, Press, Saha ve Güvenlik, Finans, İnsan Kaynakları. Departmanını seç, başvur.',None),
 ('delege','Delege başvurusu','Delege','başvurusu','Komiteni seç, zıtlıkların uyumunu birlikte tartışalım.',None),
 ('moderator','Akademi','Moderatör','başvurusu','Yin ve Yang Çalıştayı 2027 Akademi kadrosuna katıl.',None),

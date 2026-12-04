@@ -11,7 +11,7 @@ FONTS = ('<link rel="preload" href="{root}assets/fonts/cormorant-garamond-latin-
 
 def head(path, title, desc, root="", noindex=False, extra=""):
     _st = pathlib.Path(path).stem
-    og = f"assets/img/og/{_st}.jpg?v=1" if (ROOT / "assets/img/og" / f"{_st}.jpg").exists() else "og-image.jpg?v=2"
+    og = f"assets/img/og/{_st}.jpg?v=2" if (ROOT / "assets/img/og" / f"{_st}.jpg").exists() else "og-image.jpg?v=2"
     og_alt = f"{title} — Yin ve Yang Çalıştayı 2027" if og.startswith("assets") else "Yin ve Yang Çalıştayı 2027 logosu: girdabın ortasında YİNG ve kırmızı Yang yazısı"
     url = SITE + "/" + (path if path != "index.html" else "")
     return f"""<!DOCTYPE html>
@@ -276,7 +276,7 @@ form_page("akas.html", "akas", f"AKAS Başvurusu · {NAME}", "AKAS <em style='fo
 
 form_page("delege.html", "delege", f"Delege Başvurusu · {NAME}", "Delege <em style='font-weight:400'>Başvurusu</em>",
           "Komiteni seç, kendini kısaca anlat. Başvurun tamamlanınca 8 haneli Yin-Yang kodun ve dijital kimliğin hazır olur. Yaklaşık 10 dakika.",
-          "Yin ve Yang Çalıştayı 2027 delege başvuru formu: Kriminoloji, Psikoloji, Teoloji, Sanat ve Edebiyat, Tarih ve Odyssey, Hannibal kriz komiteleri.",
+          "Yin ve Yang Çalıştayı 2027 delege başvuru formu: Kriminoloji, Psikoloji, Teoloji ve Felsefe, Sanat ve Edebiyat, Tarih ve Odyssey, Hannibal kriz komiteleri.",
           eyebrow="Delege Başvurusu · 2027")
 
 form_page("ekip-basvuru.html", "ekip", f"Ekip Başvurusu · {NAME}", "Ekip <em style='font-weight:400'>Başvurusu</em>",
@@ -292,7 +292,7 @@ kom_body = """<main id="main">
   <div class="cta-row" style="justify-content:center"><a class="btn" href="ekip-basvuru.html">Ekip başvurusu <span class="arrow">→</span></a><a class="btn ghost" href="delege.html" data-app="delege" hidden>Delege başvurusu</a></div>
 </div></section>
 </main>"""
-page("komiteler.html", f"Komiteler · {NAME}", "Yin ve Yang Çalıştayı 2027 komiteleri: Kriminoloji, Psikoloji, Teoloji, Sanat ve Edebiyat, Tarih ve Odyssey, Hannibal kriz komiteleri.", kom_body, cls="page-home page-kom", active="komiteler")
+page("komiteler.html", f"Komiteler · {NAME}", "Yin ve Yang Çalıştayı 2027 komiteleri: Kriminoloji, Psikoloji, Teoloji ve Felsefe, Sanat ve Edebiyat, Tarih ve Odyssey, Hannibal kriz komiteleri.", kom_body, cls="page-home page-kom", active="komiteler")
 
 # ---------------- Noel Ağacı ----------------
 agac_body = """<main id="main" class="tree-page"><section class="section dark"><div class="wrap"><div id="tree-app" aria-live="polite"></div></div></section></main>"""

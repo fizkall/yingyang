@@ -220,7 +220,7 @@ window.YY = {
     },
     {
       id: "teoloji",
-      name: "Teoloji",
+      name: "Teoloji ve Felsefe",
       duality: ["İman", "Akıl"],
       desc: "İnanç ile aklın, vahiy ile sorgulamanın birbirini nasıl sınadığını ve tamamladığını tartışan komite.",
       case: {
