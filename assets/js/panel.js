@@ -63,7 +63,8 @@
     { id: "foto", label: "Fotoğraflar", ok: isMedia },
     { id: "agac", label: "Noel Ağacı", ok: isSup },
     { id: "veri", label: "Ziyaretçiler", ok: isGK },
-    { id: "mail", label: "Mail", ok: function () { return isGK() || ((isKaptan() || isYetkili()) && R().dept === "Organizasyon"); } },
+    { id: "mail", label: "Mail", ok: function () { return isGK() || ((isKaptan() || isYetkili()) && (R().dept === "Organizasyon" || R().dept === "Finans")); } },
+    { id: "egitim", label: "Eğitim", ok: function () { return true; } },
     { id: "yetki", label: "Yetkiler", ok: function () { return isGK() || isKaptan(); } },
     { id: "ayar", label: "Ayarlar", ok: isGK }
   ];
@@ -121,14 +122,15 @@
     veri: '<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/>',
     yetki: '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
     ayar: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+    egitim: '<path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/>',
     menu: '<path d="M3 12h18M3 6h18M3 18h18"/>'
   };
   var TINT = { ozet: "blue", basvuru: "red", kayitli: "teal", katilimci: "green", giris: "amber", ikram: "orange", telsiz: "purple", bildirim: "pink", odul: "amber",
-    ekip: "blue", foto: "pink", agac: "green", mail: "teal", veri: "purple", yetki: "red", ayar: "gray", menu: "gray" };
+    ekip: "blue", foto: "pink", agac: "green", mail: "teal", veri: "purple", yetki: "red", ayar: "gray", egitim: "green", menu: "gray" };
   var SUB = { ozet: "Genel durum ve sayılar", basvuru: "Gelen başvuruları değerlendir", kayitli: "Siteye kayıtlı hesaplar, ban", katilimci: "Kodlar, yoklama, materyal",
     giris: "Kod okut, içeridekiler", ikram: "Su ve yemek dağıtımı", telsiz: "Güvenlik ekibi mesajları", bildirim: "Sahadan olay ve talepler",
     odul: "Çekiliş ve ödül dağıtımı", ekip: "Görevler ve takvim", foto: "Etkinlik fotoğrafları", agac: "Ağaçlar ve gelen mesajlar",
-    mail: "info@yvycal.online kutusu", veri: "Kaç kişi girdi, nereden, hangi ilden", yetki: "Rol ve departman yetkileri", ayar: "Başvuru açma/kapama, sıfırlama" };
+    mail: "info@yvycal.online kutusu", veri: "Kaç kişi girdi, nereden, hangi ilden", yetki: "Rol ve departman yetkileri", ayar: "Başvuru açma/kapama, sıfırlama", egitim: "Panel ve saha kullanım rehberleri" };
   function ico(id, cls) { return '<span class="pv-ico t-' + (TINT[id] || "gray") + (cls ? " " + cls : "") + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + (ICO[id] || ICO.menu) + '</svg></span>'; }
   var TABS_OK = [];
   function navIds() {
@@ -615,13 +617,35 @@
       "Sevgiler,\nYin ve Yang Çalıştayı '27 Düzenleme Kurulu\n\n" +
       "Taiji, Bumper Media ve Yin ve Yang Çalıştayı iş birliğiyle yapılmıştır."
   });
+  MAIL_TPL.push({
+    id: "sponsor", name: "Sponsorluk teklifi (Finans)", attach: ["tanitim"],
+    subject: "Yin ve Yang Çalıştayı 2027 · Sponsorluk ve İş Birliği Teklifi",
+    text: "Sayın [Firma Adı] Yetkilisi,\n\n" +
+      "Yin ve Yang Çalıştayı Finans Ekibi olarak sizlere ulaşmaktayız. Yin ve Yang Çalıştayı 2027; yaklaşık 180 delege ve 70–80 kişilik organizasyon ekibiyle, gençlerin akademik, sosyal ve entelektüel gelişimini amaçlayan, zıtlıkların uyumu temasıyla düzenlenen bir çalıştaydır.\n\n" +
+      "Çalıştayımız kapsamında şunlar yer alacak:\n\n" +
+      "• Kriminoloji, Psikoloji, Teoloji ve Sanat ve Edebiyat komiteleri\n• Odyssey ve Hannibal kriz simülasyonları\n• Sosyal medya, web sitesi ve etkinlik alanında görünürlük imkânları\n\n" +
+      "Firmanızın vizyonunun çalıştayımızla örtüştüğünü düşünüyor, sizinle bir sponsorluk ve iş birliği imkânını konuşmak istiyoruz. Organizasyonumuza ilişkin ayrıntıları ekteki tanıtım dosyamızda bulabilirsiniz.\n\n" +
+      "Uygun görmeniz hâlinde sponsorluk seçeneklerimizi detaylıca aktarabileceğimiz kısa bir görüşme için dönüşünüzü rica ederiz.\n\n" +
+      "İlginiz için teşekkür ederiz.\n\nSaygılarımızla,\n\nYin ve Yang Çalıştayı Finans Ekibi\nyvycal.online · info@yvycal.online"
+  });
+  MAIL_TPL.push({
+    id: "fatura", name: "Tedarikçi fatura / ödeme bilgisi (Finans)", attach: [],
+    subject: "Yin ve Yang Çalıştayı · Fatura ve Ödeme Bilgisi Talebi",
+    text: "Merhaba,\n\n" +
+      "Yin ve Yang Çalıştayı Finans Ekibi olarak, [tarih] tarihli [hizmet / ürün] için fatura ve ödeme sürecini tamamlamak istiyoruz.\n\n" +
+      "Aşağıdaki bilgileri bu maile yanıt olarak iletebilir misiniz?\n\n" +
+      "• Fatura: [tutar] tutarındaki faturanın PDF hâli\n• Ödeme: ödemenin yapılacağı hesap bilgileri ve son ödeme tarihi\n• İletişim: süreçle ilgili irtibat kişisi ve telefonu\n\n" +
+      "Fatura bilgilerimiz:\n> [Unvan / ad soyad]\n> [Vergi dairesi ve numarası]\n> [Adres]\n\n" +
+      "Hesap bilgilerinde sonradan bir değişiklik olursa lütfen bunu ayrıca telefonla da teyit ediniz.\n\n" +
+      "Teşekkür ederiz.\n\nSaygılarımızla,\n\nYin ve Yang Çalıştayı Finans Ekibi\ninfo@yvycal.online"
+  });
   var ATTACH_NAME = { tanitim: "Yin_ve_Yang_Calistayi_Tanitim_Dosyasi.pdf (3 MB)" };
   function mailDate(iso) { var d = new Date(iso); return isNaN(d) ? "" : dt(d.getTime()); }
   VIEWS.mail = function (el) {
     if (!MS.list && !MS.busy && !MS.err) { setTimeout(mailLoad, 0); }
     var head = '<div class="mx-top p-keep"><div class="mx-tabs"><button class="' + (MS.box === "inbox" ? "on" : "") + '" data-box="inbox">Gelen</button><button class="' + (MS.box === "sent" ? "on" : "") + '" data-box="sent">Gönderilen</button></div>' +
       '<div class="mx-acts"><button class="btn sm ghost" id="mx-ref">Yenile</button><button class="btn sm" id="mx-new">Yeni mail</button></div></div>' +
-      '<p class="muted mx-who">info@yvycal.online · GK ve Organizasyon ekibi görür.</p>';
+      '<p class="muted mx-who">info@yvycal.online · GK, Organizasyon ve Finans ekibi görür.</p>';
     var body = "";
     if (MS.compose) {
       var c = MS.compose;
@@ -1125,6 +1149,18 @@
     }; });
   }
 
+  /* ---------- Eğitim rehberleri (yalnızca panelden) ---------- */
+  var egLoading = false;
+  VIEWS.egitim = function (el) {
+    var go = function () { window.YYegitim.render(el, { role: R(), isGK: isGK(), me: me }); };
+    if (window.YYegitim) return go();
+    el.innerHTML = '<div class="p-h"><h1>Eğitim</h1><p class="muted">Yükleniyor…</p></div>';
+    if (egLoading) return; egLoading = true;
+    var s = document.createElement("script"); s.src = "/assets/js/egitim.js?v=1";
+    s.onload = function () { if (tab === "egitim") go(); };
+    s.onerror = function () { egLoading = false; el.innerHTML = '<p class="p-empty">Rehberler yüklenemedi. Bağlantını kontrol edip tekrar dene.</p>'; };
+    document.head.appendChild(s);
+  };
   VIEWS.ayar = function (el) {
     var s = settings || {}, apps = s.apps || {};
     var lines = function (arr, f) { return (arr || []).map(f).join("\n"); };

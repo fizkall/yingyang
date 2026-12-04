@@ -1127,3 +1127,54 @@ main>.section.dark+.section.dark::after{content:"";position:absolute;top:-11px;l
 .facts-in>div{transition:background .4s}
 .facts-in>div:hover{background:rgba(217,27,20,.05)}
 @media (prefers-reduced-motion:reduce){.game-shot img,.vm-card,.game-shot::after{transition:none}.vm-card:hover{transform:none}}
+
+/* ---- Panel: Eğitim rehberleri ---- */
+.eg-blue{--eg:#5b8cff;--egb:#1d2a44}.eg-red{--eg:#ff5a52;--egb:#3a1a1c}.eg-teal{--eg:#2fd0d8;--egb:#123236}.eg-amber{--eg:#f5b031;--egb:#3a2c12}
+.eg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-top:8px}
+.eg-card{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:18px;border-radius:18px;border:1px solid rgba(255,255,255,.08);background:linear-gradient(160deg,var(--egb),rgba(255,255,255,.02) 70%);color:inherit;cursor:pointer;font:inherit;transition:transform .2s,border-color .2s}
+.eg-card:hover{transform:translateY(-2px);border-color:var(--eg)}
+.eg-card.mine{border-color:var(--eg);box-shadow:0 0 0 1px var(--eg) inset}
+.eg-card b{font-family:var(--serif);font-size:1.35rem;font-weight:600;margin-top:6px}
+.eg-card small{opacity:.65}
+.eg-card .tag{position:absolute;top:16px;right:16px}
+.eg-card em{font-style:normal;font-size:.78rem;opacity:.6}
+.eg-k{width:42px;height:42px;flex:none;display:grid;place-items:center;border-radius:12px;background:var(--eg);color:#0b0b0b;font:700 1.15rem var(--serif)}
+.eg-bar{display:block;width:100%;height:4px;border-radius:9px;background:rgba(255,255,255,.08);overflow:hidden;margin:10px 0 4px}
+.eg-bar i{display:block;height:100%;background:var(--eg);border-radius:9px;transition:width .3s}
+.eg-foot{margin-top:18px;font-size:.85rem}
+.eg-top{display:flex;justify-content:space-between;gap:8px;margin-bottom:12px}
+.eg-head{display:flex;gap:16px;align-items:flex-start;padding:20px;border-radius:20px;background:linear-gradient(150deg,var(--egb),rgba(255,255,255,.02) 75%);border:1px solid rgba(255,255,255,.08)}
+.eg-head .eg-k{width:52px;height:52px;font-size:1.4rem}
+.eg-head h1{font-family:var(--serif);font-weight:600;font-size:clamp(1.7rem,5vw,2.3rem);margin:.1em 0 .25em;line-height:1.1}
+.eg-head p{margin:0;opacity:.85;line-height:1.55}
+.eg-head .eyebrow{color:var(--eg);font-size:.68rem;opacity:1}
+.eg-toc{display:flex;gap:8px;overflow-x:auto;padding:14px 0 6px;scrollbar-width:none;position:sticky;top:calc(70px + env(safe-area-inset-top,0px));z-index:2;background:linear-gradient(#0e0e0f 75%,rgba(14,14,15,0))}
+.eg-toc::-webkit-scrollbar{display:none}
+.eg-toc a{flex:none;font-size:.8rem;color:inherit;text-decoration:none;border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:6px 12px;opacity:.8;white-space:nowrap}
+.eg-toc a:hover{opacity:1;border-color:rgba(255,255,255,.3)}
+.eg-sec{padding:18px 2px 6px;scroll-margin-top:130px}
+.eg-sec h2{display:flex;align-items:center;gap:10px;font-family:var(--serif);font-weight:600;font-size:1.3rem;margin:0 0 12px}
+.eg-n{width:28px;height:28px;flex:none;display:grid;place-items:center;border-radius:50%;background:rgba(255,255,255,.07);font:600 .85rem var(--sans,system-ui)}
+.eg-steps{margin:0;padding-left:1.3em;display:flex;flex-direction:column;gap:9px;line-height:1.55}
+.eg-steps li::marker{color:var(--red);font-weight:600}
+.eg-steps li.sub{list-style:none;margin:-4px 0 0 .2em;padding-left:1em;border-left:2px solid rgba(255,255,255,.1);opacity:.9}
+.eg-tab{display:inline-block;font-size:.82em;font-weight:600;padding:1px 8px;border-radius:6px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);white-space:nowrap}
+.eg-tip{margin:12px 0 0;padding:10px 14px;border-radius:12px;background:rgba(245,176,49,.07);border:1px solid rgba(245,176,49,.22);font-size:.92rem;line-height:1.5}
+.eg-tip::before{content:"İpucu · ";font-weight:700;color:#f5b031}
+.eg-check{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.eg-check label{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);cursor:pointer;line-height:1.5}
+.eg-check input{appearance:none;-webkit-appearance:none;width:20px;height:20px;flex:none;margin-top:1px;border-radius:6px;border:2px solid rgba(255,255,255,.3);cursor:pointer;display:grid;place-items:center}
+.eg-check input:checked{background:#2fbf71;border-color:#2fbf71}
+.eg-check input:checked::after{content:"";width:5px;height:10px;border:solid #06120b;border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.eg-check input:checked+span{opacity:.55;text-decoration:line-through;text-decoration-color:rgba(255,255,255,.3)}
+.eg-dept{border:1px solid rgba(255,255,255,.08);border-radius:16px;margin:10px 0;background:rgba(255,255,255,.02);overflow:hidden}
+.eg-dept summary{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:14px 16px;cursor:pointer;list-style:none}
+.eg-dept summary::-webkit-details-marker{display:none}
+.eg-dept summary b{font-family:var(--serif);font-size:1.15rem;font-weight:600}
+.eg-dept summary{position:relative;padding-right:40px}.eg-dept summary::after{content:"+";position:absolute;right:16px;top:12px;opacity:.5;font-size:1.3rem}
+.eg-dept[open] summary::after{content:"–"}
+.eg-tools{display:flex;flex-wrap:wrap;gap:4px;width:100%}
+.eg-tools .eg-tab{font-size:.72rem;opacity:.8}
+.eg-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;padding:4px 16px 16px}
+.eg-cols h3{font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;opacity:.6;margin:6px 0 8px;font-weight:600}
+.eg-next{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0 10px;padding-top:16px;border-top:1px solid rgba(255,255,255,.08)}
