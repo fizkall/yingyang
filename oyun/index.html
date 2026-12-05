@@ -49,7 +49,11 @@ html,body{margin:0;height:100%;background:#05080d;color:#e9dfc7;font-family:Geor
 .lb{list-style:none;margin:0 0 26px;padding:0;border:1px solid rgba(233,223,199,.12);border-radius:12px;overflow:hidden}
 .lb li{display:grid;grid-template-columns:44px 1fr auto auto;gap:10px;align-items:center;padding:11px 14px;border-top:1px solid rgba(233,223,199,.08);font:15px system-ui,sans-serif}.lb li:first-child{border-top:0}
 .lb li .r{font:700 16px Georgia,serif;text-align:center;opacity:.8}.lb li.top1 .r{color:#ffd98a}.lb li.top2 .r{color:#d9dde3}.lb li.top3 .r{color:#e0a070}
-.lb li .t{font:700 16px ui-monospace,Menlo,monospace;color:#ffe7b8}.lb li .d{font-size:12px;opacity:.55}.lb li.me{background:rgba(178,58,46,.22)}.lb li.empty,.cml li.empty{display:block;text-align:center;opacity:.55;padding:18px;font:14px system-ui,sans-serif}
+.lb li .t{font:700 16px ui-monospace,Menlo,monospace;color:#ffe7b8}.lb li .d{font-size:12px;opacity:.55}.lb li.me{background:rgba(178,58,46,.22)}.lb li[data-k]{cursor:pointer}.lb li.open{background:rgba(233,223,199,.06)}.lb li.inv{opacity:.75}.lb li em.tag{font-style:normal;font-size:11px;color:#f2b98f;border:1px solid rgba(242,185,143,.4);border-radius:99px;padding:1px 6px;margin-left:4px}
+.lb li.lbx{display:block;padding:0 14px 14px;border-top:0;background:rgba(233,223,199,.06)}.lbdet{font:13.5px system-ui,sans-serif;color:#e9dfc7}.lbdet h4{margin:12px 0 6px;font:600 12px system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;opacity:.6}.lbdet p{margin:0;line-height:1.6}.lbdet em{font-style:normal;opacity:.6}
+.lbg{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;padding-top:4px}.lbg>div{background:rgba(5,8,13,.45);border:1px solid rgba(233,223,199,.1);border-radius:10px;padding:8px 10px}.lbg small{display:block;font-size:11px;opacity:.55;margin-bottom:2px}.lbg b{font-weight:600}
+.lbdet .ok{color:#8fe0b0;font-weight:600}.lbdet .bad{color:#f2b98f;font-weight:600}.lbchips{display:flex;flex-wrap:wrap;gap:6px}.lbchips span{background:rgba(5,8,13,.45);border:1px solid rgba(233,223,199,.12);border-radius:99px;padding:3px 10px}
+.lbhint{font:12.5px system-ui,sans-serif;opacity:.55;margin:6px 0 10px}.lb li.empty,.cml li.empty{display:block;text-align:center;opacity:.55;padding:18px;font:14px system-ui,sans-serif}
 .cm{display:flex;flex-direction:column;gap:8px;margin:0 0 14px}.cm textarea{width:100%;box-sizing:border-box;background:rgba(233,223,199,.05);border:1px solid rgba(233,223,199,.2);border-radius:10px;color:#f1ece0;padding:12px;font:15px system-ui,sans-serif;resize:vertical}
 .cm .stars{display:flex;gap:2px}.cm .stars button{background:none;border:0;font-size:26px;color:rgba(233,223,199,.25);cursor:pointer;padding:0 2px}.cm .stars button.on{color:#ffd98a}
 .cmrow{display:flex;justify-content:space-between;align-items:center;font:12px system-ui,sans-serif;opacity:.9}.cmrow button{background:#b23a2e;color:#fff;border:0;border-radius:999px;padding:9px 22px;font:600 14px system-ui,sans-serif;cursor:pointer}.cmrow button:disabled{opacity:.45;cursor:default}
@@ -172,7 +176,8 @@ body.tjx-ph .tjx-photo{transform:translate(-50%,0)}
 <h2>Liderlik tablosu</h2>
 <p class="osub">Oyunu baştan sona tek seferde bitirenlerin süreleri. Bölüm atlayan ya da zorluğu değiştiren koşular sayılmaz.</p>
 <div class="authbar" id="authBar"></div>
-<div class="lbtabs" id="lbTabs"><button data-d="easy">Basit</button><button data-d="normal" class="on">Normal</button><button data-d="hard">Zor</button><button data-d="ultra">Ultra</button></div>
+<div class="lbtabs" id="lbTabs"><button data-d="easy">Basit</button><button data-d="normal" class="on">Normal</button><button data-d="hard">Zor</button><button data-d="ultra">Ultra</button><button data-d="all">Tüm koşular</button></div>
+<p class="lbhint">Bir satıra dokun: mod değişiklikleri, nerede kaç kez düştüğü, ne kadar durduğu ve bölüm süreleri açılır.</p>
 <ol class="lb" id="lbList"><li class="empty">Yükleniyor…</li></ol>
 <h2>Yorumlar</h2>
 <form class="cm" id="cmForm"><div class="stars" id="cmStars"><button type="button" data-s="1">★</button><button type="button" data-s="2">★</button><button type="button" data-s="3">★</button><button type="button" data-s="4">★</button><button type="button" data-s="5">★</button></div><textarea id="cmText" maxlength="500" rows="3" placeholder="Oyun hakkında ne düşünüyorsun? Takıldığın yer, en sevdiğin bölüm…"></textarea><div class="cmrow"><span id="cmCount">0/500</span><button type="submit" id="cmSend">Gönder</button></div></form>
@@ -1158,7 +1163,11 @@ function runStartMark(){if(!ON.user||!ON.F||!RUN||RUN.done||RUN.started)return;c
 function runInvalidate(){if(RUN&&!RUN.done){RUN.valid=false;runStore()}}
 function runDeath(){if(RUN&&!RUN.done){RUN.deaths++;runStore()}}
 function runTick(dt){if(!RUN||RUN.done||dt<=0)return;if(!/^(ch1|ch1intro|spiral|comet|city|reveal|ch2walk|ch2|ch2end|ch3|ch3end|ch4|ch4end|chx|chxend)$/.test(state))return;if(document.hidden)return;RUN.ms+=dt*1000;runSaveT+=dt;if(runSaveT>2){runSaveT=0;runStore()}}
-function runFinish(){if(!RUN||RUN.done)return;RUN.done=true;RUN.ms=Math.round(RUN.ms);runStore();if(RUN.valid)setTimeout(()=>{runCardUI();if(ON.user)runSubmit()},300)}
+function runFinish(){if(!RUN||RUN.done)return;RUN.done=true;RUN.ms=Math.round(RUN.ms);runStore();setTimeout(()=>{runCardUI();if(ON.user){runLog();if(RUN.valid)runSubmit()}},300)}
+function detClean(){const d=RUN.det||{};const r=n=>Math.round(n||0);return{pz:r(d.pz),aw:r(d.aw),idle:r(d.idle),imax:r(d.imax),dc:d.dc||{},dl:(d.dl||[]).slice(-40).map(a=>a[0]*1e8+a[1]*1e6+Math.min(999999,a[2]|0)),mc:(d.mc||[]).slice(-20).map(a=>a.join('|')),sp:d.sp||{},dev:d.dev||'d',pad:d.pad?1:0,v:1}}
+async function runLog(){if(!ON.user||!RUN||!RUN.done||RUN.logged)return;const F=ON.F,fs=F.fs,u=ON.user;RUN.lid=RUN.lid||(u.uid+'_'+Date.now());
+ try{await fs.setDoc(fs.doc(F.db,'taijiLog',RUN.lid),{uid:u.uid,name:shortName(u),diff:RUN.diff,ms:Math.round(RUN.ms),deaths:Math.max(RUN.deaths|0,detDeaths(RUN.det)),valid:!!RUN.valid,det:detClean(),at:fs.serverTimestamp()});RUN.logged=true;runStore();if(ON.diff=='all')loadLog()}catch(e){}}
+function detDeaths(d){if(!d||!d.dc)return 0;let n=0;for(const k in d.dc)n+=d.dc[k]|0;return n}
 function fmtMs(ms){ms=Math.round(ms);const h=Math.floor(ms/3600000),m=Math.floor(ms/60000)%60,s=Math.floor(ms/1000)%60,cs=Math.floor(ms/10)%100;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(s).padStart(2,'0')+'.'+String(cs).padStart(2,'0')}
 const DNAME={easy:'Basit',normal:'Normal',hard:'Zor',ultra:'Ultra Zor'};
 function esc(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -1177,24 +1186,46 @@ function onLogin(){if(!ON.F)return;const gp=new ON.F.au.GoogleAuthProvider();gp.
 async function runSubmit(){if(!ON.user||!RUN||!RUN.done||!RUN.valid||RUN.sent)return;const F=ON.F,fs=F.fs,u=ON.user,id=u.uid+'_'+RUN.diff;
  try{const ref=fs.doc(F.db,'taijiRuns',id);const old=await fs.getDoc(ref).catch(()=>null);
   if(old&&old.exists()&&old.data().ms<=RUN.ms){RUN.sent=true;runStore();toast('Önceki süren daha iyi: '+fmtMs(old.data().ms));runCardUI();return}
-  await fs.setDoc(ref,{uid:u.uid,name:shortName(u),diff:RUN.diff,ms:Math.round(RUN.ms),deaths:RUN.deaths|0,at:fs.serverTimestamp()});
+  await fs.setDoc(ref,{uid:u.uid,name:shortName(u),diff:RUN.diff,ms:Math.round(RUN.ms),deaths:Math.max(RUN.deaths|0,detDeaths(RUN.det)),det:detClean(),at:fs.serverTimestamp()});
   RUN.sent=true;runStore();toast('Süren tabloya eklendi!');ON.diff=RUN.diff;lbTabsUI();loadLB();runCardUI()}catch(e){toast(e&&e.code==='permission-denied'&&(!RUN.started||RUN.late)?'Tabloya girmek için koşuya giriş yapmış olarak başlamalısın':e&&e.code==='permission-denied'?'Bu süre tabloya kabul edilmedi':'Gönderilemedi, sonra tekrar dene')}}
 function lbTabsUI(){document.querySelectorAll('#lbTabs button').forEach(b=>b.classList.toggle('on',b.dataset.d==ON.diff))}
 async function loadLB(){const L=$('lbList');if(!ON.F){return}try{const fs=ON.F.fs;const q=fs.query(fs.collection(ON.F.db,'taijiRuns'),fs.orderBy('ms'),fs.limit(300));const sn=await fs.getDocs(q);ON.rows=sn.docs.map(d=>d.data());renderLB()}catch(e){L.innerHTML='<li class="empty">Tablo şu an yüklenemedi.</li>'}}
-function renderLB(){const L=$('lbList');const rows=ON.rows.filter(r=>r.diff==ON.diff);if(!rows.length){L.innerHTML='<li class="empty">Henüz kimse bitirmedi. İlk sen ol!</li>';return}
- const me=ON.user&&ON.user.uid;let html=rows.slice(0,20).map((r,i)=>`<li class="${i<3?'top'+(i+1):''} ${r.uid==me?'me':''}"><span class="r">${i<3?['🥇','🥈','🥉'][i]:i+1}</span><span>${esc(r.name)}</span><span class="d">${r.deaths|0} düşüş</span><span class="t">${fmtMs(r.ms)}</span></li>`).join('');
- const mi=rows.findIndex(r=>r.uid==me);if(mi>=20){const r=rows[mi];html+=`<li class="me"><span class="r">${mi+1}</span><span>${esc(r.name)} (sen)</span><span class="d">${r.deaths|0} düşüş</span><span class="t">${fmtMs(r.ms)}</span></li>`}L.innerHTML=html}
+const CHNM=['','Başlangıç','İniş','Rüzgar','İvme','Yansıma','Kırılma','Denge','Bir'];
+function dur(ms){ms=Math.round((ms||0)/1000);const h=Math.floor(ms/3600),m=Math.floor(ms/60)%60,s=ms%60;return h?h+' sa '+m+' dk':m?m+' dk '+s+' sn':s+' sn'}
+function sec(t){t=t|0;return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')}
+function detHtml(r){const d=r.det;if(!d)return'<div class="lbdet"><p style="opacity:.6">Bu kayıt ayrıntı tutulmaya başlanmadan önce yapılmış.</p></div>';
+ const dc=d.dc||{},chs=Object.keys(dc).filter(k=>dc[k]>0).sort((a,b)=>a-b);
+ const dl=(d.dl||[]).map(n=>[Math.floor(n/1e8),Math.floor(n/1e6)%100,n%1e6]);
+ const mc=(d.mc||[]).map(x=>x.split('|'));const sp=d.sp||{};const spk=Object.keys(sp).sort((a,b)=>a-b);
+ let prev=0;const splits=spk.map(k=>{const v=sp[k]-prev;prev=sp[k];return`<span>B${k} ${esc(CHNM[k]||'')}: <b>${sec(v)}</b></span>`});
+ const st=r.valid===false?'<span class="bad">Sayılmadı · mod değiştirildi</span>':'<span class="ok">Tabloya sayıldı</span>';
+ return`<div class="lbdet"><div class="lbg">
+  <div><small>Durum</small>${st}</div><div><small>Mod</small><b>${esc(DNAME[r.diff]||r.diff)}</b></div>
+  <div><small>Toplam düşüş</small><b>${r.deaths|0}</b></div><div><small>Menüde / duraklatılmış</small><b>${dur(d.pz)}</b></div>
+  <div><small>Boşta bekleme</small><b>${dur(d.idle)}</b>${d.imax?` <em>(en uzun ${dur(d.imax)})</em>`:''}</div><div><small>Oyundan ayrılma</small><b>${dur(d.aw)}</b></div>
+  <div><small>Cihaz</small><b>${d.dev=='m'?'Telefon':'Bilgisayar'}${d.pad?' · kumanda':''}</b></div><div><small>Tarih</small><b>${r.at&&r.at.toDate?r.at.toDate().toLocaleString('tr-TR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'—'}</b></div></div>
+  ${mc.length?`<h4>Mod değişiklikleri</h4><p>${mc.map(x=>`${esc(DNAME[x[0]]||x[0])} → <b>${esc(DNAME[x[1]]||x[1])}</b> <em>(${sec(x[2])}${+x[3]?', Bölüm '+x[3]:''})</em>`).join(' · ')}</p>`:''}
+  ${chs.length?`<h4>Bölümlere göre düşüş</h4><p class="lbchips">${chs.map(k=>`<span>B${k} ${esc(CHNM[k]||'')}: <b>${dc[k]}</b></span>`).join('')}</p>`:'<h4>Düşüş</h4><p>Hiç düşmedi.</p>'}
+  ${dl.length?`<h4>Son düşüşler</h4><p class="lbchips">${dl.slice(-12).reverse().map(a=>`<span>Bölüm ${a[0]}${a[1]?' · nokta '+(a[1]+1):''} · ${sec(a[2])}</span>`).join('')}</p>`:''}
+  ${splits.length?`<h4>Bölüm süreleri</h4><p class="lbchips">${splits.join('')}</p>`:''}</div>`}
+function lbRow(r,i,me,rank){return`<li class="${rank&&i<3?'top'+(i+1):''} ${r.uid==me?'me':''} ${r.valid===false?'inv':''}" data-k="${i}"><span class="r">${rank?(i<3?['🥇','🥈','🥉'][i]:i+1):esc((DNAME[r.diff]||'').slice(0,5))}</span><span>${esc(r.name)}${r.uid==me&&!rank?' (sen)':''}${r.valid===false?' <em class="tag">sayılmadı</em>':''}</span><span class="d">${r.deaths|0} düşüş</span><span class="t">${fmtMs(r.ms)}</span></li>`}
+function bindLB(L,list){L.querySelectorAll('li[data-k]').forEach(li=>li.onclick=()=>{const nx=li.nextElementSibling;if(nx&&nx.classList.contains('lbx')){nx.remove();li.classList.remove('open');return}L.querySelectorAll('.lbx').forEach(e=>e.remove());L.querySelectorAll('li.open').forEach(e=>e.classList.remove('open'));li.classList.add('open');li.insertAdjacentHTML('afterend','<li class="lbx">'+detHtml(list[+li.dataset.k])+'</li>')})}
+function renderLB(){const L=$('lbList');if(ON.diff=='all'){renderLog();return}const rows=ON.rows.filter(r=>r.diff==ON.diff);if(!rows.length){L.innerHTML='<li class="empty">Henüz kimse bitirmedi. İlk sen ol!</li>';return}
+ const me=ON.user&&ON.user.uid;const list=rows.slice(0,20);let html=list.map((r,i)=>lbRow(r,i,me,true)).join('');
+ const mi=rows.findIndex(r=>r.uid==me);if(mi>=20){list.push(rows[mi]);html+=lbRow(rows[mi],list.length-1,me,true).replace(/<span class="r">[^<]*<\/span>/,`<span class="r">${mi+1}</span>`)}L.innerHTML=html;bindLB(L,list)}
+async function loadLog(){const L=$('lbList');if(!ON.F)return;L.innerHTML='<li class="empty">Yükleniyor…</li>';try{const fs=ON.F.fs;const sn=await fs.getDocs(fs.query(fs.collection(ON.F.db,'taijiLog'),fs.orderBy('at','desc'),fs.limit(60)));ON.log=sn.docs.map(d=>d.data());renderLog()}catch(e){L.innerHTML='<li class="empty">Koşular şu an yüklenemedi.</li>'}}
+function renderLog(){const L=$('lbList');const rows=ON.log;if(!rows){loadLog();return}if(!rows.length){L.innerHTML='<li class="empty">Henüz bitirilmiş koşu yok.</li>';return}const me=ON.user&&ON.user.uid;L.innerHTML=rows.map((r,i)=>lbRow(r,i,me,false)).join('');bindLB(L,rows)}
 async function loadCM(){const L=$('cmList');if(!ON.F)return;try{const fs=ON.F.fs;const sn=await fs.getDocs(fs.query(fs.collection(ON.F.db,'taijiComments'),fs.orderBy('at','desc'),fs.limit(40)));const me=ON.user&&ON.user.uid;
  L.innerHTML=sn.empty?'<li class="empty">İlk yorumu sen yaz.</li>':sn.docs.map(d=>{const c=d.data();const when=c.at&&c.at.toDate?c.at.toDate().toLocaleDateString('tr-TR',{day:'numeric',month:'short'}):'';return`<li><div class="h"><b>${esc(c.name)} ${c.stars?`<span class="st">${'★'.repeat(c.stars)}</span>`:''}</b><span>${when}${c.uid==me?`<button class="x" data-id="${d.id}">sil</button>`:''}</span></div>${esc(c.text)}</li>`}).join('');
  L.querySelectorAll('.x').forEach(b=>b.onclick=async()=>{try{await fs.deleteDoc(fs.doc(ON.F.db,'taijiComments',b.dataset.id));loadCM()}catch(e){toast('Silinemedi')}})}catch(e){L.innerHTML='<li class="empty">Yorumlar şu an yüklenemedi.</li>'}}
 function onlineInit(){if(!window.YYfb||!window.YYfbReady){$('online').style.display='none';$('offline').style.display='';return}
- document.querySelectorAll('#lbTabs button').forEach(b=>b.onclick=()=>{ON.diff=b.dataset.d;lbTabsUI();renderLB()});
+ document.querySelectorAll('#lbTabs button').forEach(b=>b.onclick=()=>{ON.diff=b.dataset.d;if(ON.diff=='all')ON.log=null;lbTabsUI();renderLB()});
  document.querySelectorAll('#cmStars button').forEach(b=>b.onclick=()=>{ON.stars=ON.stars==+b.dataset.s?0:+b.dataset.s;document.querySelectorAll('#cmStars button').forEach(c=>c.classList.toggle('on',+c.dataset.s<=ON.stars))});
  $('cmText').oninput=()=>{$('cmCount').textContent=$('cmText').value.length+'/500'};
  $('cmForm').onsubmit=async e=>{e.preventDefault();if(!ON.user){onLogin();return}const tx=$('cmText').value.trim();if(tx.length<2){toast('Yorum çok kısa');return}$('cmSend').disabled=true;
   try{const fs=ON.F.fs;await fs.addDoc(fs.collection(ON.F.db,'taijiComments'),{uid:ON.user.uid,name:shortName(ON.user),text:tx.slice(0,500),stars:ON.stars|0,at:fs.serverTimestamp()});$('cmText').value='';$('cmCount').textContent='0/500';ON.stars=0;document.querySelectorAll('#cmStars button').forEach(c=>c.classList.remove('on'));toast('Yorumun eklendi, teşekkürler!');loadCM()}catch(err){toast('Yorum gönderilemedi')}$('cmSend').disabled=!ON.user};
  ON.diff=diffKey();lbTabsUI();
- window.YYfb().then(F=>{ON.F=F;ON.ready=true;F.au.getRedirectResult(F.auth).catch(()=>{});F.au.onAuthStateChanged(F.auth,u=>{ON.user=u;authUI();renderLB();loadCM();if(u&&RUN&&!RUN.done)runStartMark();if(u&&RUN&&RUN.done&&RUN.valid&&!RUN.sent)runSubmit()});loadLB();loadCM()}).catch(()=>{$('online').style.display='none';$('offline').style.display=''})}
+ window.YYfb().then(F=>{ON.F=F;ON.ready=true;F.au.getRedirectResult(F.auth).catch(()=>{});F.au.onAuthStateChanged(F.auth,u=>{ON.user=u;authUI();renderLB();loadCM();if(u&&RUN&&!RUN.done)runStartMark();if(u&&RUN&&RUN.done&&!RUN.logged)runLog();if(u&&RUN&&RUN.done&&RUN.valid&&!RUN.sent)runSubmit()});loadLB();loadCM()}).catch(()=>{$('online').style.display='none';$('offline').style.display=''})}
 onlineInit();runCardUI();
 
 /* ================= ŞEHİR: ÇATILARA ÇARPARAK İNİŞ ================= */
@@ -1581,7 +1612,9 @@ function burst(x0,y0,n,o){o=o||{};for(var i=0;i<n;i++){var a=(o.a!=null?o.a:-Mat
  A.parts.push({x:x0+(Math.random()-.5)*(o.w||16),y:y0,vx:Math.cos(a)*v,vy:Math.sin(a)*v,r:(o.r||3)*(.5+Math.random()),life:(o.life||.6)*(.6+Math.random()*.6),age:0,c:o.c||'rgba(233,223,199,',g:o.g==null?260:o.g,ink:!!o.ink})}}
 function drawParts(dt){var X=x;for(var i=A.parts.length-1;i>=0;i--){var p=A.parts[i];p.age+=dt;if(p.age>=p.life){A.parts.splice(i,1);continue}
  p.vy+=p.g*dt;p.vx*=Math.pow(.2,dt);p.x+=p.vx*dt;p.y+=p.vy*dt;var k=1-p.age/p.life;X.save();X.globalAlpha=k*(p.ink?.85:.55);X.fillStyle=p.c+(p.ink?1:.9)+')';X.beginPath();X.arc(p.x,p.y,p.r*(p.ink?1:(1.4-k*.6)),0,6.283);X.fill();X.restore()}}
-function onDeath(){ST.deaths++;stDirty=true;chDeaths++;if(ST.deaths>=100)unlock('grit');A.fl=.22;shake(9,.35);vib([25,40,60]);
+function RD(){if(typeof RUN==='undefined'||!RUN||RUN.done)return null;if(!RUN.det)RUN.det={pz:0,aw:0,idle:0,imax:0,dc:{},dl:[],mc:[],sp:{},dev:(typeof coarse!=='undefined'&&coarse)?'m':'d',pad:0,v:1};return RUN.det}
+var idleRun=0;
+function onDeath(){var d=RD();if(d){var c=lastCh||curCh()||0;d.dc[c]=(d.dc[c]||0)+1;d.dl.push([c,(typeof cp2!=='undefined'?cp2:0)|0,Math.round((RUN.ms||0)/1000)]);if(d.dl.length>40)d.dl.shift()}ST.deaths++;stDirty=true;chDeaths++;if(ST.deaths>=100)unlock('grit');A.fl=.22;shake(9,.35);vib([25,40,60]);
  if(OPT.fx&&typeof P!=='undefined'&&P.y<880)burst(P.x,P.y-30,26,{spread:6.28,v:260,r:3.4,life:.8,c:'rgba(20,16,22,',ink:true,g:120})}
 W.TJX={
  drawP:function(GS_,t,face){
@@ -1622,6 +1655,7 @@ function loop(){var tn=now(),dt=Math.min(.1,(tn-lastFrame)/1000);lastFrame=tn;
  var st=typeof state!=='undefined'?state:'';
  var isPaused=typeof paused!=='undefined'&&paused;
  if(PLAYING.test(st)&&!isPaused&&!D.hidden){ST.playMs+=dt*1000;stDirty=true}
+ var rd=PLAYING.test(st)?RD():null;if(rd){if(D.hidden)rd.aw+=dt*1000;else if(isPaused)rd.pz+=dt*1000;else{var still=P&&P.gr&&Math.abs(P.vx||0)<5&&!keys.L&&!keys.R&&!keys.J&&!keys.S&&!keys.D;if(still){idleRun+=dt;if(idleRun>2){rd.idle+=dt*1000;rd.imax=Math.max(rd.imax,Math.round(idleRun*1000))}}else idleRun=0}if(padUsed)rd.pad=1}
  /* ölüm */
  var dead=typeof deadT!=='undefined'&&deadT>0;if(dead&&!wasDead&&PLAYING.test(st))onDeath();wasDead=dead;
  /* bölüm değişimi */
@@ -1639,7 +1673,8 @@ requestAnimationFrame(loop);
 var _ws=W.writeSave;
 if(typeof _ws=='function'){writeSave=function(o){try{onSave(o||{})}catch(e){}return _ws.apply(this,arguments)}}
 function onSave(o){var done=0;if(o.done1)done=1;var m=/^ch(\d)done$/.exec(o.stage||'');if(m)done=+m[1];if(o.stage=='ch1'&&o.cp===0)unlock('start');
- if(done){var key='c'+done;var dur=ST.playMs-chStartMs;ST.chDone[done]=(ST.chDone[done]||0)+1;if(lastCh==done&&dur>3000){if(!ST.best[done]||dur<ST.best[done])ST.best[done]=dur;if(chDeaths===0){ST.perfect[done]=1;unlock('clean')}}stDirty=true;stSave();unlock(key)}}
+ if(done){var rdd=RD();if(rdd)rdd.sp[done]=Math.round((RUN.ms||0)/1000);var key='c'+done;var dur=ST.playMs-chStartMs;ST.chDone[done]=(ST.chDone[done]||0)+1;if(lastCh==done&&dur>3000){if(!ST.best[done]||dur<ST.best[done])ST.best[done]=dur;if(chDeaths===0){ST.perfect[done]=1;unlock('clean')}}stDirty=true;stSave();unlock(key)}}
+var _sd=W.setDiff;if(typeof _sd=='function'){setDiff=function(d){try{var rd=RD();if(rd&&RUN.diff&&RUN.diff!=d&&RUN.ms>0&&DIFFS[d])rd.mc.push([RUN.diff,d,Math.round(RUN.ms/1000),lastCh||0])}catch(e){}return _sd.apply(this,arguments)}}
 var _rf=W.runFinish;
 if(typeof _rf=='function'){runFinish=function(){var r=_rf.apply(this,arguments);try{if(RUN&&RUN.done){if(RUN.valid){unlock('whole');if(RUN.diff=='hard')unlock('hard');if(RUN.diff=='ultra'){unlock('ultra');unlock('hard')}if(RUN.ms<30*60000)unlock('swift');if((RUN.deaths|0)<10)unlock('zen')}unlock('c8')}}catch(e){}return r}}
 var hr=new Date().getHours();if(hr>=0&&hr<5)setTimeout(function(){unlock('night')},4000);

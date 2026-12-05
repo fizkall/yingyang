@@ -309,6 +309,11 @@ service cloud.firestore {
       allow read: if isSuper();
     }
 
+    // Koşu ayrıntıları (duraklatma, boşta bekleme, bölüm bazında düşüşler, mod değişiklikleri, bölüm süreleri)
+    function okDet(d) {
+      return !('det' in d) || (d.det is map && d.det.keys().hasOnly(['pz','aw','idle','imax','dc','dl','mc','sp','dev','pad','v'])
+        && d.det.get('dl', []) is list && d.det.get('dl', []).size() <= 40 && d.det.get('mc', []) is list && d.det.get('mc', []).size() <= 20);
+    }
     // ---------- Taiji oyunu: liderlik tablosu ----------
     // Belge kimliği: {uid}_{zorluk}. Her oyuncunun her zorlukta tek (en iyi) kaydı olur.
     match /taijiRuns/{id} {
@@ -325,15 +330,30 @@ service cloud.firestore {
       }
       allow read: if true;
       allow create: if signedIn() && !banned() && id == request.auth.uid + '_' + request.resource.data.diff
-        && onlyKeys(['uid', 'name', 'diff', 'ms', 'deaths', 'at']) && okRun(request.resource.data);
+        && onlyKeys(['uid', 'name', 'diff', 'ms', 'deaths', 'det', 'at']) && okRun(request.resource.data) && okDet(request.resource.data);
       allow update: if signedIn() && !banned() && id == request.auth.uid + '_' + request.resource.data.diff
-        && onlyKeys(['uid', 'name', 'diff', 'ms', 'deaths', 'at']) && okRun(request.resource.data)
+        && onlyKeys(['uid', 'name', 'diff', 'ms', 'deaths', 'det', 'at']) && okRun(request.resource.data) && okDet(request.resource.data)
         && request.resource.data.ms < resource.data.ms
         && get(startOf(request.resource.data)).data.at > resource.data.at;
-      allow create, update: if isSuper() && onlyKeys(['uid', 'name', 'diff', 'ms', 'deaths', 'at'])
+      allow create, update: if isSuper() && onlyKeys(['uid', 'name', 'diff', 'ms', 'deaths', 'det', 'at'])
         && request.resource.data.diff in ['easy', 'normal', 'hard', 'ultra'] && request.resource.data.ms is int && request.resource.data.ms >= 0
         && request.resource.data.deaths is int && request.resource.data.deaths >= 0
         && request.resource.data.name is string && request.resource.data.name.size() >= 1 && request.resource.data.name.size() <= 40;
+      allow delete: if isGK();
+    }
+
+    // Bitirilen her koşu (sayılan ya da mod değiştirildiği için sayılmayan) ayrıntılarıyla burada tutulur
+    match /taijiLog/{id} {
+      allow read: if true;
+      allow create: if signedIn() && !banned() && id.matches(request.auth.uid + '_[0-9]{10,16}')
+        && onlyKeys(['uid', 'name', 'diff', 'ms', 'deaths', 'valid', 'det', 'at'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.diff in ['easy', 'normal', 'hard', 'ultra']
+        && request.resource.data.ms is int && request.resource.data.ms >= 0 && request.resource.data.ms <= 604800000
+        && request.resource.data.deaths is int && request.resource.data.deaths >= 0 && request.resource.data.deaths <= 100000
+        && request.resource.data.valid is bool
+        && request.resource.data.name is string && request.resource.data.name.size() >= 1 && request.resource.data.name.size() <= 40
+        && okDet(request.resource.data) && request.resource.data.at == request.time;
       allow delete: if isGK();
     }
 
