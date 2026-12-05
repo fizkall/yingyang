@@ -195,7 +195,7 @@ index_body = f"""<main id="main">
       <p class="eyebrow">Oyun · Taiji</p>
       <h2 id="oyun-title" class="recruit-title">Oyunumuzu <span class="script">oyna</span></h2>
       <p class="intro">Işık ile gölgenin kovalamacası. Yang olarak Yin'in peşine düş; ışığınla kağıt köprüler kur, ışığını kısıp mürekkep basamaklarda yürü. Tarayıcında oynanır, kurulum yok.</p>
-      <ul class="game-feats"><li><b>8</b> bölüm</li><li><b>19</b> başarım</li><li>Liderlik tablosu</li><li>Kumanda desteği</li><li>Fotoğraf modu</li></ul>
+      <ul class="game-feats"><li><b>8</b> bölüm</li><li><b>20</b> başarım</li><li>Ultra Zor mod</li><li>Liderlik tablosu</li><li>Kumanda desteği</li><li>Fotoğraf modu</li></ul>
       <div class="recruit-cta"><a class="btn recruit-btn" href="oyun/" data-track="home_oyun">Taiji'yi oyna <span class="arrow">→</span></a></div>
     </div>
     <div class="reveal"><a class="game-shot" href="oyun/" data-track="home_oyun_img" aria-label="Taiji oyununu aç"><img src="assets/img/oyun-taiji.webp" alt="Taiji oyunundan bir sahne: dolunayın önünde, tapınak çatılarında beyaz giysili Yang ile siyah giysili Yin prensesi karşı karşıya" width="960" height="540" loading="lazy"></a></div>

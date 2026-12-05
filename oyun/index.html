@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>Taiji — Yin ve Yang Çalıştayı '27</title>
-<meta name="description" content="Taiji: Yin ve Yang Çalıştayı '27 için hazırlanan felsefi bulmaca-platform oyunu. 8 bölüm, 19 başarım, liderlik tablosu, oyun kumandası desteği; tarayıcıda, kurulumsuz.">
+<meta name="description" content="Taiji: Yin ve Yang Çalıştayı '27 için hazırlanan felsefi bulmaca-platform oyunu. 8 bölüm, 20 başarım, liderlik tablosu, oyun kumandası desteği; tarayıcıda, kurulumsuz.">
 <meta name="theme-color" content="#05080d">
 <meta property="og:type" content="website"><meta property="og:locale" content="tr_TR"><meta property="og:site_name" content="Yin ve Yang Çalıştayı 2027">
 <meta property="og:title" content="Taiji — Yin ve Yang Çalıştayı '27"><meta property="og:description" content="Işık ile gölgenin kovalamacası. 8 bölüm, başarımlar ve liderlik tablosu; tarayıcıda, kurulumsuz.">
@@ -142,6 +142,7 @@ body.tjx-ph .tjx-photo{transform:translate(-50%,0)}
 @keyframes tjxSpin{from{transform:rotate(-200deg) scale(.6)}to{transform:none}}
 @media (prefers-reduced-motion:reduce){@media (max-height:460px){.tjx-ach{min-width:0;padding:8px 14px 8px 8px;gap:10px;top:8px}.tjx-ach .k{width:38px;height:38px;font-size:20px}.tjx-ach b{font-size:14px}.tjx-ach em{font-size:11.5px}}
 </style>
+<style>#diffSel button.ultra{color:#ffb3a8}@media(max-width:700px){.diff button{padding:8px 10px;font-size:14px}}#diffSel button.ultra.on,#diffSel button.ultra[aria-checked=true]{background:#b23a2e;color:#fff;border-color:#b23a2e}</style>
 </head>
 <body>
 <div id="wrap">
@@ -164,14 +165,14 @@ body.tjx-ph .tjx-photo{transform:translate(-50%,0)}
 <h1>TAIJI</h1>
 <p class="tag">Zıtlar birbirini yok etmez, tamamlar.</p>
 <p class="sub" id="pSub"></p>
-<div class="cta"><div class="diff" id="diffSel" role="radiogroup" aria-label="Zorluk"><button data-d="easy">Basit</button><button data-d="normal">Normal</button><button data-d="hard">Zor</button></div><span id="diffNote"></span><button id="contBtn" style="display:none"></button><button id="playNow">▶ Oyna</button><a id="wipe" href="#" style="display:none">Kaydı sil</a><span id="pHint">8 bölümün hepsi oynanabilir · yaklaşık 40 dakika · telefonda yatay oynanır</span></div>
+<div class="cta"><div class="diff" id="diffSel" role="radiogroup" aria-label="Zorluk"><button data-d="easy">Basit</button><button data-d="normal">Normal</button><button data-d="hard">Zor</button><button data-d="ultra" class="ultra">Ultra Zor</button></div><span id="diffNote"></span><button id="contBtn" style="display:none"></button><button id="playNow">▶ Oyna</button><a id="wipe" href="#" style="display:none">Kaydı sil</a><span id="pHint">8 bölümün hepsi oynanabilir · yaklaşık 40 dakika · telefonda yatay oynanır</span></div>
 <div id="runCard" style="display:none"></div>
 <div class="sndrow" id="sndRow"><label>🎵 Müzik<input type="range" min="0" max="100" data-k="music"></label><label>🍃 Ortam sesleri<input type="range" min="0" max="100" data-k="amb"></label><label>✦ Efektler<input type="range" min="0" max="100" data-k="sfx"></label></div>
 <div id="online">
 <h2>Liderlik tablosu</h2>
 <p class="osub">Oyunu baştan sona tek seferde bitirenlerin süreleri. Bölüm atlayan ya da zorluğu değiştiren koşular sayılmaz.</p>
 <div class="authbar" id="authBar"></div>
-<div class="lbtabs" id="lbTabs"><button data-d="easy">Basit</button><button data-d="normal" class="on">Normal</button><button data-d="hard">Zor</button></div>
+<div class="lbtabs" id="lbTabs"><button data-d="easy">Basit</button><button data-d="normal" class="on">Normal</button><button data-d="hard">Zor</button><button data-d="ultra">Ultra</button></div>
 <ol class="lb" id="lbList"><li class="empty">Yükleniyor…</li></ol>
 <h2>Yorumlar</h2>
 <form class="cm" id="cmForm"><div class="stars" id="cmStars"><button type="button" data-s="1">★</button><button type="button" data-s="2">★</button><button type="button" data-s="3">★</button><button type="button" data-s="4">★</button><button type="button" data-s="5">★</button></div><textarea id="cmText" maxlength="500" rows="3" placeholder="Oyun hakkında ne düşünüyorsun? Takıldığın yer, en sevdiğin bölüm…"></textarea><div class="cmrow"><span id="cmCount">0/500</span><button type="submit" id="cmSend">Gönder</button></div></form>
@@ -185,7 +186,7 @@ body.tjx-ph .tjx-photo{transform:translate(-50%,0)}
 <div><small>SÜRE</small>8 bölüm · 32 oda · yaklaşık 40 dakika</div>
 <div><small>PLATFORM</small>Bilgisayar ve telefon tarayıcısı, kurulum yok</div>
 <div><small>KAYIT</small>Otomatik, bu cihazda saklanır</div>
-<div><small>EKSTRALAR</small>19 başarım · fotoğraf modu · süre sayacı</div>
+<div><small>EKSTRALAR</small>20 başarım · fotoğraf modu · süre sayacı</div>
 <div><small>KUMANDA</small>Xbox / PlayStation kumandası desteklenir</div>
 <div><small>ANLATIM</small>Metinsiz; ışık, gölge ve müzikle</div>
 </div>
@@ -243,10 +244,11 @@ function E(g,cx,cy,rx,ry,r){g.beginPath();g.ellipse(cx,cy,Math.max(.01,rx),Math.
 /* ---------------- ZORLUK ---------------- */
 const DIFFS={easy:{name:'Basit',dim:5,coy:.16,pspd:.65,pamp:.6,cone:.9,moonOff:1,overS:5,overD:7,beamOn:2.9,still8:2.5,skip:true,note:'Daha geniş ışık, daha yavaş fenerler, uzun süreler. Aynı yerde 3 kez düşersen o oda geçilir.'},
 normal:{name:'Normal',dim:4,coy:.12,pspd:.85,pamp:.8,cone:.74,moonOff:1.5,overS:4,overD:6,beamOn:2.6,still8:3,skip:false,note:'Dengeli zamanlama ve süreler.'},
-hard:{name:'Zor',dim:3.5,coy:.1,pspd:1.15,pamp:1,cone:.62,moonOff:2,overS:3,overD:4.5,beamOn:2.2,still8:3.2,skip:false,note:'Sıkı zamanlama, kısa süreler, dar ışık konileri.'}};
+hard:{name:'Zor',dim:3.5,coy:.1,pspd:1.15,pamp:1,cone:.62,moonOff:2,overS:3,overD:4.5,beamOn:2.2,still8:3.2,skip:false,note:'Sıkı zamanlama, kısa süreler, dar ışık konileri.'},
+ultra:{name:'Ultra Zor',dim:3,coy:.07,pspd:1.4,pamp:1.15,cone:.52,moonOff:2.6,overS:2.4,overD:3.6,beamOn:1.9,still8:3.8,skip:false,nohint:true,note:'Ustalar için: en dar ışık, en hızlı fenerler, en kısa süreler. İpucu yazıları kapalı.'}};
 let DIFF=DIFFS.normal;
 let HINT={s:'',a:0},TOAST={s:'',t:0};
-function showHint(s,a){if(a>HINT.a){HINT.s=s;HINT.a=a}}
+function showHint(s,a){if(DIFF.nohint)return;if(a>HINT.a){HINT.s=s;HINT.a=a}}
 function toast(s){TOAST.s=s;TOAST.t=2.8}
 /* ---------------- AUDIO ---------------- */
 const AU={ctx:null,master:null,drone:null};
@@ -1132,7 +1134,7 @@ function runDeath(){if(RUN&&!RUN.done){RUN.deaths++;runStore()}}
 function runTick(dt){if(!RUN||RUN.done||dt<=0)return;if(!/^(ch1|ch1intro|spiral|comet|city|reveal|ch2walk|ch2|ch2end|ch3|ch3end|ch4|ch4end|chx|chxend)$/.test(state))return;if(document.hidden)return;RUN.ms+=dt*1000;runSaveT+=dt;if(runSaveT>2){runSaveT=0;runStore()}}
 function runFinish(){if(!RUN||RUN.done)return;RUN.done=true;RUN.ms=Math.round(RUN.ms);runStore();if(RUN.valid)setTimeout(()=>{runCardUI();if(ON.user)runSubmit()},300)}
 function fmtMs(ms){ms=Math.round(ms);const h=Math.floor(ms/3600000),m=Math.floor(ms/60000)%60,s=Math.floor(ms/1000)%60,cs=Math.floor(ms/10)%100;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(s).padStart(2,'0')+'.'+String(cs).padStart(2,'0')}
-const DNAME={easy:'Basit',normal:'Normal',hard:'Zor'};
+const DNAME={easy:'Basit',normal:'Normal',hard:'Zor',ultra:'Ultra Zor'};
 function esc(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function runCardUI(){const el=$('runCard');if(!el)return;if(!RUN||!RUN.done||!RUN.valid){el.style.display='none';return}
  el.style.display='block';el.innerHTML=`<small>Oyunu bitirdin · ${DNAME[RUN.diff]||''} mod · ${RUN.deaths} düşüş</small><div class="big">${fmtMs(RUN.ms)}</div>`+(!RUN.sent&&(!RUN.started||RUN.late)?`<small style="color:#f2b98f">Bu koşuya giriş yapmadan başladığın için tabloya giremeyebilir. Bir dahakine oyuna başlamadan Google ile giriş yap.</small>`:'')+
@@ -1520,6 +1522,7 @@ var ACH=[
  {id:'c8',k:'八',t:'Bir',d:'Finali gör.'},
  {id:'whole',k:'全',t:'Bütün',d:'Oyunu baştan sona tek koşuda bitir.'},
  {id:'hard',k:'難',t:'Zor Yol',d:'Oyunu Zor modda bitir.'},
+ {id:'ultra',k:'極',t:'Zirve',d:'Oyunu Ultra Zor modda bitir.'},
  {id:'swift',k:'速',t:'Rüzgâr Gibi',d:'Oyunu 30 dakikanın altında bitir.'},
  {id:'clean',k:'完',t:'Kusursuz',d:'Bir bölümü hiç düşmeden bitir.'},
  {id:'zen',k:'禪',t:'Dingin Zihin',d:'Oyunu 10 düşüşten az bitir.'},
@@ -1612,7 +1615,7 @@ if(typeof _ws=='function'){writeSave=function(o){try{onSave(o||{})}catch(e){}ret
 function onSave(o){var done=0;if(o.done1)done=1;var m=/^ch(\d)done$/.exec(o.stage||'');if(m)done=+m[1];if(o.stage=='ch1'&&o.cp===0)unlock('start');
  if(done){var key='c'+done;var dur=ST.playMs-chStartMs;ST.chDone[done]=(ST.chDone[done]||0)+1;if(lastCh==done&&dur>3000){if(!ST.best[done]||dur<ST.best[done])ST.best[done]=dur;if(chDeaths===0){ST.perfect[done]=1;unlock('clean')}}stDirty=true;stSave();unlock(key)}}
 var _rf=W.runFinish;
-if(typeof _rf=='function'){runFinish=function(){var r=_rf.apply(this,arguments);try{if(RUN&&RUN.done){if(RUN.valid){unlock('whole');if(RUN.diff=='hard')unlock('hard');if(RUN.ms<30*60000)unlock('swift');if((RUN.deaths|0)<10)unlock('zen')}unlock('c8')}}catch(e){}return r}}
+if(typeof _rf=='function'){runFinish=function(){var r=_rf.apply(this,arguments);try{if(RUN&&RUN.done){if(RUN.valid){unlock('whole');if(RUN.diff=='hard')unlock('hard');if(RUN.diff=='ultra'){unlock('ultra');unlock('hard')}if(RUN.ms<30*60000)unlock('swift');if((RUN.deaths|0)<10)unlock('zen')}unlock('c8')}}catch(e){}return r}}
 var hr=new Date().getHours();if(hr>=0&&hr<5)setTimeout(function(){unlock('night')},4000);
 
 /* ---------- canlı süre sayacı ---------- */

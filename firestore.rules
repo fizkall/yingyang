@@ -316,7 +316,7 @@ service cloud.firestore {
       // en az o kadar gerçek zaman geçmiş olmalı. Süper yetkili tabloyu doğrudan düzenleyebilir.
       function startOf(d) { return /databases/$(database)/documents/taijiStarts/$(request.auth.uid + '_' + d.diff); }
       function okRun(d) {
-        return d.uid == request.auth.uid && d.diff in ['easy', 'normal', 'hard']
+        return d.uid == request.auth.uid && d.diff in ['easy', 'normal', 'hard', 'ultra']
           && d.ms is int && d.ms >= 600000 && d.ms <= 86400000
           && exists(startOf(d)) && get(startOf(d)).data.at + duration.value(d.ms, 'ms') <= request.time
           && d.deaths is int && d.deaths >= 0 && d.deaths <= 100000
@@ -331,7 +331,7 @@ service cloud.firestore {
         && request.resource.data.ms < resource.data.ms
         && get(startOf(request.resource.data)).data.at > resource.data.at;
       allow create, update: if isSuper() && onlyKeys(['uid', 'name', 'diff', 'ms', 'deaths', 'at'])
-        && request.resource.data.diff in ['easy', 'normal', 'hard'] && request.resource.data.ms is int && request.resource.data.ms >= 0
+        && request.resource.data.diff in ['easy', 'normal', 'hard', 'ultra'] && request.resource.data.ms is int && request.resource.data.ms >= 0
         && request.resource.data.deaths is int && request.resource.data.deaths >= 0
         && request.resource.data.name is string && request.resource.data.name.size() >= 1 && request.resource.data.name.size() <= 40;
       allow delete: if isGK();
@@ -341,7 +341,7 @@ service cloud.firestore {
       allow read: if signedIn() && resource.data.uid == request.auth.uid;
       allow create, update: if signedIn() && !banned() && id == request.auth.uid + '_' + request.resource.data.diff
         && onlyKeys(['uid', 'diff', 'at']) && request.resource.data.uid == request.auth.uid
-        && request.resource.data.diff in ['easy', 'normal', 'hard'] && request.resource.data.at == request.time;
+        && request.resource.data.diff in ['easy', 'normal', 'hard', 'ultra'] && request.resource.data.at == request.time;
     }
 
     // ---------- Taiji oyunu: yorumlar ----------

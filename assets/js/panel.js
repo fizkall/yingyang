@@ -1169,13 +1169,13 @@
   }
   VIEWS.taiji = function (el) {
     if (TJ.rows === null) { el.innerHTML = '<div class="p-h"><h1>Taiji tablosu</h1><p class="muted">Yükleniyor…</p></div>'; tjLoad(); return; }
-    var DN = { easy: "Kolay", normal: "Normal", hard: "Zor" };
+    var DN = { easy: "Kolay", normal: "Normal", hard: "Zor", ultra: "Ultra" };
     var rows = TJ.rows.filter(function (r) { return r.diff === TJ.diff; }).sort(function (a, b) { return a.ms - b.ms; });
     var mine = me ? me.uid + "_" + TJ.diff : "";
     var myRow = TJ.rows.filter(function (r) { return r.id === mine; })[0];
     el.innerHTML = '<div class="p-h"><h1>Taiji tablosu</h1><p class="muted">Liderlik tablosunu yalnızca sen düzenleyebilirsin. Oyuncuların süreleri artık hile korumalı: en az 10 dakika ve koşu başlangıcından bu yana geçen gerçek süre kontrol ediliyor.</p></div>' +
       (TJ.err ? '<p class="p-empty">' + esc(TJ.err) + '</p>' : '') +
-      '<div class="a-filters">' + ["easy", "normal", "hard"].map(function (d) { return '<button class="a-fchip' + (TJ.diff === d ? " on" : "") + '" data-tjd="' + d + '">' + DN[d] + ' <span>' + TJ.rows.filter(function (r) { return r.diff === d; }).length + '</span></button>'; }).join("") + '</div>' +
+      '<div class="a-filters">' + ["easy", "normal", "hard", "ultra"].map(function (d) { return '<button class="a-fchip' + (TJ.diff === d ? " on" : "") + '" data-tjd="' + d + '">' + DN[d] + ' <span>' + TJ.rows.filter(function (r) { return r.diff === d; }).length + '</span></button>'; }).join("") + '</div>' +
       '<div class="tj-add"><b>' + (myRow ? "Kendi sürünü düzenle" : "Kendini ekle") + ' · ' + DN[TJ.diff] + '</b>' +
       '<label>Ad <input id="tj-name" maxlength="40" value="' + esc(myRow ? myRow.name : ((me && me.name) || "Enes").split(" ")[0]) + '"></label>' +
       '<label>Süre <input id="tj-ms" inputmode="decimal" placeholder="4:00" value="' + (myRow ? tjFmt(myRow.ms) : "4:00") + '"></label>' +
