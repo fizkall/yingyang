@@ -93,6 +93,10 @@ window.YY = {
       id: "organizasyon", name: "Organizasyon", tag: "Mekân · program · lojistik",
       desc: "Mekân, program akışı, lojistik ve etkinlik günü koordinasyonu.",
       questions: [
+        { id: "exp", type: "radio", label: "Daha önce bir çalıştay, MUN ya da konferansın organizasyon / ekip kadrosunda görev aldın mı?", options: ["Evet", "Hayır, ilk deneyimim olacak"] },
+        { id: "expN", type: "radio", label: "Kaç etkinlikte görev aldın?", options: ["1", "2–3", "4–6", "7+"], showIf: ["exp", "Evet"] },
+        { id: "expD", type: "textarea", min: 30, max: 1500, small: true, label: "Görev aldığın etkinlikleri ve görevlerini yaz", help: "Her satıra bir etkinlik: etkinlik adı · yıl · görevin (ör. XMUN'26 · 2026 · Organizasyon üyesi).", showIf: ["exp", "Evet"] },
+        { id: "part", type: "radio", label: "Delege ya da katılımcı olarak kaç etkinliğe katıldın?", options: ["Hiç", "1", "2–3", "4–6", "7+"] },
         { id: "q1", type: "textarea", min: 100, max: 1500, label: "Etkinlik günü program 30 dakika gecikti ve bir salon kullanılamaz hâle geldi. Akışı nasıl yeniden düzenlersin, kimlere nasıl haber verirsin?" }
       ]
     },

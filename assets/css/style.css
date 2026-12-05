@@ -1190,3 +1190,6 @@ main>.section.dark+.section.dark::after{content:"";position:absolute;top:-11px;l
 .a-rej-again{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:12px 0 4px;padding:10px 12px;border-radius:12px;border:1px solid rgba(255,90,82,.28);background:rgba(255,90,82,.06);font-size:.9rem}
 .a-rej-again[hidden]{display:none}
 .a-rej-again>span:first-child{font-weight:600}
+.a-chip.ft{background:rgba(255,170,60,.12);border-color:rgba(255,170,60,.45);color:#ffc37a}
+.a-chip.xp{background:rgba(47,191,113,.12);border-color:rgba(47,191,113,.45);color:#7fe0a8}
+.a-nofirst{display:inline-flex;align-items:center;gap:6px;font-size:.85rem;cursor:pointer;white-space:nowrap}

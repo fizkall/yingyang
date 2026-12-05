@@ -12,6 +12,9 @@
   var L = { name: "Ad Soyad", email: "E-posta", phone: "Telefon", school: "Okul / Üniversite", grade: "Sınıf", city: "Şehir", ig: "Instagram kullanıcı adı", birth: "Doğum tarihi",
     neden: "Neden moderatör olmak istiyorsun?", motiv: "Motivasyon mektubu", alt: "Alternatif tercih", modCount: "Daha önce kaç kez moderatörlük / komite başkanlığı yaptın?",
     events: "Kaç çalıştay / konferansa katıldın?", interview: "Mülakat tercihin", dNeden: "Neden bu komite?", d2: "İkinci tercih", eNeden: "Ekibimize katılmak için motivasyonun nedir? Seni neden ekibimize alalım?", eTime: "Hazırlık sürecinde haftada ne kadar zaman ayırabilirsin?", eExp: "Başvuracağın departmana ait deneyimlerin", dExp: "Daha önce kaç çalıştay / konferansa katıldın?", prefs: "Çalışmak istediğin komiteler", akasExp: "Daha önce AKAS, raportör ya da benzeri bir akademik görevde bulundun mu?", report: "Rapor örneği bağlantısı" };
+  var OEXP = "Daha önce bir çalıştay, MUN ya da konferansın organizasyon / ekip kadrosunda görev aldın mı?", OEXPN = "Kaç etkinlikte görev aldın?", OPART = "Delege ya da katılımcı olarak kaç etkinliğe katıldın?";
+  function firstTimer(it) { return /^Hayır/.test(f(it, OEXP)); }
+  function hasExpQ(it) { return !!f(it, OEXP); }
   var HIDE = ["KVKK onayı", "Koşullar onayı", "katilim"];
 
   var A = C.auth || {}, demo = !window.YYfbReady, state = { items: [], section: null, status: "all", q: "", sort: "new", sheetUrl: "" }, F = null, ctx = {};
@@ -154,6 +157,8 @@
       c.push(["Ekip", "on"]); if (it.dept) c.push([it.dept, "on"]);
       if (f(it, L.d2)) c.push(["2. tercih: " + f(it, L.d2)]);
       if (f(it, L.eTime)) c.push(["Haftada " + f(it, L.eTime)]);
+      if (hasExpQ(it)) c.push(firstTimer(it) ? ["First timer", "ft"] : ["Ekip deneyimi: " + (f(it, OEXPN) || "var") + " etkinlik", "xp"]);
+      if (f(it, OPART)) c.push(["Katılımcı olarak: " + f(it, OPART)]);
     } else if (it.type === "delege") {
       c.push(["Delege", "on"]); if (it.committee) c.push([it.committee, "on"]);
       if (f(it, L.d2)) c.push(["2. tercih: " + f(it, L.d2)]);
@@ -173,7 +178,7 @@
       if (f(it, L.report)) c.push(["Rapor örneği ✓"]);
       if (it.provider) c.push([it.provider === "google.com" ? "Google ile giriş" : "E-posta ile giriş"]);
     }
-    return c.map(function (x) { return '<span class="a-chip' + (x[1] ? " on" : "") + '">' + esc(x[0]) + '</span>'; }).join("");
+    return c.map(function (x) { return '<span class="a-chip' + (x[1] === "on" ? " on" : x[1] ? " " + x[1] : "") + '">' + esc(x[0]) + '</span>'; }).join("");
   }
   function cardHtml(it) {
     var name = f(it, L.name) || "İsimsiz", ig = f(it, L.ig).replace(/^@/, ""), ph = f(it, L.phone), em = f(it, L.email);
@@ -216,7 +221,7 @@
   }
   function filtered() {
     var q = state.q.toLocaleLowerCase("tr-TR");
-    var list = state.items.filter(function (i) { return inSection(i, state.section) && (state.status === "all" || i.status === state.status) && (!q || i.fields.some(function (x) { return String(x[1]).toLocaleLowerCase("tr-TR").indexOf(q) > -1; }) || i.ref.toLowerCase().indexOf(q) > -1); });
+    var list = state.items.filter(function (i) { return inSection(i, state.section) && (state.status === "all" || i.status === state.status) && !(state.noFirst && firstTimer(i)) && (!q || i.fields.some(function (x) { return String(x[1]).toLocaleLowerCase("tr-TR").indexOf(q) > -1; }) || i.ref.toLowerCase().indexOf(q) > -1); });
     list.sort(function (a, b) { return state.sort === "score" ? (+b.score || 0) - (+a.score || 0) : state.sort === "old" ? parseWhen(a.when) - parseWhen(b.when) : parseWhen(b.when) - parseWhen(a.when); });
     return list;
   }
@@ -227,7 +232,8 @@
     root.innerHTML = topBar(true) +
       '<div class="a-head"><p class="a-crumb muted">' + esc(sec.sub) + '</p><h1>' + esc(sec.title) + '</h1><p class="muted">' + c.all + ' başvuru · ' + c["Kabul"] + ' kabul · ' + c["Kısa liste"] + ' kısa listede</p></div>' +
       '<div class="a-filters" role="tablist">' + [["all", "Tümü", c.all]].concat(STATUSES.map(function (s) { return [s, s, c[s]]; })).map(function (x) { return '<button role="tab" aria-selected="' + (state.status === x[0]) + '" class="a-fchip' + (state.status === x[0] ? " on" : "") + '" data-f="' + esc(x[0]) + '">' + esc(x[1]) + ' <span>' + x[2] + '</span></button>'; }).join("") + '</div>' +
-      '<div class="a-tools"><input type="search" id="a-q" placeholder="İsim, okul, e-posta, cevap içinde ara…" value="' + esc(state.q) + '" aria-label="Ara"><select id="a-sort" aria-label="Sırala"><option value="new">En yeni</option><option value="old">En eski</option><option value="score">Puana göre</option></select><button class="btn sm ghost" id="a-csv">CSV indir</button></div>' +
+      '<div class="a-tools"><input type="search" id="a-q" placeholder="İsim, okul, e-posta, cevap içinde ara…" value="' + esc(state.q) + '" aria-label="Ara"><select id="a-sort" aria-label="Sırala"><option value="new">En yeni</option><option value="old">En eski</option><option value="score">Puana göre</option></select><button class="btn sm ghost" id="a-csv">CSV indir</button>' +
+        (its.some(hasExpQ) ? '<label class="a-nofirst"><input type="checkbox" id="a-nofirst"' + (state.noFirst ? ' checked' : '') + '> First timer\'ları gizle <span class="muted">(' + its.filter(firstTimer).length + ')</span></label>' : '') + '</div>' +
       '<div id="a-list"></div>';
     $("#a-sort").value = state.sort;
     bindTop(); drawList();
@@ -235,6 +241,7 @@
     $("#a-q").oninput = function (e) { state.q = e.target.value; drawList(); };
     $("#a-sort").onchange = function (e) { state.sort = e.target.value; drawList(); };
     $("#a-csv").onclick = csv;
+    var nf = $("#a-nofirst"); if (nf) nf.onchange = function () { state.noFirst = nf.checked; drawList(); };
   }
   function drawList() {
     var list = filtered(), box = $("#a-list");

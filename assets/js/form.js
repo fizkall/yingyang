@@ -187,7 +187,7 @@
     var d0 = deptById(val("departman"));
     var keep = {}; (s.fields || []).forEach(function (f) { keep[f.id] = val(f.id); });
     if (!d0) { s.fields = []; $(".dyn", s.el).innerHTML = '<p class="muted">Önce bir departman seçmelisin.</p>'; return; }
-    function mk(q, pre, show) { var o = {}; for (var k in q) o[k] = q[k]; o.id = pre + q.id; o.required = q.required !== false; o.half = false; if (show) o.showIf = show; return o; }
+    function mk(q, pre, show) { var o = {}; for (var k in q) o[k] = q[k]; o.id = pre + q.id; o.required = q.required !== false; o.half = false; if (show) o.showIf = show; else if (q.showIf) o.showIf = [pre + q.showIf[0], q.showIf[1]]; return o; }
     s.fields = (d0.questions || []).map(function (q) { return mk(q, "d_" + d0.id + "_"); });
     if (d0.tracks && d0.tracks.length) {
       var tid = "d_" + d0.id + "_alan";
