@@ -1193,3 +1193,13 @@ main>.section.dark+.section.dark::after{content:"";position:absolute;top:-11px;l
 .a-chip.ft{background:rgba(255,170,60,.12);border-color:rgba(255,170,60,.45);color:#ffc37a}
 .a-chip.xp{background:rgba(47,191,113,.12);border-color:rgba(47,191,113,.45);color:#7fe0a8}
 .a-nofirst{display:inline-flex;align-items:center;gap:6px;font-size:.85rem;cursor:pointer;white-space:nowrap}
+.tj-add{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 12px;padding:14px;border-radius:16px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.03);margin:14px 0}
+.tj-add b{width:100%;font-family:var(--serif);font-size:1.1rem}
+.tj-add label{display:flex;flex-direction:column;gap:4px;font-size:.78rem;opacity:.85}
+.tj-add input{width:110px;padding:8px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.15);background:#0d0d0d;color:inherit;font:inherit}
+.tj-add #tj-name{width:150px}
+.tj-list{list-style:none;margin:0;padding:0}
+.tj-list li{display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid rgba(255,255,255,.06);flex-wrap:wrap}
+.tj-rank{width:28px;height:28px;display:grid;place-items:center;border-radius:50%;background:rgba(255,255,255,.07);font-weight:600;font-size:.85rem}
+.tj-name{flex:1;min-width:120px}
+.tj-time{font:600 1rem ui-monospace,Menlo,monospace;color:#ffe7b8}

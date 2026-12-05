@@ -62,6 +62,7 @@
     { id: "ekip", label: "Ekip & Takvim", ok: function () { return isGK() || isKaptan() || isYetkili(); } },
     { id: "foto", label: "Fotoğraflar", ok: isMedia },
     { id: "agac", label: "Noel Ağacı", ok: isSup },
+    { id: "taiji", label: "Taiji tablosu", ok: isSup },
     { id: "veri", label: "Ziyaretçiler", ok: isGK },
     { id: "mail", label: "Mail", ok: function () { return isGK() || ((isKaptan() || isYetkili()) && (R().dept === "Organizasyon" || R().dept === "Finans" || R().dept === "İnsan Kaynakları")); } },
     { id: "egitim", label: "Eğitim", ok: function () { return true; } },
@@ -122,15 +123,16 @@
     veri: '<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/>',
     yetki: '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
     ayar: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+    taiji: '<circle cx="12" cy="12" r="9"/><path d="M12 3a4.5 4.5 0 0 1 0 9a4.5 4.5 0 0 0 0 9"/>',
     egitim: '<path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/>',
     menu: '<path d="M3 12h18M3 6h18M3 18h18"/>'
   };
   var TINT = { ozet: "blue", basvuru: "red", kayitli: "teal", katilimci: "green", giris: "amber", ikram: "orange", telsiz: "purple", bildirim: "pink", odul: "amber",
-    ekip: "blue", foto: "pink", agac: "green", mail: "teal", veri: "purple", yetki: "red", ayar: "gray", egitim: "green", menu: "gray" };
+    ekip: "blue", foto: "pink", agac: "green", mail: "teal", veri: "purple", yetki: "red", ayar: "gray", egitim: "green", taiji: "purple", menu: "gray" };
   var SUB = { ozet: "Genel durum ve sayılar", basvuru: "Gelen başvuruları değerlendir", kayitli: "Siteye kayıtlı hesaplar, ban", katilimci: "Kodlar, yoklama, materyal",
     giris: "Kod okut, içeridekiler", ikram: "Su ve yemek dağıtımı", telsiz: "Güvenlik ekibi mesajları", bildirim: "Sahadan olay ve talepler",
     odul: "Çekiliş ve ödül dağıtımı", ekip: "Görevler ve takvim", foto: "Etkinlik fotoğrafları", agac: "Ağaçlar ve gelen mesajlar",
-    mail: "info@yvycal.online kutusu", veri: "Kaç kişi girdi, nereden, hangi ilden", yetki: "Rol ve departman yetkileri", ayar: "Başvuru açma/kapama, sıfırlama", egitim: "Panel ve saha kullanım rehberleri" };
+    mail: "info@yvycal.online kutusu", veri: "Kaç kişi girdi, nereden, hangi ilden", yetki: "Rol ve departman yetkileri", ayar: "Başvuru açma/kapama, sıfırlama", egitim: "Panel ve saha kullanım rehberleri", taiji: "Oyun liderlik tablosunu düzenle" };
   function ico(id, cls) { return '<span class="pv-ico t-' + (TINT[id] || "gray") + (cls ? " " + cls : "") + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + (ICO[id] || ICO.menu) + '</svg></span>'; }
   var TABS_OK = [];
   function navIds() {
@@ -1154,6 +1156,60 @@
     }; });
   }
 
+  /* ---------- Taiji liderlik tablosu (yalnızca süper yetkili) ---------- */
+  var TJ = { diff: "hard", rows: null, err: "" };
+  function tjFmt(ms) { ms = Math.max(0, ms | 0); var m = Math.floor(ms / 60000), sec = Math.floor(ms / 1000) % 60, cs = Math.floor(ms / 10) % 100; return m + ":" + String(sec).padStart(2, "0") + "." + String(cs).padStart(2, "0"); }
+  function tjParse(t) { var m = /^\s*(\d+):(\d{1,2})(?:[.,](\d{1,2}))?\s*$/.exec(t || ""); if (!m) return -1; return (+m[1]) * 60000 + (+m[2]) * 1000 + (m[3] ? +String(m[3]).padEnd(2, "0") * 10 : 0); }
+  function tjLoad() {
+    if (demo || !F) { TJ.rows = [{ id: "demo_hard", uid: "demo", name: "Önizleme", diff: "hard", ms: 754000, deaths: 3 }]; rerender(["taiji"]); return; }
+    var fs = F.fs; TJ.rows = null; TJ.err = "";
+    fs.getDocs(fs.query(fs.collection(F.db, "taijiRuns"), fs.orderBy("ms"), fs.limit(300))).then(function (qs) {
+      TJ.rows = []; qs.forEach(function (d) { TJ.rows.push(Object.assign({ id: d.id }, d.data())); }); rerender(["taiji"]);
+    }, function () { TJ.rows = []; TJ.err = "Tablo okunamadı."; rerender(["taiji"]); });
+  }
+  VIEWS.taiji = function (el) {
+    if (TJ.rows === null) { el.innerHTML = '<div class="p-h"><h1>Taiji tablosu</h1><p class="muted">Yükleniyor…</p></div>'; tjLoad(); return; }
+    var DN = { easy: "Kolay", normal: "Normal", hard: "Zor" };
+    var rows = TJ.rows.filter(function (r) { return r.diff === TJ.diff; }).sort(function (a, b) { return a.ms - b.ms; });
+    var mine = me ? me.uid + "_" + TJ.diff : "";
+    var myRow = TJ.rows.filter(function (r) { return r.id === mine; })[0];
+    el.innerHTML = '<div class="p-h"><h1>Taiji tablosu</h1><p class="muted">Liderlik tablosunu yalnızca sen düzenleyebilirsin. Oyuncuların süreleri artık hile korumalı: en az 10 dakika ve koşu başlangıcından bu yana geçen gerçek süre kontrol ediliyor.</p></div>' +
+      (TJ.err ? '<p class="p-empty">' + esc(TJ.err) + '</p>' : '') +
+      '<div class="a-filters">' + ["easy", "normal", "hard"].map(function (d) { return '<button class="a-fchip' + (TJ.diff === d ? " on" : "") + '" data-tjd="' + d + '">' + DN[d] + ' <span>' + TJ.rows.filter(function (r) { return r.diff === d; }).length + '</span></button>'; }).join("") + '</div>' +
+      '<div class="tj-add"><b>' + (myRow ? "Kendi sürünü düzenle" : "Kendini ekle") + ' · ' + DN[TJ.diff] + '</b>' +
+      '<label>Ad <input id="tj-name" maxlength="40" value="' + esc(myRow ? myRow.name : ((me && me.name) || "Enes").split(" ")[0]) + '"></label>' +
+      '<label>Süre <input id="tj-ms" inputmode="decimal" placeholder="4:00" value="' + (myRow ? tjFmt(myRow.ms) : "4:00") + '"></label>' +
+      '<label>Düşüş <input id="tj-de" type="number" min="0" value="' + (myRow ? myRow.deaths | 0 : 0) + '"></label>' +
+      '<button class="btn sm" id="tj-save">Kaydet</button><span class="muted" id="tj-msg" role="status"></span></div>' +
+      '<ol class="tj-list">' + (rows.length ? rows.map(function (r, i) {
+        return '<li><span class="tj-rank">' + (i + 1) + '</span><span class="tj-name">' + esc(r.name || "?") + (r.id === mine ? ' <span class="tag in">sen</span>' : '') + '</span><span class="tj-time">' + tjFmt(r.ms) + '</span><span class="muted">' + (r.deaths | 0) + ' düşüş</span>' +
+          '<button class="btn sm ghost" data-tje="' + esc(r.id) + '">Süre</button><button class="a-link" data-tjx="' + esc(r.id) + '">Sil</button></li>';
+      }).join("") : '<li class="muted">Bu zorlukta henüz kayıt yok.</li>') + '</ol>';
+    $$("[data-tjd]", el).forEach(function (b) { b.onclick = function () { TJ.diff = b.getAttribute("data-tjd"); VIEWS.taiji(el); }; });
+    var msg = $("#tj-msg", el);
+    function write(id, data, done) {
+      if (demo) { msg.textContent = "Önizleme modunda kaydedilmez."; return; }
+      var fs = F.fs; data.at = fs.serverTimestamp();
+      fs.setDoc(fs.doc(F.db, "taijiRuns", id), data).then(function () { msg.textContent = "Kaydedildi ✓"; if (done) done(); tjLoad(); }, function (e) { msg.textContent = "Kaydedilemedi (" + ((e && e.code) || "hata") + "). Kuralları yayınladın mı?"; });
+    }
+    $("#tj-save", el).onclick = function () {
+      var ms = tjParse($("#tj-ms", el).value), name = $("#tj-name", el).value.trim(), de = Math.max(0, parseInt($("#tj-de", el).value, 10) || 0);
+      if (ms < 0) { msg.textContent = "Süreyi dk:sn biçiminde yaz (ör. 4:00 ya da 3:59.50)."; return; }
+      if (!name) { msg.textContent = "Ad boş olamaz."; return; }
+      write(mine, { uid: me.uid, name: name.slice(0, 40), diff: TJ.diff, ms: ms, deaths: de });
+    };
+    $$("[data-tje]", el).forEach(function (b) { b.onclick = function () {
+      var r = TJ.rows.filter(function (x) { return x.id === b.getAttribute("data-tje"); })[0]; if (!r) return;
+      var t = prompt(r.name + " için yeni süre (dk:sn):", tjFmt(r.ms)); if (t == null) return; var ms = tjParse(t);
+      if (ms < 0) { msg.textContent = "Geçersiz süre."; return; }
+      write(r.id, { uid: r.uid, name: r.name, diff: r.diff, ms: ms, deaths: r.deaths | 0 });
+    }; });
+    $$("[data-tjx]", el).forEach(function (b) { b.onclick = function () {
+      var id = b.getAttribute("data-tjx"); if (!confirm("Bu kayıt tablodan silinsin mi?")) return;
+      if (demo) { msg.textContent = "Önizleme modunda silinmez."; return; }
+      F.fs.deleteDoc(F.fs.doc(F.db, "taijiRuns", id)).then(function () { tjLoad(); }, function () { msg.textContent = "Silinemedi."; });
+    }; });
+  };
   /* ---------- Eğitim rehberleri (yalnızca panelden) ---------- */
   var egLoading = false;
   VIEWS.egitim = function (el) {

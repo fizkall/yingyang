@@ -312,9 +312,13 @@ service cloud.firestore {
     // ---------- Taiji oyunu: liderlik tablosu ----------
     // Belge kimliği: {uid}_{zorluk}. Her oyuncunun her zorlukta tek (en iyi) kaydı olur.
     match /taijiRuns/{id} {
+      // Hile koruması: süre en az 10 dk olmalı ve koşunun başlangıç kaydından (taijiStarts) bu yana
+      // en az o kadar gerçek zaman geçmiş olmalı. Süper yetkili tabloyu doğrudan düzenleyebilir.
+      function startOf(d) { return /databases/$(database)/documents/taijiStarts/$(request.auth.uid + '_' + d.diff); }
       function okRun(d) {
         return d.uid == request.auth.uid && d.diff in ['easy', 'normal', 'hard']
-          && d.ms is int && d.ms >= 240000 && d.ms <= 86400000
+          && d.ms is int && d.ms >= 600000 && d.ms <= 86400000
+          && exists(startOf(d)) && get(startOf(d)).data.at + duration.value(d.ms, 'ms') <= request.time
           && d.deaths is int && d.deaths >= 0 && d.deaths <= 100000
           && d.name is string && d.name.size() >= 1 && d.name.size() <= 40
           && d.at == request.time;
@@ -324,8 +328,20 @@ service cloud.firestore {
         && onlyKeys(['uid', 'name', 'diff', 'ms', 'deaths', 'at']) && okRun(request.resource.data);
       allow update: if signedIn() && !banned() && id == request.auth.uid + '_' + request.resource.data.diff
         && onlyKeys(['uid', 'name', 'diff', 'ms', 'deaths', 'at']) && okRun(request.resource.data)
-        && request.resource.data.ms < resource.data.ms;
+        && request.resource.data.ms < resource.data.ms
+        && get(startOf(request.resource.data)).data.at > resource.data.at;
+      allow create, update: if isSuper() && onlyKeys(['uid', 'name', 'diff', 'ms', 'deaths', 'at'])
+        && request.resource.data.diff in ['easy', 'normal', 'hard'] && request.resource.data.ms is int && request.resource.data.ms >= 0
+        && request.resource.data.deaths is int && request.resource.data.deaths >= 0
+        && request.resource.data.name is string && request.resource.data.name.size() >= 1 && request.resource.data.name.size() <= 40;
       allow delete: if isGK();
+    }
+
+    match /taijiStarts/{id} {
+      allow read: if signedIn() && resource.data.uid == request.auth.uid;
+      allow create, update: if signedIn() && !banned() && id == request.auth.uid + '_' + request.resource.data.diff
+        && onlyKeys(['uid', 'diff', 'at']) && request.resource.data.uid == request.auth.uid
+        && request.resource.data.diff in ['easy', 'normal', 'hard'] && request.resource.data.at == request.time;
     }
 
     // ---------- Taiji oyunu: yorumlar ----------

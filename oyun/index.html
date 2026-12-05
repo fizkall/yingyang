@@ -1109,7 +1109,8 @@ var RUN_KEY='taiji-run-v1';var RUN=null;try{RUN=JSON.parse(localStorage.getItem(
 let runSaveT=0;
 function diffKey(){return Object.keys(DIFFS).find(k=>DIFFS[k]===DIFF)||'normal'}
 function runStore(){try{localStorage.setItem(RUN_KEY,JSON.stringify(RUN))}catch(e){}}
-function runNew(){RUN={ms:0,deaths:0,valid:true,diff:diffKey(),done:false,sent:false};runStore()}
+function runNew(){RUN={ms:0,deaths:0,valid:true,diff:diffKey(),done:false,sent:false,started:false};runStore();runStartMark()}
+function runStartMark(){if(!ON.user||!ON.F||!RUN||RUN.done||RUN.started)return;const fs=ON.F.fs,u=ON.user,r=RUN;fs.setDoc(fs.doc(ON.F.db,'taijiStarts',u.uid+'_'+r.diff),{uid:u.uid,diff:r.diff,at:fs.serverTimestamp()}).then(()=>{if(RUN===r){r.started=true;r.late=r.ms>20000;runStore()}}).catch(()=>{})}
 function runInvalidate(){if(RUN&&!RUN.done){RUN.valid=false;runStore()}}
 function runDeath(){if(RUN&&!RUN.done){RUN.deaths++;runStore()}}
 function runTick(dt){if(!RUN||RUN.done||dt<=0)return;if(!/^(ch1|ch1intro|spiral|comet|city|reveal|ch2walk|ch2|ch2end|ch3|ch3end|ch4|ch4end|chx|chxend)$/.test(state))return;if(document.hidden)return;RUN.ms+=dt*1000;runSaveT+=dt;if(runSaveT>2){runSaveT=0;runStore()}}
@@ -1118,14 +1119,14 @@ function fmtMs(ms){ms=Math.round(ms);const h=Math.floor(ms/3600000),m=Math.floor
 const DNAME={easy:'Basit',normal:'Normal',hard:'Zor'};
 function esc(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function runCardUI(){const el=$('runCard');if(!el)return;if(!RUN||!RUN.done||!RUN.valid){el.style.display='none';return}
- el.style.display='block';el.innerHTML=`<small>Oyunu bitirdin · ${DNAME[RUN.diff]||''} mod · ${RUN.deaths} düşüş</small><div class="big">${fmtMs(RUN.ms)}</div>`+
+ el.style.display='block';el.innerHTML=`<small>Oyunu bitirdin · ${DNAME[RUN.diff]||''} mod · ${RUN.deaths} düşüş</small><div class="big">${fmtMs(RUN.ms)}</div>`+(!RUN.sent&&(!RUN.started||RUN.late)?`<small style="color:#f2b98f">Bu koşuya giriş yapmadan başladığın için tabloya giremeyebilir. Bir dahakine oyuna başlamadan Google ile giriş yap.</small>`:'')+
  (RUN.sent?`<small>Süren liderlik tablosuna gönderildi ✓</small>`:ON.ready?(ON.user?`<button id="runSend">Tabloya gönder</button>`:`<small>Süreni tabloya göndermek için Google ile giriş yap</small><button id="runLogin">Giriş yap ve gönder</button>`):`<small>Süreni tabloya göndermek için oyunu yvycal.online/oyun adresinden oyna.</small>`);
  const b1=$('runSend'),b2=$('runLogin');if(b1)b1.onclick=runSubmit;if(b2)b2.onclick=()=>onLogin()}
 const ON={ready:false,user:null,F:null,diff:'normal',stars:0,rows:[]};
 function shortName(u){const n=(u.displayName||(u.email||'').split('@')[0]||'Oyuncu').trim().split(/\s+/);return(n.length>1?n[0]+' '+n[n.length-1][0].toLocaleUpperCase('tr')+'.':n[0]).slice(0,40)}
 const GSVG='<svg viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 7l7.4 5.7c4.3-4 6.9-9.9 6.9-17.2z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.6 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.1-13.5-9.7l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>';
 function authUI(){const a=$('authBar');if(!a)return;const u=ON.user;
- a.innerHTML=u?`${u.photoURL?`<img src="${esc(u.photoURL)}" alt="" referrerpolicy="no-referrer">`:''}<span>Merhaba, <b>${esc(shortName(u))}</b></span><button class="out" id="onOut">Çıkış</button>`:`<button class="gbtn" id="onIn">${GSVG}Google ile giriş yap</button><span style="opacity:.6">Tabloya girmek ve yorum yazmak için</span>`;
+ a.innerHTML=u?`${u.photoURL?`<img src="${esc(u.photoURL)}" alt="" referrerpolicy="no-referrer">`:''}<span>Merhaba, <b>${esc(shortName(u))}</b></span><button class="out" id="onOut">Çıkış</button>`:`<button class="gbtn" id="onIn">${GSVG}Google ile giriş yap</button><span style="opacity:.6">Tabloya girmek için oyuna başlamadan önce giriş yap</span>`;
  const i=$('onIn'),o=$('onOut');if(i)i.onclick=()=>onLogin();if(o)o.onclick=()=>ON.F.au.signOut(ON.F.auth);
  $('cmSend').disabled=!u;$('cmText').placeholder=u?'Oyun hakkında ne düşünüyorsun? Takıldığın yer, en sevdiğin bölüm…':'Yorum yazmak için önce Google ile giriş yap';$('cmText').disabled=!u;runCardUI()}
 function onLogin(){if(!ON.F)return;const gp=new ON.F.au.GoogleAuthProvider();gp.setCustomParameters({prompt:'select_account'});ON.F.au.signInWithPopup(ON.F.auth,gp).catch(e=>{if(e&&/popup-blocked|operation-not-supported/.test(e.code||''))return ON.F.au.signInWithRedirect(ON.F.auth,gp);if(e&&e.code!='auth/popup-closed-by-user'&&e.code!='auth/cancelled-popup-request')toast('Giriş yapılamadı')})}
@@ -1133,7 +1134,7 @@ async function runSubmit(){if(!ON.user||!RUN||!RUN.done||!RUN.valid||RUN.sent)re
  try{const ref=fs.doc(F.db,'taijiRuns',id);const old=await fs.getDoc(ref).catch(()=>null);
   if(old&&old.exists()&&old.data().ms<=RUN.ms){RUN.sent=true;runStore();toast('Önceki süren daha iyi: '+fmtMs(old.data().ms));runCardUI();return}
   await fs.setDoc(ref,{uid:u.uid,name:shortName(u),diff:RUN.diff,ms:Math.round(RUN.ms),deaths:RUN.deaths|0,at:fs.serverTimestamp()});
-  RUN.sent=true;runStore();toast('Süren tabloya eklendi!');ON.diff=RUN.diff;lbTabsUI();loadLB();runCardUI()}catch(e){toast('Gönderilemedi, sonra tekrar dene')}}
+  RUN.sent=true;runStore();toast('Süren tabloya eklendi!');ON.diff=RUN.diff;lbTabsUI();loadLB();runCardUI()}catch(e){toast(e&&e.code==='permission-denied'&&(!RUN.started||RUN.late)?'Tabloya girmek için koşuya giriş yapmış olarak başlamalısın':e&&e.code==='permission-denied'?'Bu süre tabloya kabul edilmedi':'Gönderilemedi, sonra tekrar dene')}}
 function lbTabsUI(){document.querySelectorAll('#lbTabs button').forEach(b=>b.classList.toggle('on',b.dataset.d==ON.diff))}
 async function loadLB(){const L=$('lbList');if(!ON.F){return}try{const fs=ON.F.fs;const q=fs.query(fs.collection(ON.F.db,'taijiRuns'),fs.orderBy('ms'),fs.limit(300));const sn=await fs.getDocs(q);ON.rows=sn.docs.map(d=>d.data());renderLB()}catch(e){L.innerHTML='<li class="empty">Tablo şu an yüklenemedi.</li>'}}
 function renderLB(){const L=$('lbList');const rows=ON.rows.filter(r=>r.diff==ON.diff);if(!rows.length){L.innerHTML='<li class="empty">Henüz kimse bitirmedi. İlk sen ol!</li>';return}
@@ -1149,7 +1150,7 @@ function onlineInit(){if(!window.YYfb||!window.YYfbReady){$('online').style.disp
  $('cmForm').onsubmit=async e=>{e.preventDefault();if(!ON.user){onLogin();return}const tx=$('cmText').value.trim();if(tx.length<2){toast('Yorum çok kısa');return}$('cmSend').disabled=true;
   try{const fs=ON.F.fs;await fs.addDoc(fs.collection(ON.F.db,'taijiComments'),{uid:ON.user.uid,name:shortName(ON.user),text:tx.slice(0,500),stars:ON.stars|0,at:fs.serverTimestamp()});$('cmText').value='';$('cmCount').textContent='0/500';ON.stars=0;document.querySelectorAll('#cmStars button').forEach(c=>c.classList.remove('on'));toast('Yorumun eklendi, teşekkürler!');loadCM()}catch(err){toast('Yorum gönderilemedi')}$('cmSend').disabled=!ON.user};
  ON.diff=diffKey();lbTabsUI();
- window.YYfb().then(F=>{ON.F=F;ON.ready=true;F.au.getRedirectResult(F.auth).catch(()=>{});F.au.onAuthStateChanged(F.auth,u=>{ON.user=u;authUI();renderLB();loadCM();if(u&&RUN&&RUN.done&&RUN.valid&&!RUN.sent)runSubmit()});loadLB();loadCM()}).catch(()=>{$('online').style.display='none';$('offline').style.display=''})}
+ window.YYfb().then(F=>{ON.F=F;ON.ready=true;F.au.getRedirectResult(F.auth).catch(()=>{});F.au.onAuthStateChanged(F.auth,u=>{ON.user=u;authUI();renderLB();loadCM();if(u&&RUN&&!RUN.done)runStartMark();if(u&&RUN&&RUN.done&&RUN.valid&&!RUN.sent)runSubmit()});loadLB();loadCM()}).catch(()=>{$('online').style.display='none';$('offline').style.display=''})}
 onlineInit();runCardUI();
 
 /* ================= ŞEHİR: ÇATILARA ÇARPARAK İNİŞ ================= */
