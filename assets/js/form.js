@@ -443,6 +443,7 @@
     var closed = !C.applicationsOpen || (C.deadline && Date.now() > new Date(C.deadline).getTime()) || (liveSettings && liveSettings.apps && liveSettings.apps[kind] === false);
     if (closed) {
       form.innerHTML = '<div class="panel" style="text-align:center"><h2 style="font-family:var(--serif);font-weight:500;font-size:2rem;margin:0 0 8px">Başvurular kapandı</h2><p class="muted">İlgin için teşekkürler. Gelişmeler için Instagram hesabımızı takip edebilirsin.</p><a class="btn" href="index.html">Ana sayfaya dön</a></div>';
+      try { window.scrollTo(0, 0); } catch (e) {}
       return;
     }
 

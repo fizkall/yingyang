@@ -170,7 +170,9 @@
   }
   window.addEventListener("hashchange", function () {
     var h = (location.hash || "").replace("#", "").split("/");
-    if (h[0] === "egitim" && TABS_OK.some(function (t) { return t.id === "egitim"; })) { window.YYegitimStart = h[1] || "-"; if (tab !== "egitim") open("egitim"); else render(); }
+    if (!h[0] || !TABS_OK.some(function (t) { return t.id === h[0]; })) return;
+    if (h[0] === "egitim") { window.YYegitimStart = h[1] || "-"; if (tab !== "egitim") open("egitim"); else render(); }
+    else if (h[0] !== tab) open(h[0]);
   });
   function viewMenu(el) {
     var meRole = (ROLE_NAMES[R().role] || R().role) + (R().dept && R().role !== "GK" ? " · " + R().dept : "");
