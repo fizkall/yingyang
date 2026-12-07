@@ -1203,3 +1203,31 @@ main>.section.dark+.section.dark::after{content:"";position:absolute;top:-11px;l
 .tj-rank{width:28px;height:28px;display:grid;place-items:center;border-radius:50%;background:rgba(255,255,255,.07);font-weight:600;font-size:.85rem}
 .tj-name{flex:1;min-width:120px}
 .tj-time{font:600 1rem ui-monospace,Menlo,monospace;color:#ffe7b8}
+
+/* ---- Başvuru formu: motivasyon ipucu + yapay zekâ kabul tahmini ---- */
+.motiv-tip{margin-top:8px;padding:9px 12px;border-radius:10px;background:rgba(245,176,49,.08);border:1px solid rgba(245,176,49,.28);font-size:.88rem;line-height:1.45;color:#f3e6c8}
+.motiv-tip em{font-style:italic;opacity:.7}
+.motiv-tip[hidden]{display:none}
+.ai-guess{margin:18px 0 6px;padding:16px;border-radius:16px;border:1px solid rgba(217,27,20,.3);background:radial-gradient(500px 180px at 100% 0%,rgba(217,27,20,.12),transparent 70%),rgba(255,255,255,.02)}
+.ai-h{display:flex;gap:12px;align-items:flex-start;margin-bottom:12px}
+.ai-h b{display:block;font-family:var(--serif);font-size:1.25rem;font-weight:600}
+.ai-h small{display:block;opacity:.7;line-height:1.45;margin-top:2px}
+.ai-ico{flex:none;width:36px;height:36px;display:grid;place-items:center;border-radius:10px;background:var(--red,#d91b14);color:#fff;font-size:1.1rem}
+.ai-out:empty{display:none}
+.ai-out{margin-top:14px}
+.ai-load{display:flex;gap:6px;padding:8px 0}
+.ai-load i{width:8px;height:8px;border-radius:50%;background:var(--cream,#f3e6c8);animation:aiDot 1s infinite ease-in-out}
+.ai-load i:nth-child(2){animation-delay:.15s}.ai-load i:nth-child(3){animation-delay:.3s}
+@keyframes aiDot{0%,80%,100%{opacity:.2;transform:scale(.8)}40%{opacity:1;transform:none}}
+.ai-res{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}
+.ai-ring{--p:50;--c:#f5b031;flex:none;width:104px;height:104px;border-radius:50%;display:grid;place-items:center;align-content:center;background:radial-gradient(closest-side,#0b0b0b 79%,transparent 80% 100%),conic-gradient(var(--c) calc(var(--p)*1%),rgba(255,255,255,.08) 0)}
+.ai-ring b{font:600 1.6rem/1 var(--serif);color:var(--c)}
+.ai-ring small{font-size:.72rem;opacity:.7;margin-top:2px;text-align:center}
+.ai-txt{flex:1;min-width:200px}
+.ai-txt p{margin:0 0 6px;line-height:1.5}
+.ai-txt h4{margin:10px 0 4px;font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;opacity:.6;font-weight:600}
+.ai-txt ul{margin:0;padding-left:1.1em;line-height:1.5}
+.ai-txt ul li::marker{color:#4fd18b}
+.ai-txt ul.dev li::marker{color:#f5b031}
+.ai-err{color:#ffb3a8;margin:0}
+.ai-note{margin:12px 0 0;font-size:.76rem;opacity:.55;line-height:1.45}

@@ -245,7 +245,16 @@
     var n = t.value.trim().length, min = +t.getAttribute("data-min") || 0, max = +t.getAttribute("maxlength") || 0;
     c.textContent = n + (max ? " / " + max : "") + (min ? " · en az " + min : "") + " karakter";
     c.className = "counter" + (min ? (n < min ? (n ? " low" : "") : " ok") : "");
+    /* Motivasyon sorularında kısa yazana küçük bir dürtme */
+    if (MOTIV[t.name]) {
+      var tip = $("#" + t.name + "-tip", form);
+      if (!tip) { tip = document.createElement("div"); tip.className = "motiv-tip"; tip.id = t.name + "-tip"; tip.setAttribute("aria-live", "polite"); c.parentNode.insertBefore(tip, c.nextSibling); }
+      var thr = Math.max(min * 2, 450), show = n > 0 && n < thr;
+      tip.hidden = !show;
+      if (show) tip.innerHTML = "✍️ <b>Kanka biraz uzun tut bence.</b> Neden sen, neyi farklı yaparsın, somut bir örnek ver. <em>— site yapımcısı tavsiyesi</em>";
+    }
   }
+  var MOTIV = { neden: 1, ekipNeden: 1, delegeNeden: 1, motivasyon: 1 };
   function applyShowIf() {
     $$("[data-show-if]", form).forEach(function (el) {
       var show = val(el.getAttribute("data-show-if")) === el.getAttribute("data-show-val");
@@ -286,8 +295,49 @@
     YYtrack("form_step", { form: kind, step: steps[cur].id });
     saveDraft();
   }
+  /* ---------------- Yapay zekâ ile kabul şansı tahmini (Groq, /api/tahmin) ---------------- */
+  function aiBox(r) {
+    var box = $(".ai-guess", steps[cur].el);
+    if (!box) {
+      box = document.createElement("div"); box.className = "ai-guess";
+      box.innerHTML = '<div class="ai-h"><span class="ai-ico" aria-hidden="true">✦</span><div><b>Kabul şansını tahmin et</b><small>Yapay zekâ yanıtlarına bakıp tahmini bir oran ve geliştirme önerileri verir. Göndermeden önce yanıtlarını güçlendirebilirsin.</small></div></div>' +
+        '<button type="button" class="btn ghost ai-go">Tahmin et</button><div class="ai-out" aria-live="polite"></div>' +
+        '<p class="ai-note">Ad, e-posta, telefon gibi kişisel bilgilerin gönderilmez; yalnızca soru yanıtların Groq yapay zekâsına iletilir ve saklanmaz. Bu bir tahmindir, kararı ekip başkanları verir.</p>';
+      r.parentNode.insertBefore(box, r.nextSibling);
+      $(".ai-go", box).onclick = function () { aiRun(box); };
+    }
+  }
+  function aiRun(box) {
+    var btn = $(".ai-go", box), out = $(".ai-out", box);
+    var rows = buildPayload("").rows.filter(function (x) { return x[1] && !/(KVKK|Koşullar onayı|Ad Soyad|E-posta|Telefon)/i.test(x[0]); });
+    btn.disabled = true; btn.textContent = "Düşünüyor…"; out.innerHTML = '<div class="ai-load"><i></i><i></i><i></i></div>';
+    var show = function (d) {
+      btn.disabled = false; btn.textContent = "Yeniden tahmin et";
+      var col = d.oran >= 70 ? "#4fd18b" : d.oran >= 40 ? "#f5b031" : "#ff5a52";
+      out.innerHTML = '<div class="ai-res"><div class="ai-ring" style="--p:' + d.oran + ';--c:' + col + '"><b>%' + d.oran + '</b><small>' + esc(d.seviye || "") + '</small></div>' +
+        '<div class="ai-txt"><p>' + esc(d.ozet || "") + '</p>' +
+        (d.guclu && d.guclu.length ? '<h4>Güçlü yönlerin</h4><ul>' + d.guclu.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + '</ul>' : '') +
+        (d.gelistir && d.gelistir.length ? '<h4>Şunları güçlendir</h4><ul class="dev">' + d.gelistir.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + '</ul>' : '') + '</div></div>';
+      if (window.YYtrack) YYtrack("ai_guess", { form: kind, oran: d.oran });
+    };
+    var fail = function (m) { btn.disabled = false; btn.textContent = "Tekrar dene"; out.innerHTML = '<p class="ai-err">' + esc(m) + '</p>'; };
+    if (!window.YYfbReady || !authUser || !authUser.getIdToken) {   // önizleme modu
+      setTimeout(function () { var L = rows.reduce(function (a, x) { return a + String(x[1]).length; }, 0); var o = Math.max(12, Math.min(88, Math.round(L / 40)));
+        show({ oran: o, seviye: o >= 70 ? "Yüksek" : o >= 40 ? "Orta" : "Düşük", ozet: "Önizleme modu: gerçek sitede bu değerlendirmeyi yapay zekâ yapar.", guclu: ["Formu eksiksiz doldurdun."], gelistir: ["Motivasyon yanıtına somut bir örnek ekle."] }); }, 900);
+      return;
+    }
+    var dn = kind === "ekip" ? deptName() : kind === "delege" ? ((committeeById(val("komite")) || {}).name || "") : "";
+    authUser.getIdToken().then(function (t) {
+      return fetch("/api/tahmin", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + t }, body: JSON.stringify({ kind: kind, dept: dn, rows: rows }) });
+    }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { if (!r.ok) throw d; return d; }); })
+      .then(show, function (e) {
+        var c = e && e.code;
+        fail(c === "TOO_MANY" ? "Biraz fazla denedin; birkaç dakika sonra tekrar dene." : c === "NOT_CONFIGURED" ? "Tahmin şu an kapalı." : "Tahmin şu an yapılamadı, birazdan tekrar dene.");
+      });
+  }
   function renderReview() {
     var r = $(".review", steps[cur].el); if (!r) return;
+    try { aiBox(r); } catch (e) {}
     var c = committeeById(val("komite"));
     var groups = [[0, [["Ad Soyad", val("adSoyad")], ["E-posta", val("eposta")], ["Telefon", val("telefon")], ["Okul", val("okul") + (val("sinif") ? " · " + val("sinif") : "")]]]];
     if (kind === "ekip") {
