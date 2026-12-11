@@ -110,7 +110,7 @@ def page(path, title, desc, body, cls="", root="", noindex=False, active="", scr
 # ---------------- index ----------------
 JSONLD = {
   "@context": "https://schema.org", "@type": "Event", "name": NAME,
-  "description": "Yin ve Yang temalı çalıştay. Ekip başvuruları açık: Akademi (moderatör, AKAS), Organizasyon, Saha & Güvenlik, PR, Press, Finans, İnsan Kaynakları ve IT.",
+  "description": "Yin ve Yang temalı çalıştay. Ekip başvuruları açık: Organizasyon, Saha & Güvenlik, PR, Press, Finans, İnsan Kaynakları ve IT.",
   "eventStatus": "https://schema.org/EventScheduled", "image": [SITE + "/og-image.jpg"],
   "organizer": {"@type": "Organization", "name": "Yin ve Yang Çalıştayı", "url": SITE},
   "startDate": "2027"
@@ -184,7 +184,7 @@ index_body = f"""<main id="main">
       <p class="intro">Yin ve Yang Çalıştayı'nı birlikte kuralım. Departmanını seç, deneyimlerini ve motivasyonunu anlat; seçimler bu yanıtlara göre yapılacak.</p>
     </div>
     <div class="recruit-cta reveal"><a class="btn recruit-btn" href="ekip-basvuru.html" data-track="recruit_ekip">Ekip başvurusu <span class="arrow">→</span></a>
-      <p class="muted">Akademi (Moderatör · AKAS), Organizasyon, Saha & Güvenlik, PR, Press, Finans, İnsan Kaynakları, IT: departmanını formun içinde seçersin.</p></div>
+      <p class="muted">Organizasyon, Saha & Güvenlik, PR, Press, Finans, İnsan Kaynakları, IT: departmanını formun içinde seçersin.</p></div>
     <p class="recruit-foot reveal" data-app="delege" hidden>Delege olarak katılmak mı istiyorsun? <a href="delege.html" data-track="recruit_delege">Delege başvurusu →</a></p>
   </div>
 </section>
@@ -215,7 +215,7 @@ index_body = f"""<main id="main">
     <p class="eyebrow reveal">SSS</p>
     <h2 id="sss-title" class="reveal">Sık sorulanlar</h2>
     <div class="faq reveal">
-      <details><summary>Hangi departmanlara başvurabilirim?</summary><p>Akademi (moderatör ya da akademik asistan / AKAS), Organizasyon, Saha & Güvenlik, Halkla İlişkiler (PR), Press, Finans, İnsan Kaynakları ve IT. Her departman için ayrı başvuru yapabilirsin; değerlendirme departman bazında yapılır.</p></details>
+      <details><summary>Hangi departmanlara başvurabilirim?</summary><p>Organizasyon, Saha & Güvenlik, Halkla İlişkiler (PR), Press, Finans, İnsan Kaynakları ve IT. Her departman için ayrı başvuru yapabilirsin; değerlendirme departman bazında yapılır.</p></details>
       <details><summary>Daha önce hiç bir ekipte görev almadım, başvurabilir miyim?</summary><p>Elbette. Deneyim avantajdır ama motivasyonun ve sorulara verdiğin yanıtlar daha çok önem taşır.</p></details>
       <details><summary>Yanıtlarımda kaynak ya da yapay zekâ kullanabilir miyim?</summary><p>Kaynak kullanabilirsin. Ancak yanıtların kendi cümlelerin olmalı; kopyala-yapıştır ya da tamamen yapay zekâ ile üretilmiş metinler değerlendirme dışı kalır.</p></details>
       <details><summary>Formu yarıda bırakırsam ne olur?</summary><p>Yazdıkların aynı cihaz ve tarayıcıda otomatik olarak taslak olarak saklanır. Sayfaya geri döndüğünde kaldığın yerden devam edebilirsin.</p></details>
@@ -238,7 +238,7 @@ index_body = f"""<main id="main">
 """
 index_extra_js = ""
 page("index.html", f"{NAME} · Ekip Başvuruları Açıldı",
-     "Yin ve Yang Çalıştayı 2027 ekip başvuruları açıldı: Akademi (moderatör, AKAS), Organizasyon, Saha & Güvenlik, PR, Press, Finans, İnsan Kaynakları ve IT departmanları.",
+     "Yin ve Yang Çalıştayı 2027 ekip başvuruları açıldı: Organizasyon, Saha & Güvenlik, PR, Press, Finans, İnsan Kaynakları ve IT departmanları.",
      index_body, cls="page-home", scripts_extra=index_extra_js,
      head_extra=f'<script type="application/ld+json">{json.dumps(JSONLD, ensure_ascii=False)}</script>')
 
@@ -280,7 +280,7 @@ form_page("delege.html", "delege", f"Delege Başvurusu · {NAME}", "Delege <em s
           eyebrow="Delege Başvurusu · 2027")
 
 form_page("ekip-basvuru.html", "ekip", f"Ekip Başvurusu · {NAME}", "Ekip <em style='font-weight:400'>Başvurusu</em>",
-          "Ekibimize katıl: departmanını seç, deneyimlerini ve motivasyonunu anlat. Akademi (Moderatör · AKAS) de burada. Yaklaşık 10 dakika; yazdıkların otomatik taslak kaydedilir.",
+          "Ekibimize katıl: departmanını seç, deneyimlerini ve motivasyonunu anlat. Yaklaşık 10 dakika; yazdıkların otomatik taslak kaydedilir.",
           "Yin ve Yang Çalıştayı 2027 ekip alımı: Organizasyon, Saha & Güvenlik, Halkla İlişkiler (PR), Press, Finans, İnsan Kaynakları ve IT departmanları.",
           eyebrow="Ekip Başvurusu · 2027")
 

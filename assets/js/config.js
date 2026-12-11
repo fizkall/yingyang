@@ -164,8 +164,9 @@ window.YY = {
   /* ---- Varsayılan etkinlik ayarları ----
      Canlıdaki değerler Firestore'da settings/event belgesindedir ve GK tarafından
      panelden (Ayarlar sekmesi) değiştirilir. Belge yoksa bu değerler kullanılır. */
+  closedForms: ["moderator", "akas"],   // panelden açılsa bile kapalı kalan başvuru türleri
   defaults: {
-    apps: { moderator: true, akas: true, ekip: true, delege: false },   // başvuru türlerini aç / kapat
+    apps: { moderator: false, akas: false, ekip: true, delege: false },   // başvuru türlerini aç / kapat
     showCommittees: true,                                    // komite bölümü (delege açıkken her zaman görünür)
     quota: { su: 3, yemek: 2 },                              // kişi başı kota
     stock: { su: 0, yemek: 0 },                              // toplam stok (0 = takip etme)
@@ -180,7 +181,7 @@ window.YY = {
   deadline: "", // DÜZENLE: "2027-01-15T23:59:00+03:00" — boşsa geri sayım gösterilmez
 
   timeline: [
-    { title: "Başvurular", text: "Ekip başvuruları açık: Akademi ve tüm departmanlar.", date: "Şimdi" },
+    { title: "Başvurular", text: "Ekip başvuruları açık. Akademi (moderatör, AKAS) başvuruları kapandı.", date: "Şimdi" },
     { title: "Değerlendirme", text: "Her departman kendi başvurularını okur ve değerlendirir.", date: "Başvuru kapanışından sonra" },
     { title: "Mülakat", text: "Ön elemeyi geçen adaylarla kısa bir görüşme yapılır.", date: "Duyurulacak" },
     { title: "Sonuçlar", text: "Sonuçlar e-posta ile bildirilir.", date: "Duyurulacak" }

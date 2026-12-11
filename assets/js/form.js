@@ -103,6 +103,7 @@
   function deptName() { if (kind === "delege") return "Delegasyon"; if (kind === "ekip") { var d = deptById(val("departman")); return d ? d.name : ""; } return "Akademi"; }
   function deptById(id) { var l = C.teamDepartments || []; for (var i = 0; i < l.length; i++) if (l[i].id === id) return l[i]; return null; }
   function committeeById(id) { for (var i = 0; i < C.committees.length; i++) if (C.committees[i].id === id) return C.committees[i]; return null; }
+  var AKA_SHUT = ["moderator", "akas"].every(function (k) { return (C.closedForms || []).indexOf(k) >= 0; });
   function fieldHtml(f) {
     var req = f.required ? '' : ' <span class="req">(isteğe bağlı)</span>';
     var help = f.help ? '<div class="help" id="' + f.id + '-help">' + esc(f.help) + '</div>' : '';
@@ -118,7 +119,7 @@
         : f.type === "department" ? (C.teamDepartments || []).map(function (d) { return { v: d.id, b: d.name }; })
         : f.options.map(function (o) { return { v: o, b: o }; });
       var t = f.type === "multi" ? "checkbox" : "radio";
-      var akaCard = f.type === "department" ? '<div class="choice choice-aka"><span class="box"><b>Akademi</b><small>Komiteleri yöneten ekip. Rolünü seç:</small><span class="aka-links"><a class="btn sm" href="moderator.html">Moderatör →</a><a class="btn sm ghost" href="akas.html">AKAS →</a></span></span></div>' : "";
+      var akaCard = f.type === "department" ? '<div class="choice choice-aka"><span class="box"><b>Akademi</b><small>Komiteleri yöneten ekip. ' + (AKA_SHUT ? 'Moderatör ve AKAS başvuruları kapandı.</small>' : 'Rolünü seç:</small><span class="aka-links"><a class="btn sm" href="moderator.html">Moderatör →</a><a class="btn sm ghost" href="akas.html">AKAS →</a></span>') + '</span></div>' : "";
       inner = '<div class="choice-grid" role="' + (t === "radio" ? "radiogroup" : "group") + '">' + akaCard + opts.map(function (o, i) {
         return '<label class="choice' + (o.s ? "" : " inline") + '"><input type="' + t + '" name="' + f.id + '" value="' + esc(o.v) + '"' + (i === 0 && f.required ? ' aria-required="true"' : '') + '><span class="box"><b' + (o.s ? "" : ' style="font-family:var(--sans);font-size:.95rem;font-weight:500"') + '>' + esc(o.b) + '</b>' + (o.s ? '<small>' + esc(o.s) + '</small>' : '') + (o.more ? '<a class="choice-more" href="' + o.more + '" target="_blank" rel="noopener">Detaylar ↗</a>' : '') + '</span></label>';
       }).join("") + '</div>';
@@ -490,7 +491,7 @@
     setTimeout(omxNotice, 0);
     draftKey = "yy-draft-" + kind + (authUser ? "-" + authUser.uid : "");
 
-    var closed = !C.applicationsOpen || (C.deadline && Date.now() > new Date(C.deadline).getTime()) || (liveSettings && liveSettings.apps && liveSettings.apps[kind] === false);
+    var closed = (C.closedForms || []).indexOf(kind) >= 0 || !C.applicationsOpen || (C.deadline && Date.now() > new Date(C.deadline).getTime()) || (liveSettings && liveSettings.apps && liveSettings.apps[kind] === false);
     if (closed) {
       form.innerHTML = '<div class="panel" style="text-align:center"><h2 style="font-family:var(--serif);font-weight:500;font-size:2rem;margin:0 0 8px">Başvurular kapandı</h2><p class="muted">İlgin için teşekkürler. Gelişmeler için Instagram hesabımızı takip edebilirsin.</p><a class="btn" href="index.html">Ana sayfaya dön</a></div>';
       try { window.scrollTo(0, 0); } catch (e) {}

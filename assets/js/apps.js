@@ -83,11 +83,12 @@
   function sections() {
     var aka = sees("Akademi"), del = sees("Delegasyon");
     var teams = (C.teamDepartments || []).map(function (d) { return d.name; }).filter(function (n) { return sees(n); });
-    var list = [{ key: "all", title: "Tüm başvurular", sub: !ctx.dept ? "Akademi · Ekip · Delegasyon" : (aka && del ? "Moderatör · AKAS · Delegeler" : aka ? "Moderatör + AKAS" : del ? "Delegeler" : ctx.dept + " ekibi"), group: "" }];
-    var seen = {};
+    var list = [{ key: "all", title: "Tüm başvurular", sub: !ctx.dept ? "Ekip · Delegasyon (Akademi ayrı)" : (del ? "Delegeler (Akademi ayrı)" : aka ? "Akademi aşağıda ayrı" : ctx.dept + " ekibi"), group: "" }];
+    var seen = {}, akaList = [];
     if (aka) {
-      list.push({ key: "akas", title: "AKAS", sub: "Akademik asistan", group: "Akademi" });
-      C.committees.forEach(function (c) { seen["m:" + c.name] = 1; list.push({ key: "m:" + c.name, title: c.name, sub: c.crisis ? "Kriz komitesi · moderatör" : "Moderatör", group: "Akademi" }); });
+      akaList.push({ key: "type:akademi", title: "Tüm Akademi başvuruları", sub: "Moderatör + AKAS", group: AKG });
+      akaList.push({ key: "akas", title: "AKAS", sub: "Akademik asistan", group: AKG });
+      C.committees.forEach(function (c) { seen["m:" + c.name] = 1; akaList.push({ key: "m:" + c.name, title: c.name, sub: c.crisis ? "Kriz komitesi · moderatör" : "Moderatör", group: AKG }); });
     }
     if (del) {
       list.push({ key: "type:delege", title: "Tüm delegeler", sub: "Delegasyon", group: "Delegasyon" });
@@ -97,10 +98,12 @@
       if (!ctx.dept) list.push({ key: "type:ekip", title: "Tüm ekip başvuruları", sub: "Tüm departmanlar", group: "Ekip" });
       teams.forEach(function (n) { var d = (C.teamDepartments || []).filter(function (x) { return x.name === n; })[0]; seen["e:" + n] = 1; list.push({ key: "e:" + n, title: n, sub: "Ekip başvuruları", group: "Ekip" }); });
     }
-    state.items.forEach(function (i) { var k = sectionKey(i); if (i.type === "ekip" && !seen[k]) { seen[k] = 1; list.push({ key: k, title: i.dept || "Departmansız", sub: "Ekip", group: "Ekip" }); } if (i.type !== "akas" && i.type !== "ekip" && !seen[k]) { seen[k] = 1; list.push({ key: k, title: i.committee || "Komitesiz", sub: i.type === "delege" ? "Delege" : "Moderatör", group: i.type === "delege" ? "Delegasyon" : "Akademi" }); } });
-    return list;
+    state.items.forEach(function (i) { var k = sectionKey(i); if (i.type === "ekip" && !seen[k]) { seen[k] = 1; list.push({ key: k, title: i.dept || "Departmansız", sub: "Ekip", group: "Ekip" }); } if (i.type !== "akas" && i.type !== "ekip" && !seen[k]) { seen[k] = 1; (i.type === "delege" ? list : akaList).push({ key: k, title: i.committee || "Komitesiz", sub: i.type === "delege" ? "Delege" : "Moderatör", group: i.type === "delege" ? "Delegasyon" : AKG }); } });
+    return list.concat(akaList);
   }
-  function inSection(it, key) { return key === "all" || (key === "type:delege" ? it.type === "delege" : key === "type:ekip" ? it.type === "ekip" : sectionKey(it) === key); }
+  var AKG = "Akademi · başvurular kapandı";
+  function isAka(it) { return it.type === "moderator" || it.type === "akas"; }
+  function inSection(it, key) { return key === "all" ? !isAka(it) : key === "type:akademi" ? isAka(it) : (key === "type:delege" ? it.type === "delege" : key === "type:ekip" ? it.type === "ekip" : sectionKey(it) === key); }
   function counts(items) { var c = { all: items.length }; STATUSES.forEach(function (s) { c[s] = 0; }); items.forEach(function (i) { c[i.status] = (c[i.status] || 0) + 1; }); return c; }
 
   /* ---------------- Ekranlar ---------------- */
@@ -141,7 +144,7 @@
     sections().forEach(function (s, idx) {
       var its = state.items.filter(function (i) { return inSection(i, s.key); }), c = counts(its);
       if (s.group && s.group !== lastGroup) { html += '<h3 class="a-group">' + esc(s.group) + '</h3>'; lastGroup = s.group; }
-      html += '<button class="a-sec' + (idx === 0 || s.key === "akas" || s.key === "type:delege" || s.key === "type:ekip" ? " big" : "") + '" data-key="' + esc(s.key) + '"><span class="a-sec-sub">' + esc(s.sub) + '</span><b>' + esc(s.title) + '</b>' +
+      html += '<button class="a-sec' + (idx === 0 || s.key === "type:akademi" || s.key === "type:delege" || s.key === "type:ekip" ? " big" : "") + (s.group === AKG ? " closed" : "") + '" data-key="' + esc(s.key) + '"><span class="a-sec-sub">' + esc(s.sub) + '</span><b>' + esc(s.title) + '</b>' +
         '<span class="a-sec-n">' + c.all + '<small> başvuru</small></span>' + bar(c) +
         '<span class="a-sec-meta">' + (c["Yeni"] ? c["Yeni"] + " yeni" : "Yeni yok") + (c["Kabul"] ? " · " + c["Kabul"] + " kabul" : "") + '</span></button>';
     });

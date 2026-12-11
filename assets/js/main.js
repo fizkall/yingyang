@@ -314,7 +314,7 @@
   function applySettings() {
     if (!window.YYsettings) return;
     YYsettings().then(function (st) {
-      var apps = st.apps || {};
+      var apps = Object.assign({}, st.apps || {}); (C.closedForms || []).forEach(function (k) { apps[k] = false; });
       $$("[data-app]").forEach(function (el) { el.hidden = apps[el.getAttribute("data-app")] === false || (el.getAttribute("data-app") === "delege" && !apps.delege); });
       $$("[data-app-link]").forEach(function (el) { el.hidden = !apps[el.getAttribute("data-app-link")]; });
       var showC = st.showCommittees !== false || !!apps.delege;
@@ -326,10 +326,23 @@
     });
   }
   /* ---------- Ekip başvuruları: departman kartları (Akademi = Moderatör + AKAS) ---------- */
+  /* Kalıcı olarak kapanan başvuru formları: giriş istemeden doğrudan "kapandı" göster */
+  function hardClosed() {
+    var af = $("#app-form"), k = af && af.getAttribute("data-form");
+    if (!k || (C.closedForms || []).indexOf(k) < 0) return;
+    var gate = $("#auth-gate"); if (gate) gate.remove();
+    var box = document.createElement("div"); box.className = "closed-box";
+    box.innerHTML = '<div class="panel" style="text-align:center"><p class="eyebrow">Akademi</p><h2 style="font-family:var(--serif);font-weight:500;font-size:2rem;margin:0 0 8px">' + (k === "akas" ? "AKAS" : "Moderatör") + ' başvuruları kapandı</h2>' +
+      '<p class="muted">İlgin için teşekkürler. Başvurular değerlendiriliyor; sonuçlar e-posta ile bildirilecek.</p>' +
+      '<div class="cta-row" style="justify-content:center"><a class="btn" href="ekip-basvuru.html">Ekip başvurusu yap</a><a class="btn ghost" href="index.html">Ana sayfa</a></div></div>';
+    af.parentNode.insertBefore(box, af); af.remove();
+    document.querySelectorAll(".form-head p:not(.eyebrow)").forEach(function (p) { p.hidden = true; });
+  }
   function deptGrid() {
     var g = $("#dept-grid"); if (!g) return;
+    var akaShut = ["moderator", "akas"].every(function (k) { return (C.closedForms || []).indexOf(k) >= 0; });
     var aka = '<article class="dept dept-aka reveal"><p class="eyebrow">Moderatör · AKAS</p><h3>Akademi</h3><p>Komiteleri yöneten moderatörler ve onlarla çalışan akademik asistanlar (AKAS).</p>' +
-      '<div class="dept-actions"><a class="btn sm" href="moderator.html" data-app="moderator" data-track="dept_moderator">Moderatör →</a><a class="btn sm ghost" href="akas.html" data-app="akas" data-track="dept_akas">AKAS →</a></div></article>';
+      (akaShut ? '<div class="dept-actions"><span class="tag">Başvurular kapandı</span></div></article>' : '<div class="dept-actions"><a class="btn sm" href="moderator.html" data-app="moderator" data-track="dept_moderator">Moderatör →</a><a class="btn sm ghost" href="akas.html" data-app="akas" data-track="dept_akas">AKAS →</a></div></article>');
     g.innerHTML = aka + (C.teamDepartments || []).map(function (d) {
       return '<a class="dept reveal" data-app="ekip" href="ekip-basvuru.html?departman=' + encodeURIComponent(d.id) + '" data-track="dept_' + esc(d.id) + '"><h3>' + esc(d.name) + '</h3><p>' + esc(d.desc) + '</p><span class="dept-go">Başvur <span aria-hidden="true">→</span></span></a>';
     }).join("");
@@ -449,7 +462,7 @@
 
   document.addEventListener("DOMContentLoaded", function () {
     showInstallEntries(); maybeToast(); applySettings();
-    buildBackground(); header(); richContact(); contact(); committees(); facts(); secNav(); deptGrid(); timeline(); countdown(); reveal(); mobileCta(); cookies(); announce(); promo(); installBar(); banCheck(); staffPrompt(); hit();
+    buildBackground(); header(); richContact(); contact(); hardClosed(); committees(); facts(); secNav(); deptGrid(); timeline(); countdown(); reveal(); mobileCta(); cookies(); announce(); promo(); installBar(); banCheck(); staffPrompt(); hit();
     $$("[data-track]").forEach(function (a) { a.addEventListener("click", function () { YYtrack("cta_click", { cta: a.getAttribute("data-track") }); }); });
   });
 })();

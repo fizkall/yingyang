@@ -1231,3 +1231,5 @@ main>.section.dark+.section.dark::after{content:"";position:absolute;top:-11px;l
 .ai-txt ul.dev li::marker{color:#f5b031}
 .ai-err{color:#ffb3a8;margin:0}
 .ai-note{margin:12px 0 0;font-size:.76rem;opacity:.55;line-height:1.45}
+.a-sec.closed{opacity:.72;border-style:dashed}
+.a-sec.closed:hover{opacity:1}
