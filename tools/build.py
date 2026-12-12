@@ -444,6 +444,7 @@ panel_html = head("panel.html", f"Yetkili Paneli · {NAME}", "Yin ve Yang Çalı
 <script src="assets/js/main.js"></script>
 <script src="assets/js/yycode.js"></script>
 <script src="assets/js/fb.js"></script>
+<script src="assets/js/cinsiyet.js"></script>
 <script src="assets/js/apps.js"></script>
 <script src="assets/js/paneldb.js"></script>
 <script src="assets/js/panelseed.js"></script>

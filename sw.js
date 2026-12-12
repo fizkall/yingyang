@@ -1,12 +1,12 @@
 /* Yin ve Yang Çalıştayı — service worker
    Strateji: aynı alan adındaki her şey için önce ağ, ağ yoksa önbellek.
    Firebase / Google istekleri hiç önbelleğe alınmaz. */
-const CACHE = "yvycal27-v46";
+const CACHE = "yvycal27-v47";
 // Uygulama kabuğu: internet yokken de açılabilmesi gereken sayfalar ve dosyalar
 const CORE = ["/", "/index.html", "/moderator.html", "/akas.html", "/delege.html", "/komiteler.html", "/ekip-basvuru.html", "/agac.html", "/assets/js/agac.js", "/kimlik.html", "/panel.html", "/egitim.html", "/ekip.html", "/404.html",
   "/assets/css/style.css", "/assets/css/fonts.css",
   "/assets/js/config.js", "/assets/js/fb.js", "/assets/js/main.js", "/assets/js/yycode.js", "/assets/js/auth.js", "/assets/js/form.js",
-  "/assets/js/kimlik.js", "/assets/js/apps.js", "/assets/js/paneldb.js", "/assets/js/panelseed.js", "/assets/js/panel.js", "/assets/js/egitim.js", "/assets/js/ekip.js",
+  "/assets/js/kimlik.js", "/assets/js/apps.js", "/assets/js/paneldb.js", "/assets/js/panelseed.js", "/assets/js/panel.js", "/assets/js/cinsiyet.js", "/assets/js/egitim.js", "/assets/js/ekip.js",
   "/assets/fonts/cormorant-garamond-latin-600-normal.woff2", "/assets/fonts/cormorant-garamond-latin-ext-600-normal.woff2",
   "/assets/fonts/ibm-plex-sans-latin-400-normal.woff2", "/assets/fonts/ibm-plex-sans-latin-ext-400-normal.woff2",
   "/assets/fonts/mrs-saint-delafield-latin-400-normal.woff2", "/assets/fonts/mrs-saint-delafield-latin-ext-400-normal.woff2",

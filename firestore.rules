@@ -109,8 +109,9 @@ service cloud.firestore {
           || (isSuper() && request.resource.data.enesOk.keys().hasOnly(['ok','at'])
               && request.resource.data.enesOk.ok is bool && request.resource.data.enesOk.at == request.time);
       }
-      allow update: if (isGK() || myDeptApp()) && changed(['status','score','note','updatedAt','updatedBy','decision','enesOk'])
-        && okDecision() && acceptHasDecision() && okEnes();
+      allow update: if (isGK() || myDeptApp()) && changed(['status','score','note','updatedAt','updatedBy','decision','enesOk','gender'])
+        && okDecision() && acceptHasDecision() && okEnes()
+        && request.resource.data.get('gender', '') in ['', 'K', 'E'];
       allow delete: if isSuper();   // başvuruyu yalnızca süper yetkili (fizkall34en@gmail.com) silebilir
     }
 
