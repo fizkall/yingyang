@@ -72,7 +72,7 @@ def header(root="", active=""):
     <a href="{root}oyun/" data-track="nav_oyun">Oyun</a>
     <button type="button" class="nav-install install-open" hidden>📲 Uygulamayı yükle</button>
     <a class="btn sm ghost" href="{root}kimlik.html" data-track="nav_kimlik">Kimliğim</a>
-    <a class="btn sm" href="{root}ekip-basvuru.html" data-track="nav_basvur">Başvur</a>
+    <a class="btn sm" href="{root}oyun/" data-track="nav_oyun">Taiji</a>
   </nav>
 </header>"""
 
@@ -110,7 +110,7 @@ def page(path, title, desc, body, cls="", root="", noindex=False, active="", scr
 # ---------------- index ----------------
 JSONLD = {
   "@context": "https://schema.org", "@type": "Event", "name": NAME,
-  "description": "Yin ve Yang temalı çalıştay. Ekip başvuruları açık: Organizasyon, Saha & Güvenlik, PR, Press, Finans, İnsan Kaynakları ve IT.",
+  "description": "Yin ve Yang temalı çalıştay. Temamız: Zıtlık. Ekip başvuruları kapandı; sonuçlar e-posta ile bildirilecek.",
   "eventStatus": "https://schema.org/EventScheduled", "image": [SITE + "/og-image.jpg"],
   "organizer": {"@type": "Organization", "name": "Yin ve Yang Çalıştayı", "url": SITE},
   "startDate": "2027"
@@ -119,7 +119,7 @@ index_body = f"""<main id="main">
 <section class="hero" aria-labelledby="hero-title">
   <div>
     <div class="hero-art"><picture><source media="(max-width:700px)" srcset="assets/img/hero-swirl-sm.webp"><img src="assets/img/hero-swirl.webp" alt="Işık huzmesi altında siyah ve beyaz mürekkebin iç içe döndüğü yin-yang girdabı" width="1400" height="925" fetchpriority="high"></picture></div>
-    <div class="status-pill"><i></i> Ekip başvuruları açık</div>
+    <div class="status-pill"><i style="animation:none;opacity:.4"></i> Ekip başvuruları kapandı · teşekkürler</div>
     <p class="eyebrow">Zıtlık · 2027</p>
     <h1 id="hero-title">Yin ve <span class="w">Yang<span class="script" aria-hidden="true">Yang</span></span> <em>Çalıştayı</em></h1>
     <p class="lead">Karşıtların birbirini tamamladığı yerde düşünmeye davetlisin. Çalıştayı birlikte kuracağımız ekibi arıyoruz: Akademi'den sahaya, kameradan sahne arkasına.</p>
@@ -180,11 +180,11 @@ index_body = f"""<main id="main">
   <div class="wrap">
     <div class="recruit-head reveal">
       <p class="eyebrow">Ekip · 2027</p>
-      <h2 id="bas-title" class="recruit-title">Ekip başvurularımız <span class="script">açıldı</span></h2>
-      <p class="intro">Yin ve Yang Çalıştayı'nı birlikte kuralım. Departmanını seç, deneyimlerini ve motivasyonunu anlat; seçimler bu yanıtlara göre yapılacak.</p>
+      <h2 id="bas-title" class="recruit-title">Ekip başvurularımız <span class="script">kapandı</span></h2>
+      <p class="intro">Yin ve Yang Çalıştayı'nı birlikte kurmak için başvuran herkese teşekkür ederiz. Başvurular departman başkanlarımız tarafından değerlendiriliyor; sonuçlar e-posta ile bildirilecek.</p>
     </div>
-    <div class="recruit-cta reveal"><a class="btn recruit-btn" href="ekip-basvuru.html" data-track="recruit_ekip">Ekip başvurusu <span class="arrow">→</span></a>
-      <p class="muted">Organizasyon, Saha & Güvenlik, PR, Press, Finans, İnsan Kaynakları, IT: departmanını formun içinde seçersin.</p></div>
+    <div class="recruit-cta reveal"><a class="btn recruit-btn" href="oyun/" data-track="recruit_oyun">Beklerken Taiji'yi oyna <span class="arrow">→</span></a>
+      <p class="muted">Organizasyon, Saha & Güvenlik, PR, Press, Finans, İnsan Kaynakları ve IT başvurularının hepsi alındı.</p></div>
     <p class="recruit-foot reveal" data-app="delege" hidden>Delege olarak katılmak mı istiyorsun? <a href="delege.html" data-track="recruit_delege">Delege başvurusu →</a></p>
   </div>
 </section>
@@ -237,8 +237,8 @@ index_body = f"""<main id="main">
 </main>
 """
 index_extra_js = ""
-page("index.html", f"{NAME} · Ekip Başvuruları Açıldı",
-     "Yin ve Yang Çalıştayı 2027 ekip başvuruları açıldı: Organizasyon, Saha & Güvenlik, PR, Press, Finans, İnsan Kaynakları ve IT departmanları.",
+page("index.html", f"{NAME} · Temamız: Zıtlık",
+     "Yin ve Yang Çalıştayı 2027: Zıtlık temalı çalıştay. Ekip başvuruları kapandı; sonuçlar e-posta ile bildirilecek.",
      index_body, cls="page-home", scripts_extra=index_extra_js,
      head_extra=f'<script type="application/ld+json">{json.dumps(JSONLD, ensure_ascii=False)}</script>')
 
@@ -288,8 +288,8 @@ form_page("ekip-basvuru.html", "ekip", f"Ekip Başvurusu · {NAME}", "Ekip <em s
 kom_body = """<main id="main">
 """ + KOMSEC.replace('<section class="section dark" id="komiteler"', '<section class="section dark kom-page" id="komiteler"').replace('<h2 id="kom-title"', '<h1 id="kom-title"').replace('</span> ikilik</h2>', '</span> ikilik</h1>') + """
 <section class="section dark" aria-label="Başvuru"><div class="wrap" style="text-align:center">
-  <p class="intro reveal" style="margin:0 auto 18px">Komitelerde görev almak istersen Akademi ekibine başvurabilirsin.</p>
-  <div class="cta-row" style="justify-content:center"><a class="btn" href="ekip-basvuru.html">Ekip başvurusu <span class="arrow">→</span></a><a class="btn ghost" href="delege.html" data-app="delege" hidden>Delege başvurusu</a></div>
+  <p class="intro reveal" style="margin:0 auto 18px">Akademi ve ekip başvurularımız kapandı; ilginiz için teşekkürler.</p>
+  <div class="cta-row" style="justify-content:center"><a class="btn" href="index.html#tema">Temamız: Zıtlık <span class="arrow">→</span></a><a class="btn ghost" href="delege.html" data-app="delege" hidden>Delege başvurusu</a></div>
 </div></section>
 </main>"""
 page("komiteler.html", f"Komiteler · {NAME}", "Yin ve Yang Çalıştayı 2027 komiteleri: Kriminoloji, Psikoloji, Teoloji ve Felsefe, Sanat ve Edebiyat, Tarih ve Odyssey, Hannibal kriz komiteleri.", kom_body, cls="page-home page-kom", active="komiteler")

@@ -322,7 +322,7 @@
       $$('a[href$="komiteler.html"]').forEach(function (a) { a.hidden = !showC; });
       var anyOpen = apps.moderator !== false || apps.akas !== false || !!apps.delege;
       anyOpen = anyOpen || apps.ekip !== false;
-      $$(".status-pill").forEach(function (p) { p.innerHTML = anyOpen ? "<i></i> " + (apps.ekip !== false ? "Ekip başvuruları açık" : apps.delege ? "Delege başvuruları açık" : "Akademi başvuruları açık") : "<i style='animation:none;opacity:.4'></i> Başvurular şu an kapalı"; });
+      $$(".status-pill").forEach(function (p) { p.innerHTML = anyOpen ? "<i></i> " + (apps.ekip !== false ? "Ekip başvuruları açık" : apps.delege ? "Delege başvuruları açık" : "Akademi başvuruları açık") : "<i style='animation:none;opacity:.4'></i> Ekip başvuruları kapandı · teşekkürler"; });
     });
   }
   /* ---------- Ekip başvuruları: departman kartları (Akademi = Moderatör + AKAS) ---------- */
@@ -332,9 +332,10 @@
     if (!k || (C.closedForms || []).indexOf(k) < 0) return;
     var gate = $("#auth-gate"); if (gate) gate.remove();
     var box = document.createElement("div"); box.className = "closed-box";
-    box.innerHTML = '<div class="panel" style="text-align:center"><p class="eyebrow">Akademi</p><h2 style="font-family:var(--serif);font-weight:500;font-size:2rem;margin:0 0 8px">' + (k === "akas" ? "AKAS" : "Moderatör") + ' başvuruları kapandı</h2>' +
-      '<p class="muted">İlgin için teşekkürler. Başvurular değerlendiriliyor; sonuçlar e-posta ile bildirilecek.</p>' +
-      '<div class="cta-row" style="justify-content:center"><a class="btn" href="ekip-basvuru.html">Ekip başvurusu yap</a><a class="btn ghost" href="index.html">Ana sayfa</a></div></div>';
+    var nm = { akas: "AKAS", moderator: "Moderatör", ekip: "Ekip", delege: "Delege" }[k] || "";
+    box.innerHTML = '<div class="panel" style="text-align:center"><p class="eyebrow">' + (k === "ekip" ? "Ekip · 2027" : "Akademi") + '</p><h2 style="font-family:var(--serif);font-weight:500;font-size:2rem;margin:0 0 8px">' + nm + ' başvurularımız kapandı</h2>' +
+      '<p class="muted">İlgin ve emeğin için teşekkürler. Başvurular değerlendiriliyor; sonuçlar e-posta ile bildirilecek.</p>' +
+      '<div class="cta-row" style="justify-content:center"><a class="btn" href="index.html">Ana sayfa</a><a class="btn ghost" href="oyun/">Taiji\'yi oyna</a></div></div>';
     af.parentNode.insertBefore(box, af); af.remove();
     document.querySelectorAll(".form-head p:not(.eyebrow)").forEach(function (p) { p.hidden = true; });
   }
@@ -350,14 +351,14 @@
   /* ---------- "Ekip başvurularımız açıldı" duyurusu: sayfa açılınca gelir, ~5,5 sn kalır ---------- */
   function announce() {
     if (document.body.classList.contains("page-panel") || document.body.classList.contains("page-form")) return;
-    try { if (sessionStorage.getItem("yy-ann-ekip")) return; } catch (e) {}
+    try { if (sessionStorage.getItem("yy-ann-ekip2")) return; } catch (e) {}
     setTimeout(function () {
       var root = document.documentElement.getAttribute("data-root") || "";
       var el = document.createElement("aside");
       el.className = "promo ann"; el.setAttribute("role", "status");
-      el.innerHTML = '<span class="ann-mark" aria-hidden="true">✦</span><a class="promo-txt" href="' + root + 'ekip-basvuru.html" data-track="ann_ekip"><b>Ekip başvurularımız açıldı!</b><span>Akademi\'den sahaya 8 departmanda yerini al →</span></a><button type="button" class="promo-x" aria-label="Kapat">×</button>';
+      el.innerHTML = '<span class="ann-mark" aria-hidden="true">✦</span><a class="promo-txt" href="' + root + 'index.html#basvuru" data-track="ann_ekip_kapandi"><b>Ekip başvurularımız kapandı</b><span>İlginiz için teşekkürler; sonuçlar e-posta ile bildirilecek.</span></a><button type="button" class="promo-x" aria-label="Kapat">×</button>';
       document.body.appendChild(el);
-      try { sessionStorage.setItem("yy-ann-ekip", "1"); } catch (e) {}
+      try { sessionStorage.setItem("yy-ann-ekip2", "1"); } catch (e) {}
       requestAnimationFrame(function () { el.classList.add("on"); });
       var close = function () { el.classList.remove("on"); setTimeout(function () { el.remove(); }, 450); };
       var t = setTimeout(close, 5500);
