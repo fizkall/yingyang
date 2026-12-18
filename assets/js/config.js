@@ -164,7 +164,7 @@ window.YY = {
   /* ---- Varsayılan etkinlik ayarları ----
      Canlıdaki değerler Firestore'da settings/event belgesindedir ve GK tarafından
      panelden (Ayarlar sekmesi) değiştirilir. Belge yoksa bu değerler kullanılır. */
-  closedForms: ["moderator", "akas", "ekip"],   // panelden açılsa bile kapalı kalan başvuru türleri
+  closedForms: ["moderator", "akas", "ekip", "delege"],   // panelden açılsa bile kapalı kalan başvuru türleri
   defaults: {
     apps: { moderator: false, akas: false, ekip: false, delege: false },   // başvuru türlerini aç / kapat
     showCommittees: true,                                    // komite bölümü (delege açıkken her zaman görünür)
