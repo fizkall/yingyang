@@ -329,7 +329,7 @@
     }
     var dn = kind === "ekip" ? deptName() : kind === "delege" ? ((committeeById(val("komite")) || {}).name || "") : "";
     authUser.getIdToken().then(function (t) {
-      return fetch("/api/tahmin", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + t }, body: JSON.stringify({ kind: kind, dept: dn, rows: rows }) });
+      return fetch((window.YY_API||"")+"/api/tahmin", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + t }, body: JSON.stringify({ kind: kind, dept: dn, rows: rows }) });
     }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { if (!r.ok) throw d; return d; }); })
       .then(show, function (e) {
         var c = e && e.code;
@@ -460,14 +460,14 @@
   /* OrtamMix: Vercel fonksiyonu açıksa başvuruyu arka planda iletir (anahtar sunucuda). Hata başvuruyu etkilemez; yetkili panelden tekrar gönderebilir. */
   var omxInfo = null;
   function omxEnabled() {
-    if (!omxInfo) omxInfo = fetch("/api/ortammix", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : { enabled: false }; }).catch(function () { return { enabled: false }; });
+    if (!omxInfo) omxInfo = fetch((window.YY_API||"")+"/api/ortammix", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : { enabled: false }; }).catch(function () { return { enabled: false }; });
     return omxInfo;
   }
   function sendOrtamMix(u, appId) {
     omxEnabled().then(function (i) {
       if (!i.enabled || (i.types || []).indexOf(kind) < 0) return;
       return u.getIdToken().then(function (t) {
-        return fetch("/api/ortammix", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + t }, body: JSON.stringify({ action: "submit", appId: appId }), keepalive: true });
+        return fetch((window.YY_API||"")+"/api/ortammix", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + t }, body: JSON.stringify({ action: "submit", appId: appId }), keepalive: true });
       });
     }).catch(function () {});
   }

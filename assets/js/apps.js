@@ -220,7 +220,7 @@
   var omxP = null;
   function omxInfo() {
     if (demo) return Promise.resolve({ enabled: false });
-    if (!omxP) omxP = fetch("/api/ortammix", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : { enabled: false }; }).catch(function () { return { enabled: false }; });
+    if (!omxP) omxP = fetch((window.YY_API||"")+"/api/ortammix", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : { enabled: false }; }).catch(function () { return { enabled: false }; });
     return omxP;
   }
   function decisionHtml(it) {
@@ -271,7 +271,7 @@
       function call(action) {
         st.textContent = "…";
         return F.auth.currentUser.getIdToken().then(function (t) {
-          return fetch("/api/ortammix", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + t }, body: JSON.stringify({ action: action, appId: it.id }) });
+          return fetch((window.YY_API||"")+"/api/ortammix", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + t }, body: JSON.stringify({ action: action, appId: it.id }) });
         }).then(function (r) { return r.json().then(function (d) { if (!r.ok) throw d; return d; }); })
           .then(function (d) {
             if (d.sent === false) { st.textContent = "Gönderilmemiş"; sb.hidden = false; return; }
@@ -296,7 +296,7 @@
     var acc = $(".a-accept", card), rej = $(".a-reject", card), again = $(".a-rej-again", card);
     var mailReject = function () {
       return F.auth.currentUser.getIdToken().then(function (t) {
-        return fetch("/api/mail", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + t }, body: JSON.stringify({ action: "reject", appId: it.id }) });
+        return fetch((window.YY_API||"")+"/api/mail", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + t }, body: JSON.stringify({ action: "reject", appId: it.id }) });
       }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { if (!r.ok) throw d; rejMark(it); return d; }); });
     };
     var REJ_ERR = { NOT_REJECTED: "önce durumu Ret yap", NO_EMAIL: "adayın e-postası yok", FORBIDDEN: "yetkin yok", MAIL_LOGIN_FAILED: "mail şifresi hatalı" };

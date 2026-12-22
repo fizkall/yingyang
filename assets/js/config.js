@@ -1,3 +1,5 @@
+/* API sunucusu: site GitHub Pages'te, sunucu fonksiyonları Vercel'de (api.yvycal.online) */
+window.YY_API = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? "" : "https://api.yvycal.online";
 /* =========================================================================
    YİN VE YANG ÇALIŞTAYI 2027 — AKADEMİ BAŞVURU SİSTEMİ
    TEK AYAR DOSYASI: Komiteler, sorular, iletişim, tarihler hep burada.

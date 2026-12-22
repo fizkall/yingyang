@@ -1748,6 +1748,6 @@ try{if(!sessionStorage.getItem('tjx-splash')){sessionStorage.setItem('tjx-splash
  D.body.appendChild(sp2);var end=function(){sp2.classList.add('out');setTimeout(function(){sp2.remove()},700)};sp2.onclick=end;setTimeout(end,2300)}}catch(e){}
 })();
 </script>
-<script>/* Ziyaret sayacı (/api/hit): IP saklanmaz, çerez yok */(function(){try{if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname))return;var s=sessionStorage.getItem("yy-sid"),n=false;if(!s){s=Math.random().toString(36).slice(2,12)+Date.now().toString(36);sessionStorage.setItem("yy-sid",s);n=true}fetch("/api/hit",{method:"POST",keepalive:true,headers:{"Content-Type":"application/json"},body:JSON.stringify({p:location.pathname+location.search,r:n?document.referrer:location.origin,s:s,n:n})}).catch(function(){})}catch(e){}})();</script>
+<script>/* Ziyaret sayacı (/api/hit): IP saklanmaz, çerez yok */(function(){try{if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname))return;var s=sessionStorage.getItem("yy-sid"),n=false;if(!s){s=Math.random().toString(36).slice(2,12)+Date.now().toString(36);sessionStorage.setItem("yy-sid",s);n=true}fetch((window.YY_API||"")+"/api/hit",{method:"POST",keepalive:true,headers:{"Content-Type":"application/json"},body:JSON.stringify({p:location.pathname+location.search,r:n?document.referrer:location.origin,s:s,n:n})}).catch(function(){})}catch(e){}})();</script>
 </body>
 </html>

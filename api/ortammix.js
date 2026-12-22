@@ -140,7 +140,21 @@ async function status(appId, token) {
   return [200, { sent: true, id: rec.id, status: d.status, rejectReason: d.rejectReason || "", updatedAt: d.updatedAt || "" }];
 }
 
+function cors(req, res) {
+  const o = String(req.headers.origin || "");
+  if (/^https:\/\/(www\.)?yvycal\.online$|^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(o)) {
+    res.setHeader("Access-Control-Allow-Origin", o);
+    res.setHeader("Vary", "Origin");
+    res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+    res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
+    res.setHeader("Access-Control-Max-Age", "86400");
+  }
+  if (req.method === "OPTIONS") { res.status(204).end(); return true; }
+  return false;
+}
+
 module.exports = async (req, res) => {
+  if (cors(req, res)) return;
   res.setHeader("Cache-Control", "no-store");
   try {
     if (req.method === "GET") { res.status(200).json({ enabled: enabledTypes().length > 0, types: enabledTypes() }); return; }

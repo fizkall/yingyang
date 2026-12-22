@@ -40,7 +40,21 @@ async function askGroq(messages) {
   throw new Error(last || "GROQ");
 }
 
+function cors(req, res) {
+  const o = String(req.headers.origin || "");
+  if (/^https:\/\/(www\.)?yvycal\.online$|^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(o)) {
+    res.setHeader("Access-Control-Allow-Origin", o);
+    res.setHeader("Vary", "Origin");
+    res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+    res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
+    res.setHeader("Access-Control-Max-Age", "86400");
+  }
+  if (req.method === "OPTIONS") { res.status(204).end(); return true; }
+  return false;
+}
+
 module.exports = async (req, res) => {
+  if (cors(req, res)) return;
   res.setHeader("Cache-Control", "no-store");
   if (req.method !== "POST") return res.status(405).json({ code: "METHOD" });
   if (!process.env.GROQ_API_KEY) return res.status(503).json({ code: "NOT_CONFIGURED" });
