@@ -1,0 +1,14 @@
+# Netlify yalnızca sunucu fonksiyonları için (api.yvycal.online). Site GitHub Pages'te.
+[build]
+  publish = "netlify/public"
+  command = "mkdir -p netlify/public && echo 'YVYCAL API' > netlify/public/index.html"
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+  included_files = ["api/**"]
+
+[[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/:splat"
+  status = 200
