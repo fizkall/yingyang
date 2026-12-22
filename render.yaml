@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: yvycal-api
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: npm ci --omit=dev
+    startCommand: node render/server.js
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: MAIL_USER
+        sync: false
+      - key: MAIL_PASS
+        sync: false
+      - key: VISIT_KEY
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
